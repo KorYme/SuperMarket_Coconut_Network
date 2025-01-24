@@ -6,13 +6,13 @@ using UnityEngine;
 
 public class NetworkCore : MonoBehaviour
 {
-    private ENet6.Host enetHost = null;
-    private ENet6.Peer? serverPeer = null;
+    private Host enetHost = null;
+    private Peer? serverPeer = null;
 
     public bool Connect(string addressString)
     {
-        ENet6.Address address = new ENet6.Address();
-        if (!address.SetHost(ENet6.AddressType.Any, addressString))
+        Address address = new Address();
+        if (!address.SetHost(AddressType.Any, addressString))
         {
             Debug.LogError("failed to resolve \"" + addressString + "\"");
             return false;
@@ -26,7 +26,7 @@ public class NetworkCore : MonoBehaviour
         if (enetHost != null)
             enetHost.Dispose();
 
-        enetHost = new ENet6.Host();
+        enetHost = new Host();
         enetHost.Create(address.Type, 1, 0);
         serverPeer = enetHost.Connect(address, 0);
 
@@ -53,14 +53,14 @@ public class NetworkCore : MonoBehaviour
     // Start is called before the first frame update
     void Start()
     {
-        if (!ENet6.Library.Initialize())
+        if (!Library.Initialize())
             throw new Exception("Failed to initialize ENet");
 
-        Connect("localhost");
+        Connect("127.0.0.1");
     }
     private void OnApplicationQuit()
     {
-        ENet6.Library.Deinitialize();
+        Library.Deinitialize();
     }
 
     // FixedUpdate est appelé à chaque Tick (réglé dans le projet)
