@@ -20,7 +20,7 @@ public class NetworkCore : MonoBehaviour
 
         Debug.Log("connecting to " + address.GetIP());
 
-        address.Port = 14769;
+        address.Port = 9947;
 
         // On recréé l'host à la connexion pour l'avoir en IPv4 / IPv6 selon l'adresse
         if (enetHost != null)
@@ -56,7 +56,7 @@ public class NetworkCore : MonoBehaviour
         if (!Library.Initialize())
             throw new Exception("Failed to initialize ENet");
 
-        Connect("127.0.0.1");
+        Connect("localhost");
     }
     private void OnApplicationQuit()
     {

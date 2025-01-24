@@ -39,8 +39,6 @@ namespace ENet6
         Unsequenced = 1 << 1,
         NoAllocate = 1 << 2,
         UnreliableFragmented = 1 << 3,
-        Instant = 1 << 4,
-        Unthrottled = 1 << 5,
         Sent = 1 << 8
     }
 
@@ -65,7 +63,8 @@ namespace ENet6
         DisconnectLater = 6,
         Disconnecting = 7,
         AcknowledgingDisconnect = 8,
-        Zombie = 9
+        Zombie = 9,
+        TimedOut = 10
     }
 
     public enum AddressType
@@ -105,6 +104,7 @@ namespace ENet6
     public delegate IntPtr AllocCallback(IntPtr size);
     public delegate void FreeCallback(IntPtr memory);
     public delegate void NoMemoryCallback();
+    public delegate void PacketAcknowledgeCallback(Packet packet);
     public delegate void PacketFreeCallback(Packet packet);
     public delegate int InterceptCallback(ref Event @event, ref Address address, IntPtr receivedData, int receivedDataLength);
     public delegate uint ChecksumCallback(IntPtr buffers, int bufferCount);
@@ -181,6 +181,11 @@ namespace ENet6
             }
         }
 
+        public void ConvertToIPV6()
+        {
+            Native.enet_address_convert_ipv6(ref nativeAddress);
+        }
+
         public string GetIP()
         {
             StringBuilder ip = new StringBuilder(1025);
@@ -215,6 +220,22 @@ namespace ENet6
                 throw new ArgumentNullException("hostName");
 
             return Native.enet_address_set_host(ref nativeAddress, type, hostName) == 0;
+        }
+
+        public static Address BuildAny(AddressType type)
+        {
+            Address address = new Address();
+            Native.enet_address_build_any(ref address.nativeAddress, type);
+
+            return address;
+        }
+
+        public static Address BuildLoopback(AddressType type)
+        {
+            Address address = new Address();
+            Native.enet_address_build_loopback(ref address.nativeAddress, type);
+
+            return address;
         }
     }
 
@@ -396,6 +417,20 @@ namespace ENet6
         {
             if (nativePacket == IntPtr.Zero)
                 throw new InvalidOperationException("Packet not created");
+        }
+
+        public void SetAcknowledgeCallback(IntPtr callback)
+        {
+            ThrowIfNotCreated();
+
+            Native.enet_packet_set_acknowledge_callback(nativePacket, callback);
+        }
+
+        public void SetAcknowledgeCallback(PacketAcknowledgeCallback callback)
+        {
+            ThrowIfNotCreated();
+
+            Native.enet_packet_set_acknowledge_callback(nativePacket, Marshal.GetFunctionPointerForDelegate(callback));
         }
 
         public void SetFreeCallback(IntPtr callback)
@@ -1072,6 +1107,15 @@ namespace ENet6
         internal static extern int enet_address_get_host(ref ENetAddress address, StringBuilder hostName, IntPtr nameLength);
 
         [DllImport(nativeLibrary, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern void enet_address_build_any(ref ENetAddress address, AddressType type);
+
+        [DllImport(nativeLibrary, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern void enet_address_build_loopback(ref ENetAddress address, AddressType type);
+
+        [DllImport(nativeLibrary, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern void enet_address_convert_ipv6(ref ENetAddress address);
+
+        [DllImport(nativeLibrary, CallingConvention = CallingConvention.Cdecl)]
         internal static extern IntPtr enet_packet_create(byte[] data, IntPtr dataLength, PacketFlags flags);
 
         [DllImport(nativeLibrary, CallingConvention = CallingConvention.Cdecl)]
@@ -1091,6 +1135,9 @@ namespace ENet6
 
         [DllImport(nativeLibrary, CallingConvention = CallingConvention.Cdecl)]
         internal static extern int enet_packet_get_length(IntPtr packet);
+
+        [DllImport(nativeLibrary, CallingConvention = CallingConvention.Cdecl)]
+        internal static extern void enet_packet_set_acknowledge_callback(IntPtr packet, IntPtr callback);
 
         [DllImport(nativeLibrary, CallingConvention = CallingConvention.Cdecl)]
         internal static extern void enet_packet_set_free_callback(IntPtr packet, IntPtr callback);

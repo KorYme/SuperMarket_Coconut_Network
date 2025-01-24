@@ -35,10 +35,8 @@ public class ENetServer : MonoBehaviour
 
         serverHost = new Host();
 
-        Address address = new Address
-        {
-            Port = 9947 // Set the port to 14769
-        };
+        Address address = ENet6.Address.BuildAny(AddressType.IPv4);
+        address.Port = 9947; // Set the port to 9947
 
         try
         {
