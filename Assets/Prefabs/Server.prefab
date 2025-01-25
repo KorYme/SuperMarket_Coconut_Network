@@ -10,6 +10,7 @@ GameObject:
   m_Component:
   - component: {fileID: 204638212461578052}
   - component: {fileID: 181622976285116073}
+  - component: {fileID: 5998408262253956441}
   m_Layer: 0
   m_Name: Server
   m_TagString: Untagged
@@ -44,3 +45,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12238ec39fd1ccf43bfeec5f3bae8584, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+--- !u!114 &5998408262253956441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8037396257960761061}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2f449843b5cc5c340be496e951ec1546, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  server: {fileID: 181622976285116073}
