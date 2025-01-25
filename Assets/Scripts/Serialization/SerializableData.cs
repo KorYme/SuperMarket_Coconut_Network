@@ -59,6 +59,7 @@ public class PlayerPositionPacketData : SerializablePacketData
 public class PlayerInputPacketData : SerializablePacketData
 {
     public override OpCode OpCode => OpCode.C_PlayerInputsPacket;
+    public uint PlayerId { get; set; }
     public Vector2 Inputs { get; set; }
     public bool IsInteracting { get; set; }
     public bool IsAttacking { get; set; }
@@ -80,6 +81,7 @@ public class PlayerInputPacketData : SerializablePacketData
         {
             inputByte |= 1 << 2;
         }
+        inputByte |= (byte)((byte)PlayerId << 4);
 
         CoconUtils.SerializeByte(buffer, inputByte);
     }
@@ -87,9 +89,10 @@ public class PlayerInputPacketData : SerializablePacketData
     {
         Inputs = CoconUtils.DeserializeVector3(buffer, ref offset);
         Byte inputByte = CoconUtils.DeserializeByte(buffer, ref offset);
-        IsInteracting = (inputByte & 1 << 0) != 0;
-        IsAttacking = (inputByte & 1 << 1) != 0;
-        IsDashing = (inputByte & 1 << 2) != 0;
+        IsInteracting = (inputByte & (1 << 0)) != 0;
+        IsAttacking = (inputByte & (1 << 1)) != 0;
+        IsDashing = (inputByte & (1 << 2)) != 0;
+        PlayerId = (uint)(inputByte >> 4);
     }
 }
 
