@@ -22,7 +22,7 @@ public class MessageHandler : MonoBehaviour
             case OpCode.C_PlayerPositionPacket:
                 PlayerPositionPacketData playerPositionPacketData = new();
                 playerPositionPacketData.Deserialize(content, ref offset);
-                Debug.Log(playerPositionPacketData.X);
+                Debug.Log(playerPositionPacketData.Position.x);
                 OnPlayerPositionPacketReceived?.Invoke(playerPositionPacketData);
                 break;
         }

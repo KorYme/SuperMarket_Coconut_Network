@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using UnityEngine;
 
 /// <summary>
 /// Enum used to determine what kind of packet we're sending
@@ -40,20 +41,15 @@ public class DebugStringPacketData : SerializablePacketData
 public class PlayerPositionPacketData : SerializablePacketData
 {
     public override OpCode OpCode => OpCode.C_PlayerPositionPacket;
-    public float X { get; set; }
-    public float Y { get; set; }
-    public float Z { get; set; }
+
+    public Vector3 Position { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {
-        CoconUtils.SerializeFloat(buffer, X);
-        CoconUtils.SerializeFloat(buffer, Y);
-        CoconUtils.SerializeFloat(buffer, Z);
+        CoconUtils.SerializeVector3(buffer, Position);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
-        X = CoconUtils.DeserializeFloat(buffer, ref offset);
-        Y = CoconUtils.DeserializeFloat(buffer, ref offset);
-        Z = CoconUtils.DeserializeFloat(buffer, ref offset);
+        Position = CoconUtils.DeserializeVector3(buffer, ref offset);
     }
 }

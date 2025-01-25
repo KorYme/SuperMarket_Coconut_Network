@@ -31,9 +31,7 @@ public class PlayerMovement : MonoBehaviour
         {
             PlayerPositionPacketData playerPositionPacketData = new() 
             {
-                X = transform.position.x,
-                Y = transform.position.y,
-                Z = transform.position.z
+                Position = transform.position
             };
             enetClient.SendPacket(playerPositionPacketData);
         }
