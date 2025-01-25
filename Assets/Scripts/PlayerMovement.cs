@@ -46,7 +46,7 @@ public class PlayerMovement : MonoBehaviour
 
     private void Awake()
     {
-        enetClient = GameObject.FindObjectOfType<ENetClient>();
+        enetClient = GameObject.FindFirstObjectByType<ENetClient>();
     }
 
     private void Update()
