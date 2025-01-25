@@ -3,7 +3,17 @@ using System.Collections.Generic;
 using UnityEngine;
 
 public static class CoconUtils
-{    
+{
+    public static ENet6.Packet BuildPacket(SerializablePacketData serializablePacketData, ENet6.PacketFlags packetFlags)
+    {
+        ENet6.Packet packet = new ENet6.Packet();
+        List<byte> buffer = new List<byte>();
+        CoconUtils.SerializeU16(buffer, (UInt16)serializablePacketData.OpCode);
+        serializablePacketData.Serialize(buffer);
+        packet.Create(buffer.ToArray(), buffer.Count, packetFlags);
+        return packet;
+    }
+    
     public static void SerializeByte(List<byte> buffer, Byte value)
     {
         buffer.Add(value);
