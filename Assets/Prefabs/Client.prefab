@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 9156400478470727029}
   - component: {fileID: 1210373487696987007}
   - component: {fileID: 7000891789369519434}
-  - component: {fileID: 2637950628124231438}
+  - component: {fileID: -866078299952096454}
   m_Layer: 0
   m_Name: Client
   m_TagString: Untagged
@@ -59,7 +59,107 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   client: {fileID: 1210373487696987007}
---- !u!114 &2637950628124231438
+  moveInputAction:
+    m_Name: Move Input
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 05499403-8c95-4812-a4c3-7f70540ba7a9
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: WASD
+      m_Id: 6ef435a4-f710-42d8-b6f3-ca4ea12c4482
+      m_Path: 2DVector
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move Input
+      m_Flags: 4
+    - m_Name: up
+      m_Id: 452c7bfd-1b8b-42e3-bc35-3e6a0b254747
+      m_Path: <Keyboard>/w
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move Input
+      m_Flags: 8
+    - m_Name: down
+      m_Id: 7902a197-dbd4-44fe-a37b-8e878db92334
+      m_Path: <Keyboard>/s
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move Input
+      m_Flags: 8
+    - m_Name: left
+      m_Id: b0231c69-f60a-4028-9400-749d0b011dfa
+      m_Path: <Keyboard>/a
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move Input
+      m_Flags: 8
+    - m_Name: right
+      m_Id: 720bbc44-74da-4c83-87c5-aa887623f7b0
+      m_Path: <Keyboard>/d
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Move Input
+      m_Flags: 8
+    m_Flags: 0
+  interactInputAction:
+    m_Name: Interact Input
+    m_Type: 1
+    m_ExpectedControlType: Button
+    m_Id: 8e88ea34-d4fd-4a0b-8478-0227adf15379
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: b3631c1e-3325-4551-bd6a-fd025bb0fc22
+      m_Path: <Keyboard>/q
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Interact Input
+      m_Flags: 0
+    m_Flags: 0
+  attackInputAction:
+    m_Name: Attack Input
+    m_Type: 1
+    m_ExpectedControlType: Button
+    m_Id: dc8de026-3671-4e32-8eef-37c574f06635
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 6a972ec5-593b-4282-9d23-1b58c8cde667
+      m_Path: <Keyboard>/e
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Attack Input
+      m_Flags: 0
+    m_Flags: 0
+  dashInputAction:
+    m_Name: Dash Input
+    m_Type: 1
+    m_ExpectedControlType: Button
+    m_Id: 23362553-c99a-40ee-b1c3-e3f3ddd3a404
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 5a95506a-dbb8-4c88-b343-3b724eb7eefb
+      m_Path: <Keyboard>/space
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Dash Input
+      m_Flags: 0
+    m_Flags: 0
+--- !u!114 &-866078299952096454
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}

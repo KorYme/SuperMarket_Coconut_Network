@@ -80,4 +80,13 @@ public class PlayersManager : MonoBehaviour
         }
         return data;
     }
+
+    public void ApplyPlayerInputs(PlayerInputPacketData packet)
+    {
+        if (players.TryGetValue(packet.PlayerId, out PlayerMovement playerMovement))
+        {
+            Vector3 inputToApply = new Vector3(packet.Inputs.x, 0, packet.Inputs.y);
+            playerMovement.gameObject.transform.position += inputToApply * Time.fixedDeltaTime;
+        }
+    }
 }

@@ -12,6 +12,7 @@ public enum OpCode : UInt16
     SC_DebugString = 0x0000,
     SC_PlayerPositionPacket = 0x0001,
     S_ConnectionPlayersPositionPacket = 0x0002,
+    C_PlayerInputsPacket = 0x0003,
     S_PlayersSpawnPacket = 0x0004,
 }
 
@@ -57,6 +58,46 @@ public class PlayerPositionPacketData : SerializablePacketData
     {
         PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
         Position = CoconUtils.DeserializeVector2(buffer, ref offset);
+    }
+}
+
+public class PlayerInputPacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.C_PlayerInputsPacket;
+    public uint PlayerId { get; set; }
+    public Vector2 Inputs { get; set; }
+    public bool IsInteracting { get; set; }
+    public bool IsAttacking { get; set; }
+    public bool IsDashing { get; set; }
+
+    public override void Serialize(List<byte> buffer)
+    {
+        CoconUtils.SerializeVector2(buffer, Inputs);
+        Byte inputByte = 0;
+        if (IsInteracting)
+        {
+            inputByte |= 1 << 0;
+        }
+        if (IsAttacking)
+        {
+            inputByte |= 1 << 1;
+        }
+        if (IsDashing)
+        {
+            inputByte |= 1 << 2;
+        }
+        inputByte |= (byte)((byte)PlayerId << 4);
+
+        CoconUtils.SerializeByte(buffer, inputByte);
+    }
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        Inputs = CoconUtils.DeserializeVector3(buffer, ref offset);
+        Byte inputByte = CoconUtils.DeserializeByte(buffer, ref offset);
+        IsInteracting = (inputByte & (1 << 0)) != 0;
+        IsAttacking = (inputByte & (1 << 1)) != 0;
+        IsDashing = (inputByte & (1 << 2)) != 0;
+        PlayerId = (uint)(inputByte >> 4);
     }
 }
 
