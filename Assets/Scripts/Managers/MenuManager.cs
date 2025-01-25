@@ -1,5 +1,6 @@
 using TMPro;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 public class MenuManager : MonoBehaviour
 {
@@ -10,6 +11,7 @@ public class MenuManager : MonoBehaviour
     public void StartClient()
     {
         Instantiate(netClient)?.Connect(inputField.text);
+        SceneManager.LoadScene("ClientScene");
     }
 
     public void StartServer()

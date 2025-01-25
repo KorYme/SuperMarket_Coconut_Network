@@ -9,7 +9,7 @@ using EventType = ENet6.EventType;
 public class ENetClient : MessageHandler
 {
     private Host enetHost;
-    private Peer? serverPeer;
+    public Peer? serverPeer;
     
     public PeerState serverPeerState
     {
@@ -28,6 +28,8 @@ public class ENetClient : MessageHandler
     
     public bool Connect(string addressString)
     {
+        DontDestroyOnLoad(gameObject);
+
         if (!Library.Initialize())
             throw new Exception("Failed to initialize ENet");
         

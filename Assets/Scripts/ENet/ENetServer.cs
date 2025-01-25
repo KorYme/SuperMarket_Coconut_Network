@@ -10,6 +10,7 @@ public class ENetServer : MessageHandler
 
     private void Start()
     {
+        DontDestroyOnLoad(gameObject);
         StartServer();
     }
 

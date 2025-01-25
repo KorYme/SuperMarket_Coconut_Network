@@ -9,6 +9,7 @@ using System.Collections.Generic;
 public enum OpCode : UInt16
 {
     SC_DebugString = 0x0000,
+    C_PlayerPositionPacket = 0x0001,
 }
 
 public abstract class SerializablePacketData
@@ -33,5 +34,26 @@ public class DebugStringPacketData : SerializablePacketData
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
         DebugString = CoconUtils.DeserializeString(buffer, ref offset);
+    }
+}
+
+public class PlayerPositionPacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.C_PlayerPositionPacket;
+    public float X { get; set; }
+    public float Y { get; set; }
+    public float Z { get; set; }
+
+    public override void Serialize(List<byte> buffer)
+    {
+        CoconUtils.SerializeFloat(buffer, X);
+        CoconUtils.SerializeFloat(buffer, Y);
+        CoconUtils.SerializeFloat(buffer, Z);
+    }
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        X = CoconUtils.DeserializeFloat(buffer, ref offset);
+        Y = CoconUtils.DeserializeFloat(buffer, ref offset);
+        Z = CoconUtils.DeserializeFloat(buffer, ref offset);
     }
 }

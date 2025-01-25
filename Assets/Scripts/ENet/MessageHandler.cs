@@ -5,7 +5,8 @@ using UnityEngine;
 public class MessageHandler : MonoBehaviour
 {
     public event Action<DebugStringPacketData> OnDebugStringPacketReceived;
-    
+    public event Action<PlayerPositionPacketData> OnPlayerPositionPacketReceived;
+
     protected void HandleMessage(List<byte> content)
     {
         int offset = 0;
@@ -17,6 +18,12 @@ public class MessageHandler : MonoBehaviour
                 DebugStringPacketData debugStringPacketData = new();
                 debugStringPacketData.Deserialize(content, ref offset);
                 OnDebugStringPacketReceived?.Invoke(debugStringPacketData);
+                break;
+            case OpCode.C_PlayerPositionPacket:
+                PlayerPositionPacketData playerPositionPacketData = new();
+                playerPositionPacketData.Deserialize(content, ref offset);
+                Debug.Log(playerPositionPacketData.X);
+                OnPlayerPositionPacketReceived?.Invoke(playerPositionPacketData);
                 break;
         }
     }
