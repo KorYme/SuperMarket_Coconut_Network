@@ -35,15 +35,15 @@ public class ENetServer : MonoBehaviour
 
         serverHost = new Host();
 
-        Address address = ENet6.Address.BuildAny(AddressType.IPv4);
-        address.Port = NetworkConstants.NETWORK_PORT; // Set the port to 9947
+        Address address = ENet6.Address.BuildAny(AddressType.IPv6);
+        address.Port = NetworkConstants.NETWORK_PORT;
 
         try
         {
             Debug.Log("Attempting to create server host...");
             Debug.Log($"AddressType: {AddressType.IPv4}, Port: {address.Port}, PeerLimit: 16, ChannelLimit: 2");
 
-            serverHost.Create(AddressType.IPv4, address, 16, 2, 0, 0); // Create a server with 16 peers and 2 channels
+            serverHost.Create(AddressType.Any, address, 16, 2, 0, 0); // Create a server with 16 peers and 2 channels
             isRunning = true;
             Debug.Log($"Server started on port {address.Port}.");
         }

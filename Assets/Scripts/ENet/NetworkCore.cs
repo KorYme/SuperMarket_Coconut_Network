@@ -10,7 +10,7 @@ public class NetworkCore : MonoBehaviour
     public bool Connect(string addressString)
     {
         Address address = new Address();
-        if (!address.SetHost(AddressType.Any, addressString))
+        if (!address.SetHost(AddressType.IPv6, addressString))
         {
             Debug.LogError("failed to resolve \"" + addressString + "\"");
             return false;
@@ -25,7 +25,7 @@ public class NetworkCore : MonoBehaviour
             enetHost.Dispose();
 
         enetHost = new Host();
-        enetHost.Create(address.Type, 1, 0);
+        enetHost.Create(AddressType.Any,1, 0);
         serverPeer = enetHost.Connect(address, 0);
 
         // On laisse la connexion se faire pendant un maximum de 50 * 100ms = 5s
