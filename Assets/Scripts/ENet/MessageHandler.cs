@@ -10,6 +10,7 @@ public class MessageHandler : MonoBehaviour
     {
         int offset = 0;
         OpCode opCode = (OpCode)CoconUtils.DeserializeU16(content, ref offset);
+        Debug.Log("Handling message with opcode : " + opCode);
         switch (opCode)
         {
             case OpCode.SC_DebugString:

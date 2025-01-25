@@ -52,9 +52,9 @@ public class ENetClient : MessageHandler
 
         
         // On laisse la connexion se faire pendant un maximum de 50 * 100ms = 5s
-        for (uint i = 0; i < 60; ++i)
+        for (uint i = 0; i < 50; ++i)
         {
-            if (enetHost.Service(1000, out Event evt) > 0)
+            if (enetHost.Service(100, out Event evt) > 0)
             {
                 // Nous avons un événement, la connexion a soit pu s'effectuer (ENET_EVENT_TYPE_CONNECT) soit échoué (ENET_EVENT_TYPE_DISCONNECT)
                 switch (evt.Type)
