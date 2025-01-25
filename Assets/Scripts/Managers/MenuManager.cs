@@ -1,15 +1,17 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 public class MenuManager : MonoBehaviour
 {
+    [SerializeField] private ENetClient _netClient;
+    [SerializeField] private ENetServer _netServer;
+    
     public void StartClient()
     {
-        SceneManager.LoadScene("ClientScene");
+        Instantiate(_netClient);
     }
 
     public void StartServer()
     {
-        SceneManager.LoadScene("ServerScene");
+        Instantiate(_netServer);
     }
 }

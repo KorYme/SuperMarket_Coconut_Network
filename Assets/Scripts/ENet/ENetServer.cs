@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 using ENet6; // Make sure ENet 6 is referenced in your Unity project.
 using UnityEngine;
 
-public class ENetServer : MonoBehaviour
+public class ENetServer : MessageHandler
 {
     private Host serverHost; // The ENet server host
     private bool isRunning;  // Flag to track the server status
@@ -14,7 +14,7 @@ public class ENetServer : MonoBehaviour
         StartServer();
     }
 
-    private void Update()
+    private void FixedUpdate()
     {
         if (isRunning)
         {
@@ -55,11 +55,21 @@ public class ENetServer : MonoBehaviour
             Library.Deinitialize();
         }
     }
-
+    
+    private void StopServer()
+    {
+        if (isRunning)
+        {
+            serverHost.Dispose();
+            Library.Deinitialize();
+            isRunning = false;
+            Debug.Log("Server stopped.");
+        }
+    }
+    
     private void PollEvents()
     {
-        ENet6.Event netEvent;
-        while (serverHost.Service(0, out netEvent) > 0) // Poll for events
+        while (serverHost.Service(0, out ENet6.Event netEvent) > 0) // Poll for events
         {
             switch (netEvent.Type)
             {
@@ -78,7 +88,7 @@ public class ENetServer : MonoBehaviour
                     break;
 
                 case ENet6.EventType.Receive:
-                    Debug.Log($"Received data on channel {netEvent.ChannelID}");
+                    Debug.Log($"Received data on channel {netEvent.ChannelID} by peer {netEvent.Peer.ID}");
                     byte[] content = new byte[netEvent.Packet.Length];
                     Marshal.Copy(netEvent.Packet.Data, content, 0, netEvent.Packet.Length);
                     HandleMessage(content.ToList());
@@ -89,31 +99,6 @@ public class ENetServer : MonoBehaviour
                     Debug.Log($"Other event received: {netEvent.Type}");
                     break;
             }
-        }
-    }
-
-    private void StopServer()
-    {
-        if (isRunning)
-        {
-            serverHost.Dispose();
-            Library.Deinitialize();
-            isRunning = false;
-            Debug.Log("Server stopped.");
-        }
-    }
-    
-    private void HandleMessage(List<byte> content)
-    {
-        int offset = 0;
-        OpCode opCode = (OpCode)CoconUtils.DeserializeU16(content, ref offset);
-        switch (opCode)
-        {
-            case OpCode.SC_DebugString:
-                DebugStringPacketData debugStringPacketData = new();
-                debugStringPacketData.Deserialize(content, ref offset);
-                Debug.Log(debugStringPacketData.DebugString);
-                break;
         }
     }
 }
