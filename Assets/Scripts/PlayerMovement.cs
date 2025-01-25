@@ -35,12 +35,7 @@ public class PlayerMovement : MonoBehaviour
                 Y = transform.position.y,
                 Z = transform.position.z
             };
-            Packet packet = BuildPacket(playerPositionPacketData);
-            if (enetClient != null && enetClient.serverPeer.HasValue && enetClient.serverPeer.Value.IsSet)
-            {
-                enetClient.serverPeer.Value.Send(0, ref packet);
-                Debug.Log("Packet sent to server.");
-            }
+            enetClient.SendPacket(playerPositionPacketData);
         }
     }
 

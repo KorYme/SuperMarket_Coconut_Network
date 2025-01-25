@@ -8,6 +8,8 @@ using EventType = ENet6.EventType;
 
 public class ENetClient : MessageHandler
 {
+    public static ENetClient Instance;
+    
     private Host enetHost;
     public Peer? serverPeer;
     
@@ -28,8 +30,6 @@ public class ENetClient : MessageHandler
     
     public bool Connect(string addressString)
     {
-        DontDestroyOnLoad(gameObject);
-
         if (!Library.Initialize())
             throw new Exception("Failed to initialize ENet");
         
@@ -100,5 +100,10 @@ public class ENetClient : MessageHandler
                     break;
             }
         }
+    }
+
+    public void SendPacket(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.None)
+    {
+        CoconUtils.SendPacket(serverPeer, serializablePacketData, packetFlags);
     }
 }

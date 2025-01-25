@@ -5,14 +5,10 @@ using UnityEngine;
 
 public class ENetServer : MessageHandler
 {
+    public static ENetServer Instance;
+    
     private Host serverHost; // The ENet server host
     private bool isRunning;  // Flag to track the server status
-
-    private void Start()
-    {
-        DontDestroyOnLoad(gameObject);
-        StartServer();
-    }
 
     private void FixedUpdate()
     {
@@ -27,12 +23,12 @@ public class ENetServer : MessageHandler
         StopServer();
     }
 
-    private void StartServer()
+    public bool StartServer()
     {
         if (!Library.Initialize())
         {
             Debug.LogError("Failed to initialize ENet.");
-            return;
+            return false;
         }
 
         serverHost = new Host();
@@ -54,6 +50,7 @@ public class ENetServer : MessageHandler
             Debug.LogError($"Failed to start the server: {ex.Message}");
             Library.Deinitialize();
         }
+        return isRunning;
     }
     
     private void StopServer()
