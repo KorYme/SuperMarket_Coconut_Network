@@ -1,5 +1,7 @@
-using System; // Make sure ENet 6 is referenced in your Unity project.
-using ENet6;
+using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
+using ENet6; // Make sure ENet 6 is referenced in your Unity project.
 using UnityEngine;
 
 public class ENetServer : MonoBehaviour
@@ -35,7 +37,7 @@ public class ENetServer : MonoBehaviour
 
         serverHost = new Host();
 
-        Address address = ENet6.Address.BuildAny(AddressType.IPv6);
+        Address address = Address.BuildAny(AddressType.IPv6);
         address.Port = NetworkConstants.NETWORK_PORT;
 
         try
@@ -63,6 +65,12 @@ public class ENetServer : MonoBehaviour
             {
                 case ENet6.EventType.Connect:
                     Debug.Log($"Client connected: ID {netEvent.Peer.ID}");
+                    DebugStringPacketData debugStringPacketData = new DebugStringPacketData()
+                    {
+                        DebugString = $"You're peer {netEvent.Peer.ID}",
+                    };
+                    Packet packet = CoconUtils.BuildPacket(debugStringPacketData);
+                    netEvent.Peer.Send(0, ref packet);
                     break;
 
                 case ENet6.EventType.Disconnect:
@@ -71,10 +79,14 @@ public class ENetServer : MonoBehaviour
 
                 case ENet6.EventType.Receive:
                     Debug.Log($"Received data on channel {netEvent.ChannelID}");
+                    byte[] content = new byte[netEvent.Packet.Length];
+                    Marshal.Copy(netEvent.Packet.Data, content, 0, netEvent.Packet.Length);
+                    HandleMessage(content.ToList());
                     netEvent.Packet.Dispose(); // Free up the packet memory
                     break;
 
                 default:
+                    Debug.Log($"Other event received: {netEvent.Type}");
                     break;
             }
         }
@@ -88,6 +100,20 @@ public class ENetServer : MonoBehaviour
             Library.Deinitialize();
             isRunning = false;
             Debug.Log("Server stopped.");
+        }
+    }
+    
+    private void HandleMessage(List<byte> content)
+    {
+        int offset = 0;
+        OpCode opCode = (OpCode)CoconUtils.DeserializeU16(content, ref offset);
+        switch (opCode)
+        {
+            case OpCode.SC_DebugString:
+                DebugStringPacketData debugStringPacketData = new();
+                debugStringPacketData.Deserialize(content, ref offset);
+                Debug.Log(debugStringPacketData.DebugString);
+                break;
         }
     }
 }

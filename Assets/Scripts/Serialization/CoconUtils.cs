@@ -4,7 +4,7 @@ using UnityEngine;
 
 public static class CoconUtils
 {
-    public static ENet6.Packet BuildPacket(SerializablePacketData serializablePacketData, ENet6.PacketFlags packetFlags)
+    public static ENet6.Packet BuildPacket(SerializablePacketData serializablePacketData, ENet6.PacketFlags packetFlags = ENet6.PacketFlags.None)
     {
         ENet6.Packet packet = new ENet6.Packet();
         List<byte> buffer = new List<byte>();
