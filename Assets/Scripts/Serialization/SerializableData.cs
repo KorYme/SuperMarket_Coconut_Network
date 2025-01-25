@@ -1,6 +1,11 @@
 using System;
 using System.Collections.Generic;
 
+/// <summary>
+/// Enum used to determine what kind of packet we're sending
+/// Can be casted as UInt16, so it allows 65 536 differents opcodes
+/// Naming : S means it's sent by server, C means it's sent by client, and SC by both
+/// </summary>
 public enum OpCode : UInt16
 {
     SC_DebugString = 0x0000,

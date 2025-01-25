@@ -3,11 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
 using ENet6;
-using UnityEngine;
-using Event = ENet6.Event;
-using EventType = ENet6.EventType;
+using Debug = UnityEngine.Debug;
 
-public class NetworkCore : MonoBehaviour
+public class NetworkCore : UnityEngine.MonoBehaviour
 {
     private Host enetHost;
     private Peer? serverPeer;
@@ -30,11 +28,11 @@ public class NetworkCore : MonoBehaviour
         Address address = new Address();
         if (!address.SetHost(AddressType.IPv6, addressString))
         {
-            Debug.LogError("failed to resolve \"" + addressString + "\"");
+            Debug.LogError("Failed to resolve \"" + addressString + "\"");
             return false;
         }
 
-        Debug.Log("connecting to " + address.GetIP());
+        Debug.Log("Connecting to " + address.GetIP());
 
         address.Port = NetworkConstants.NETWORK_PORT;
 
@@ -46,34 +44,33 @@ public class NetworkCore : MonoBehaviour
         enetHost.Create(AddressType.Any,1, 0);
         serverPeer = enetHost.Connect(address, 0);
 
-        return true;
-        //
-        // // On laisse la connexion se faire pendant un maximum de 50 * 100ms = 5s
-        // for (uint i = 0; i < 60; ++i)
-        // {
-        //     if (enetHost.Service(1000, out ENet6.Event evt) > 0)
-        //     {
-        //         switch (evt.Type)
-        //         {
-        //             case ENet6.EventType.Connect:
-        //                 Debug.Log("Connected to server");
-        //                 return true;
-        //             default:
-        //                 Debug.Log($"No connection to server with event type {evt.Type}");
-        //                 return false;
-        //         }
-        //         // Nous avons un événement, la connexion a soit pu s'effectuer (ENET_EVENT_TYPE_CONNECT) soit échoué (ENET_EVENT_TYPE_DISCONNECT)
-        //     }
-        // }
-        //
-        // if (serverPeer.Value.State != PeerState.Connected)
-        // {
-        //     Debug.LogError("connection to \"" + addressString + "\" failed");
-        //     return false;
-        // }
-        //
-        // Debug.Log($"No connection to server due to 5s timeout.");
-        // return false;
+        
+        // On laisse la connexion se faire pendant un maximum de 50 * 100ms = 5s
+        for (uint i = 0; i < 60; ++i)
+        {
+            if (enetHost.Service(1000, out Event evt) > 0)
+            {
+                switch (evt.Type)
+                {
+                    case EventType.Connect:
+                        Debug.Log("Connected to server");
+                        return true;
+                    default:
+                        Debug.Log($"No connection to server with event type {evt.Type}");
+                        return false;
+                }
+                // Nous avons un événement, la connexion a soit pu s'effectuer (ENET_EVENT_TYPE_CONNECT) soit échoué (ENET_EVENT_TYPE_DISCONNECT)
+            }
+        }
+        
+        if (serverPeer.Value.State != PeerState.Connected)
+        {
+            Debug.LogError("Connection to \"" + addressString + "\" failed");
+            return false;
+        }
+        
+        Debug.Log($"No connection to server due to 5s timeout.");
+        return false;
     }
 
     void FixedUpdate()
@@ -82,25 +79,19 @@ public class NetworkCore : MonoBehaviour
         {
             do
             {
+                Debug.Log("Event received of type : " + evt.Type);
                 switch (evt.Type)
                 {
-                    case EventType.None:
-                        Debug.Log("?");
-                        break;
-
                     case EventType.Connect:
-                        Debug.Log("Connect");
                         IsConnectedToServer = true;
                         break;
 
                     case EventType.Disconnect:
-                        Debug.Log("Disconnect");
                         IsConnectedToServer = false;
                         serverPeer = null;
                         break;
 
                     case EventType.Receive:
-                        Debug.Log("Receive");
                         if (!IsConnectedToServer) break;
                         
                         byte[] content = new byte[evt.Packet.Length];
@@ -113,10 +104,6 @@ public class NetworkCore : MonoBehaviour
                         };
                         Packet packet = CoconUtils.BuildPacket(debugStringPacketData);
                         serverPeer?.Send(0, ref packet);
-                        break;
-
-                    case EventType.Timeout:
-                        Debug.Log("Timeout");
                         break;
                 }
             }
