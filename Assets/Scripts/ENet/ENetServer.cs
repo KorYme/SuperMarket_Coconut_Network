@@ -36,7 +36,7 @@ public class ENetServer : MonoBehaviour
         serverHost = new Host();
 
         Address address = ENet6.Address.BuildAny(AddressType.IPv4);
-        address.Port = 9947; // Set the port to 9947
+        address.Port = NetworkConstants.NETWORK_PORT; // Set the port to 9947
 
         try
         {
@@ -45,7 +45,7 @@ public class ENetServer : MonoBehaviour
 
             serverHost.Create(AddressType.IPv4, address, 16, 2, 0, 0); // Create a server with 16 peers and 2 channels
             isRunning = true;
-            Debug.Log("Server started on port 9947.");
+            Debug.Log($"Server started on port {address.Port}.");
         }
         catch (System.Exception ex)
         {

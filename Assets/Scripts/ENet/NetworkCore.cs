@@ -1,7 +1,5 @@
 using ENet6;
 using System;
-using System.Collections;
-using System.Collections.Generic;
 using UnityEngine;
 
 public class NetworkCore : MonoBehaviour
@@ -20,7 +18,7 @@ public class NetworkCore : MonoBehaviour
 
         Debug.Log("connecting to " + address.GetIP());
 
-        address.Port = 9947;
+        address.Port = NetworkConstants.NETWORK_PORT;
 
         // On recréé l'host à la connexion pour l'avoir en IPv4 / IPv6 selon l'adresse
         if (enetHost != null)
@@ -50,7 +48,6 @@ public class NetworkCore : MonoBehaviour
         return true;
     }
 
-    // Start is called before the first frame update
     void Start()
     {
         if (!Library.Initialize())
@@ -63,7 +60,6 @@ public class NetworkCore : MonoBehaviour
         Library.Deinitialize();
     }
 
-    // FixedUpdate est appelé à chaque Tick (réglé dans le projet)
     void FixedUpdate()
     {
         ENet6.Event evt = new ENet6.Event();
