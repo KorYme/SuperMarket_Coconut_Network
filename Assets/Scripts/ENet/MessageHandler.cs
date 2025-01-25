@@ -7,6 +7,7 @@ public class MessageHandler : MonoBehaviour
     public event Action<DebugStringPacketData> OnDebugStringPacketReceived;
     public event Action<PlayerPositionPacketData> OnPlayerPositionPacketReceived;
     public event Action<ConnectionPlayersPositionPacketData> OnConnectionPlayersPositionPacketReceived;
+    public event Action<PlayerInputPacketData> OnPlayerInputPacketReceived;
 
     protected void HandleMessage(List<byte> content)
     {
@@ -28,6 +29,11 @@ public class MessageHandler : MonoBehaviour
             case OpCode.S_ConnectionPlayersPositionPacket:
             {
                 OnPackageReceived(content, ref offset, OnConnectionPlayersPositionPacketReceived);
+                break;
+            }
+            case OpCode.C_PlayerInputsPacket:
+            {
+                OnPackageReceived(content, ref offset, OnPlayerInputPacketReceived);
                 break;
             }
         }

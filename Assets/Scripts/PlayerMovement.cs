@@ -28,11 +28,11 @@ public class PlayerMovement : MonoBehaviour
         timer += Time.fixedDeltaTime;
         if (timer >= SERVER_UPDATE_RATE)
         {
-            PlayerPositionPacketData playerPositionPacketData = new() 
+            PlayerInputPacketData playerInputPacketData = new PlayerInputPacketData() 
             {
-                Position = transform.position
+                Inputs = moveInput
+
             };
-            enetClient.SendPacket(playerPositionPacketData);
         }
     }
 
