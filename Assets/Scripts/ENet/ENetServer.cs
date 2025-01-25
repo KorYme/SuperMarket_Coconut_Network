@@ -109,11 +109,6 @@ public class ENetServer : MessageHandler
 
     private void OnClientConnection(Peer clientPeer)
     {
-        if (!PlayersManager.Instance.TryAddNewPlayer(clientPeer.ID))
-        {
-            Debug.LogError($"Failed to add player {clientPeer.ID}, it already exists.");
-        }
-        
         Debug.Log($"Client connected: ID {clientPeer.ID}");
         clientsData.Add(clientPeer.ID, new ClientData()
         {
@@ -124,6 +119,12 @@ public class ENetServer : MessageHandler
 
         ConnectionPlayersPositionPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
         CoconUtils.SendPacket(clientPeer, data);
+        
+        if (!PlayersManager.Instance.TryAddNewPlayer(clientPeer.ID))
+        {
+            Debug.LogError($"Failed to add player {clientPeer.ID}, it already exists.");
+        }
+        
     }
     
     private void OnClientDisconnection(Peer clientPeer)

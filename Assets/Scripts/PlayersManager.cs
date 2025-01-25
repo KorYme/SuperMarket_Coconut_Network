@@ -34,7 +34,7 @@ public class PlayersManager : MonoBehaviour
         players.Clear();
         
         // Spawn all players from data sent by server
-        foreach (ConnectionPlayersPositionPacketData.PlayerInitialPosition initialData in initialPositionsPacketDataPacket.InitialPositions)
+        foreach (PlayerPositionPacketData initialData in initialPositionsPacketDataPacket.InitialPositions)
         {
             PlayerMovement playerMovement = Instantiate(playerMovementPrefab, 
                 new Vector3(initialData.Position.x, 1, initialData.Position.y), Quaternion.identity);
@@ -69,10 +69,10 @@ public class PlayersManager : MonoBehaviour
     public ConnectionPlayersPositionPacketData GetCurrentPlayerPositionData()
     {
         ConnectionPlayersPositionPacketData data = new ConnectionPlayersPositionPacketData();
-        data.InitialPositions = new List<ConnectionPlayersPositionPacketData.PlayerInitialPosition>();
+        data.InitialPositions = new List<PlayerPositionPacketData>();
         foreach (var kvp in players)
         {
-            data.InitialPositions.Add(new ConnectionPlayersPositionPacketData.PlayerInitialPosition()
+            data.InitialPositions.Add(new PlayerPositionPacketData()
             {
                 PlayerId = kvp.Key,
                 Position = new Vector2(kvp.Value.transform.position.x, kvp.Value.transform.position.z)
