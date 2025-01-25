@@ -9,7 +9,7 @@ public class PlayersManager : MonoBehaviour
     [SerializeField] private PlayerMovement playerMovementPrefab;
     
     private Dictionary<uint, PlayerMovement> players = new Dictionary<uint, PlayerMovement>();
-
+    
     private void Awake()
     {
         if (Instance == null)
@@ -21,6 +21,8 @@ public class PlayersManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
+    
+    
     
     public void SpawnInitialPlayers(ConnectionPlayersPositionPacketData initialPositionsPacketDataPacket)
     {
@@ -62,5 +64,20 @@ public class PlayersManager : MonoBehaviour
             return true;
         }
         return false;
+    }
+
+    public ConnectionPlayersPositionPacketData GetCurrentPlayerPositionData()
+    {
+        ConnectionPlayersPositionPacketData data = new ConnectionPlayersPositionPacketData();
+        data.InitialPositions = new List<ConnectionPlayersPositionPacketData.PlayerInitialPosition>();
+        foreach (var kvp in players)
+        {
+            data.InitialPositions.Add(new ConnectionPlayersPositionPacketData.PlayerInitialPosition()
+            {
+                PlayerId = kvp.Key,
+                Position = new Vector2(kvp.Value.transform.position.x, kvp.Value.transform.position.z)
+            });
+        }
+        return data;
     }
 }

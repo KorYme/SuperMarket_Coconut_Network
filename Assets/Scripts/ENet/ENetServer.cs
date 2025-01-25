@@ -10,7 +10,7 @@ using EventType = ENet6.EventType;
 
 public class ENetServer : MessageHandler
 {
-    private class ClientData
+    public class ClientData
     {
         public uint PeerId { get; set; }
         public Peer Peer { get; set; }
@@ -109,6 +109,11 @@ public class ENetServer : MessageHandler
 
     private void OnClientConnection(Peer clientPeer)
     {
+        if (!PlayersManager.Instance.TryAddNewPlayer(clientPeer.ID))
+        {
+            Debug.LogError($"Failed to add player {clientPeer.ID}, it already exists.");
+        }
+        
         Debug.Log($"Client connected: ID {clientPeer.ID}");
         clientsData.Add(clientPeer.ID, new ClientData()
         {
@@ -116,8 +121,9 @@ public class ENetServer : MessageHandler
             Peer = clientPeer
         });
         OnClientConnected?.Invoke(clientPeer.ID);
-        
-        
+
+        ConnectionPlayersPositionPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
+        CoconUtils.SendPacket(clientPeer, data);
     }
     
     private void OnClientDisconnection(Peer clientPeer)
@@ -125,6 +131,5 @@ public class ENetServer : MessageHandler
         Debug.Log($"Client disconnected: ID {clientPeer.ID}");
         clientsData.Remove(clientPeer.ID);
         OnClientDisconnected?.Invoke(clientPeer.ID);
-        
     }
 }
