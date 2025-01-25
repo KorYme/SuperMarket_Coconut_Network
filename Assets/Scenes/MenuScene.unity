@@ -544,8 +544,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 95bc8ec8d1af2bd49b40ce8b5b16d249, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _netClient: {fileID: 1210373487696987007, guid: 1f5d10cda11f9da4ab387d1ca8763293, type: 3}
-  _netServer: {fileID: 181622976285116073, guid: c109f639c2352974394e1338a974e8df, type: 3}
+  netClient: {fileID: 1210373487696987007, guid: 1f5d10cda11f9da4ab387d1ca8763293, type: 3}
+  netServer: {fileID: 181622976285116073, guid: c109f639c2352974394e1338a974e8df, type: 3}
+  inputField: {fileID: 2041307081}
 --- !u!4 &622520815
 Transform:
   m_ObjectHideFlags: 0

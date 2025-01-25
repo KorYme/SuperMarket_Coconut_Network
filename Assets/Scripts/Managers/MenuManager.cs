@@ -1,17 +1,19 @@
+using TMPro;
 using UnityEngine;
 
 public class MenuManager : MonoBehaviour
 {
-    [SerializeField] private ENetClient _netClient;
-    [SerializeField] private ENetServer _netServer;
+    [SerializeField] private ENetClient netClient;
+    [SerializeField] private ENetServer netServer;
+    [SerializeField] private TMP_InputField inputField;
     
     public void StartClient()
     {
-        Instantiate(_netClient);
+        Instantiate(netClient)?.Connect(inputField.text);
     }
 
     public void StartServer()
     {
-        Instantiate(_netServer);
+        Instantiate(netServer);
     }
 }

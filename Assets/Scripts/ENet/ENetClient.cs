@@ -19,14 +19,6 @@ public class ENetClient : MessageHandler
             return PeerState.Uninitialized;
         }
     }
-
-    void Start()
-    {
-        if (!Library.Initialize())
-            throw new Exception("Failed to initialize ENet");
-
-        Connect("localhost");
-    }
     private void OnDestroy()
     {
         enetHost?.Dispose();
@@ -36,6 +28,9 @@ public class ENetClient : MessageHandler
     
     public bool Connect(string addressString)
     {
+        if (!Library.Initialize())
+            throw new Exception("Failed to initialize ENet");
+        
         Address address = new Address();
         if (!address.SetHost(AddressType.IPv6, addressString))
         {
