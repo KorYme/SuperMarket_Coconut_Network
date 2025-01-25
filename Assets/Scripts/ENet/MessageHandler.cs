@@ -6,6 +6,7 @@ public class MessageHandler : MonoBehaviour
 {
     public event Action<DebugStringPacketData> OnDebugStringPacketReceived;
     public event Action<PlayerPositionPacketData> OnPlayerPositionPacketReceived;
+    public event Action<ConnectionPlayersPositionPacketData> OnConnectionPlayersPositionPacketReceived;
 
     protected void HandleMessage(List<byte> content)
     {
@@ -15,16 +16,27 @@ public class MessageHandler : MonoBehaviour
         switch (opCode)
         {
             case OpCode.SC_DebugString:
-                DebugStringPacketData debugStringPacketData = new();
-                debugStringPacketData.Deserialize(content, ref offset);
-                OnDebugStringPacketReceived?.Invoke(debugStringPacketData);
+            {
+                OnPackageReceived(content, ref offset, OnDebugStringPacketReceived);
                 break;
+            }
             case OpCode.C_PlayerPositionPacket:
-                PlayerPositionPacketData playerPositionPacketData = new();
-                playerPositionPacketData.Deserialize(content, ref offset);
-                Debug.Log(playerPositionPacketData.Position.x);
-                OnPlayerPositionPacketReceived?.Invoke(playerPositionPacketData);
+            {
+                OnPackageReceived(content, ref offset, OnPlayerPositionPacketReceived);
                 break;
+            }
+            case OpCode.S_ConnectionPlayersPositionPacket:
+            {
+                OnPackageReceived(content, ref offset, OnConnectionPlayersPositionPacketReceived);
+                break;
+            }
         }
+    }
+
+    private void OnPackageReceived<T>(List<byte> content, ref int offset, Action<T> callback) where T : SerializablePacketData, new()
+    {
+        T packetData = new();
+        packetData.Deserialize(content, ref offset);
+        callback?.Invoke(packetData);
     }
 }

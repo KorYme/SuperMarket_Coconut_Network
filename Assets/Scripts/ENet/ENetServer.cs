@@ -1,11 +1,25 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
-using ENet6; // Make sure ENet 6 is referenced in your Unity project.
+using ENet6;
 using UnityEngine;
+using Event = ENet6.Event;
+using EventType = ENet6.EventType;
+// Make sure ENet 6 is referenced in your Unity project.
 
 public class ENetServer : MessageHandler
 {
-    public static ENetServer Instance;
+    private class ClientData
+    {
+        public uint PeerId { get; set; }
+        public Peer Peer { get; set; }
+    }
+    
+    public event Action<uint> OnClientConnected;
+    public event Action<uint> OnClientDisconnected;
+    
+    private Dictionary<uint, ClientData> clientsData = new Dictionary<uint, ClientData>();
     
     private Host serverHost; // The ENet server host
     private bool isRunning;  // Flag to track the server status
@@ -39,13 +53,13 @@ public class ENetServer : MessageHandler
         try
         {
             Debug.Log("Attempting to create server host...");
-            Debug.Log($"AddressType: {AddressType.IPv4}, Port: {address.Port}, PeerLimit: 16, ChannelLimit: 2");
+            Debug.Log($"AddressType: {address.Type}, IP: {address.GetIP()}, PeerLimit: 16, ChannelLimit: 2");
 
-            serverHost.Create(AddressType.Any, address, 16, 2, 0, 0); // Create a server with 16 peers and 2 channels
+            serverHost.Create(AddressType.Any, address, (int)NetworkConstants.MAX_PLAYERS_NUMBER, 2, 0, 0); // Create a server with 16 peers and 2 channels
             isRunning = true;
             Debug.Log($"Server started on port {address.Port}.");
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
             Debug.LogError($"Failed to start the server: {ex.Message}");
             Library.Deinitialize();
@@ -66,25 +80,19 @@ public class ENetServer : MessageHandler
     
     private void PollEvents()
     {
-        while (serverHost.Service(0, out ENet6.Event netEvent) > 0) // Poll for events
+        while (serverHost.Service(0, out Event netEvent) > 0) // Poll for events
         {
             switch (netEvent.Type)
             {
-                case ENet6.EventType.Connect:
-                    Debug.Log($"Client connected: ID {netEvent.Peer.ID}");
-                    DebugStringPacketData debugStringPacketData = new DebugStringPacketData()
-                    {
-                        DebugString = $"You're peer {netEvent.Peer.ID}",
-                    };
-                    Packet packet = CoconUtils.BuildPacket(debugStringPacketData);
-                    netEvent.Peer.Send(0, ref packet);
+                case EventType.Connect:
+                    OnClientConnection(netEvent.Peer);
                     break;
 
-                case ENet6.EventType.Disconnect:
-                    Debug.Log($"Client disconnected: ID {netEvent.Peer.ID}");
+                case EventType.Disconnect:
+                    OnClientDisconnection(netEvent.Peer);
                     break;
 
-                case ENet6.EventType.Receive:
+                case EventType.Receive:
                     Debug.Log($"Received data on channel {netEvent.ChannelID} by peer {netEvent.Peer.ID}");
                     byte[] content = new byte[netEvent.Packet.Length];
                     Marshal.Copy(netEvent.Packet.Data, content, 0, netEvent.Packet.Length);
@@ -97,5 +105,26 @@ public class ENetServer : MessageHandler
                     break;
             }
         }
+    }
+
+    private void OnClientConnection(Peer clientPeer)
+    {
+        Debug.Log($"Client connected: ID {clientPeer.ID}");
+        clientsData.Add(clientPeer.ID, new ClientData()
+        {
+            PeerId = clientPeer.ID, 
+            Peer = clientPeer
+        });
+        OnClientConnected?.Invoke(clientPeer.ID);
+        
+        
+    }
+    
+    private void OnClientDisconnection(Peer clientPeer)
+    {
+        Debug.Log($"Client disconnected: ID {clientPeer.ID}");
+        clientsData.Remove(clientPeer.ID);
+        OnClientDisconnected?.Invoke(clientPeer.ID);
+        
     }
 }

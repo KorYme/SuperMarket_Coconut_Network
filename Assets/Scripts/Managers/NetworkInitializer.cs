@@ -1,3 +1,4 @@
+using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -7,16 +8,26 @@ public class NetworkInitializer : MonoBehaviour
     [SerializeField] private ENetClient netClient;
     [SerializeField] private ENetServer netServer;
     [SerializeField] private TMP_InputField inputField;
-    
+    [SerializeField] private string menuSceneName;
+    [SerializeField] private string gameSceneName;
+
+    private void Awake()
+    {
+        SceneManager.LoadScene(gameSceneName, LoadSceneMode.Additive);
+    }
+
     public void StartClient()
     {
         ENetClient client = Instantiate(netClient);
         if (client.Connect(inputField.text))
         {
-            ENetClient.Instance = client;
             DontDestroyOnLoad(client.gameObject);
+            SceneManager.UnloadSceneAsync(menuSceneName);
         }
-        SceneManager.LoadScene("ClientScene");
+        else
+        {
+            Destroy(client.gameObject);
+        }
     }
 
     public void StartServer()
@@ -24,9 +35,12 @@ public class NetworkInitializer : MonoBehaviour
         ENetServer server = Instantiate(netServer);
         if (server.StartServer())
         {
-            ENetServer.Instance = server;
             DontDestroyOnLoad(server.gameObject);
+            SceneManager.UnloadSceneAsync(menuSceneName);
         }
-        SceneManager.LoadScene("ServerScene");
+        else
+        {
+            Destroy(server.gameObject);
+        }
     }
 }

@@ -1,14 +1,13 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using static NetworkConstants;
-using static CoconUtils;
-using ENet6;
 
 public class PlayerMovement : MonoBehaviour
 {
     [SerializeField] InputAction movementAction;
+    
     Vector2 moveInput;
-    float timer = 0f;
+    float timer;
     ENetClient enetClient;
 
     private void OnEnable()
@@ -24,7 +23,7 @@ public class PlayerMovement : MonoBehaviour
     private void FixedUpdate()
     {
         moveInput = movementAction.ReadValue<Vector2>();
-        transform.position += new Vector3(moveInput.x, 0, moveInput.y) * 5 * Time.deltaTime;
+        transform.position += new Vector3(moveInput.x, 0, moveInput.y) * (5 * Time.deltaTime);
 
         timer += Time.fixedDeltaTime;
         if (timer >= SERVER_UPDATE_RATE)
@@ -35,11 +34,6 @@ public class PlayerMovement : MonoBehaviour
             };
             enetClient.SendPacket(playerPositionPacketData);
         }
-    }
-
-    private void Awake()
-    {
-        enetClient = GameObject.FindFirstObjectByType<ENetClient>();
     }
 
     private void Update()

@@ -8,10 +8,16 @@ using EventType = ENet6.EventType;
 
 public class ENetClient : MessageHandler
 {
-    public static ENetClient Instance;
-    
     private Host enetHost;
     public Peer? serverPeer;
+
+    /// <summary>
+    /// ClientID received after connection, should be between 0 and 15, if it equals MAX_PLAYERS_NUMBER no connection yet 
+    /// </summary>
+    public uint ClientID { get; set; } = NetworkConstants.MAX_PLAYERS_NUMBER;
+    
+    public event Action<uint> OnClientConnected;
+    public event Action OnClientDisconnected;
     
     public PeerState serverPeerState
     {
@@ -63,6 +69,7 @@ public class ENetClient : MessageHandler
                 {
                     case EventType.Connect:
                         Debug.Log("Connected to server");
+                        OnClientConnected?.Invoke(evt.Peer.ID);
                         return true;
                     default:
                         Debug.Log($"No connection to server with event type {evt.Type}");
@@ -89,6 +96,7 @@ public class ENetClient : MessageHandler
             switch (evt.Type)
             {
                 case EventType.Disconnect:
+                    OnClientDisconnected?.Invoke();
                     serverPeer = null;
                     break;
 
