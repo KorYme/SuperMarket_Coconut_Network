@@ -1,3 +1,4 @@
+using ENet6;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -7,7 +8,8 @@ public class PlayersManager : MonoBehaviour
     
     [SerializeField] private Transform playerSpawnPoint;
     [SerializeField] private Player playerPrefab;
-    
+    [SerializeField] private ENetClient client;
+
     private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
     private ItemsManager itemsManager;
 
@@ -23,6 +25,16 @@ public class PlayersManager : MonoBehaviour
         }
 
         itemsManager = ItemsManager.Instance;
+    }
+
+    private void OnEnable()
+    {
+        client.OnItemSpawnPacketReceived += AddItemToPlayer;
+    }
+
+    private void OnDisable()
+    {
+        client.OnItemSpawnPacketReceived -= AddItemToPlayer;
     }
 
     #region CLIENT_METHODS
@@ -63,24 +75,27 @@ public class PlayersManager : MonoBehaviour
         }
     }
     
+    public void AddItemToPlayer(ItemSpawnPacketData packet)
+    {
+        if (players.TryGetValue(packet.PlayerId, out Player player))
+        {
+            if (!player.Item) return;
+            
+            itemsManager.SpawnItem(player);
+        }
+    }
+    #endregion
+
+
+    #region SERVER_METHODS
     public void UpdatePlayerInputs(PlayerInputPacketData packet)
     {
         if (players.TryGetValue(packet.PlayerId, out Player player))
         {
             player.UpdateMoveDir(packet.Inputs);
+            player.ApplyPlayerBooleanInputs(packet.IsInteracting, packet.IsAttacking, packet.IsDashing);
         }
     }
-    #endregion
-
-    public void AddItemToPlayer(ItemSpawnPacketData packet)
-    {
-        if (players.TryGetValue(packet.PlayerId, out Player player))
-        {
-            itemsManager.SpawnItem(player);
-        }
-    }
-
-    #region SERVER_METHODS
     public Player AddNewPlayer(uint playerId)
     {
         if (!players.ContainsKey(playerId))
@@ -120,6 +135,15 @@ public class PlayersManager : MonoBehaviour
         {
             player.MovePlayer(deltaTime);
         }
+    }
+
+    public void AddItemToPlayer()
+    {
+        ItemSpawnPacketData packet = new ItemSpawnPacketData()
+        {
+            PlayerId = client.ClientID
+        };
+        client.SendPacket(packet, PacketFlags.Reliable);
     }
     #endregion
 }

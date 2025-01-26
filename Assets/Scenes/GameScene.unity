@@ -3142,6 +3142,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   playerSpawnPoint: {fileID: 1642172323}
   playerPrefab: {fileID: 5737620370034698760, guid: 58a4dbff64588fb49888b24e3a2f37dd, type: 3}
+  client: {fileID: 1210373487696987007, guid: 1f5d10cda11f9da4ab387d1ca8763293, type: 3}
 --- !u!1001 &272055638
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -16886,7 +16887,26 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58cfcfb05f372a341812026bd7d1fc4e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  itemsPrefabs: []
+  itemsPrefabs:
+    _serializedList:
+    - Key: 0
+      Value: {fileID: 919132149155446097, guid: 30955cf6f314ccf4e90964d64b118581, type: 3}
+    - Key: 1
+      Value: {fileID: 919132149155446097, guid: eab79d2f8c4968a4781a413b22b2e842, type: 3}
+    - Key: 2
+      Value: {fileID: 919132149155446097, guid: 173583ee2b0efed45bab911485f3221f, type: 3}
+    - Key: 3
+      Value: {fileID: 919132149155446097, guid: 8efb2ad4609e34542aed3543520bd5d6, type: 3}
+    - Key: 4
+      Value: {fileID: 919132149155446097, guid: b2401bcda11b5c5459b95a0f7b2ca7ad, type: 3}
+    - Key: 5
+      Value: {fileID: 919132149155446097, guid: c6d6276dcbc34e544b330a7f333bfb8c, type: 3}
+    - Key: 6
+      Value: {fileID: 919132149155446097, guid: 690c00f42182bb942a4963c0e9ceeed1, type: 3}
+    - Key: 7
+      Value: {fileID: 919132149155446097, guid: 16597104217cd35418c6baf832afe6c6, type: 3}
+    - Key: 8
+      Value: {fileID: 919132149155446097, guid: c6fb7bb208f902f4498ad5d0779653e9, type: 3}
 --- !u!1001 &1347114737
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -24648,6 +24668,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bd7f4d51070828341a149836eac30fca, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1918534959}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bd7f4d51070828341a149836eac30fca, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1918534960}
   m_SourcePrefab: {fileID: 100100000, guid: bd7f4d51070828341a149836eac30fca, type: 3}
 --- !u!4 &1918534956 stripped
 Transform:
@@ -24693,6 +24716,27 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   spawnerType: 1
+--- !u!135 &1918534960
+SphereCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1918534957}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Radius: 0.5
+  m_Center: {x: 0, y: 0, z: 0.1}
 --- !u!1001 &1920931568
 PrefabInstance:
   m_ObjectHideFlags: 0

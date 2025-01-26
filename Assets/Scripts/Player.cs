@@ -7,12 +7,21 @@ public class Player : MonoBehaviour
     
     private ItemSpawner.ItemType currentSpawnerType = 0;
     private Vector3 moveDir;
+    private GameObject item = null;
+
+    #region PROPERTIES
+    public GameObject Item
+    {
+        get => item;
+        set => item = value;
+    }
 
     public ItemSpawner.ItemType CurrentSpawnerType
     {
         get => currentSpawnerType;
         set => currentSpawnerType = value;
     }
+    #endregion
 
     public void UpdateMoveDir(Vector2 inputsDirection)
     {
@@ -28,6 +37,14 @@ public class Player : MonoBehaviour
     {
         transform.position = playerStatePacketData.Position;
         rigidBody.linearVelocity = playerStatePacketData.LinearVelocity;
+    }
+
+    public void ApplyPlayerBooleanInputs(bool isInteracting, bool isAttacking, bool isDashing)
+    {
+        if (isInteracting && currentSpawnerType != 0)
+        {
+            PlayersManager.Instance.AddItemToPlayer();
+        }
     }
 
     public PlayerStatePacketData GetPlayerState(uint playerID)

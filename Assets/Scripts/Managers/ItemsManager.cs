@@ -24,8 +24,11 @@ public class ItemsManager : MonoBehaviour
     public void SpawnItem(Player player)
     {
         Vector3 spawnOffset = new Vector3(0, 5, 0);
-        GameObject itemPrefab = itemsPrefabs[player.CurrentSpawnerType];
-        Instantiate(itemPrefab, player.transform.position, Quaternion.identity);
+        GameObject prefab = Instantiate(itemsPrefabs[player.CurrentSpawnerType], 
+                                player.transform.position + spawnOffset, 
+                                    Quaternion.identity);
+        //set player as parent of the item
+        prefab.transform.SetParent(player.transform);
     }
     #endregion
 }
