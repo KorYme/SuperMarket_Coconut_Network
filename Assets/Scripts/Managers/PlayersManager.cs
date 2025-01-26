@@ -9,7 +9,8 @@ public class PlayersManager : MonoBehaviour
     [SerializeField] private Player playerPrefab;
     
     private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
-    
+    private ItemsManager itemsManager;
+
     private void Awake()
     {
         if (Instance == null)
@@ -20,6 +21,8 @@ public class PlayersManager : MonoBehaviour
         {
             Destroy(gameObject);
         }
+
+        itemsManager = ItemsManager.Instance;
     }
 
     #region CLIENT_METHODS

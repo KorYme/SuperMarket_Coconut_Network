@@ -5,7 +5,14 @@ public class Player : MonoBehaviour
     [SerializeField] private Rigidbody rigidBody;
     [SerializeField] private float speed = 1;
     
+    private ItemSpawner.ItemType currentSpawnerType = 0;
     private Vector3 moveDir;
+
+    public ItemSpawner.ItemType CurrentSpawnerType
+    {
+        get => currentSpawnerType;
+        set => currentSpawnerType = value;
+    }
 
     public void UpdateMoveDir(Vector2 inputsDirection)
     {
