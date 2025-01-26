@@ -22,7 +22,7 @@ public class ItemSpawner : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            Player player = GetComponent<Player>();
+            Player player = other.GetComponent<Player>();
             player.CurrentSpawnerType = spawnerType;
         }
     }
@@ -31,8 +31,12 @@ public class ItemSpawner : MonoBehaviour
     {
         if (other.CompareTag("Player"))
         {
-            Player player = GetComponent<Player>();
-            player.CurrentSpawnerType = ItemType.NONE;
+            Player player = other.GetComponent<Player>();
+            if (player.CurrentSpawnerType == spawnerType)
+            {
+                player.CurrentSpawnerType = ItemType.NONE;
+
+            }
         }
     }
 

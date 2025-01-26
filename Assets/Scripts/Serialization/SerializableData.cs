@@ -194,13 +194,16 @@ public class ItemSpawnPacketData : SerializablePacketData
     public override OpCode OpCode => OpCode.S_ItemSpawnPacket;
 
     public uint PlayerId { get; set; }
+    public ItemSpawner.ItemType ItemId { get; set; }
     public override void Serialize(List<byte> buffer)
     {
         CoconUtils.SerializeByte(buffer, (byte)PlayerId);
+        CoconUtils.SerializeByte(buffer, (byte)ItemId);
     }
 
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
         PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
+        ItemId = (ItemSpawner.ItemType)CoconUtils.DeserializeByte(buffer, ref offset);
     }
 }

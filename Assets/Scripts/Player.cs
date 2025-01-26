@@ -7,25 +7,44 @@ public class Player : MonoBehaviour
     
     private ItemSpawner.ItemType currentSpawnerType = 0;
     private Vector3 moveDir;
-    private GameObject item = null;
+    //private GameObject item = null;
+    private uint playerID;
 
     #region PROPERTIES
-    public GameObject Item
-    {
-        get => item;
-        set => item = value;
-    }
 
     public ItemSpawner.ItemType CurrentSpawnerType
     {
         get => currentSpawnerType;
         set => currentSpawnerType = value;
     }
+
+    public uint PlayerID
+    {
+        get => playerID;
+        set => playerID = value;
+    }
     #endregion
 
-    public void UpdateMoveDir(Vector2 inputsDirection)
+    public void UpdateMoveDir(PlayerInputPacketData packet)
     {
-        moveDir = new Vector3(inputsDirection.x, 0, inputsDirection.y).normalized;
+        moveDir = new Vector3(packet.Inputs.x, 0, packet.Inputs.y).normalized;
+
+        if (packet.IsInteracting)
+        {
+            //if (currentSpawnerType)
+            //{
+
+            //}
+            PlayersManager.Instance.AddItemToPlayer(currentSpawnerType);
+        }
+    }
+    public void ApplyPlayerBooleanInputs(bool isInteracting, bool isAttacking, bool isDashing)
+    {
+        if (isInteracting)
+        {
+            
+            PlayersManager.Instance.AddItemToPlayer(currentSpawnerType);
+        }
     }
     
     public void MovePlayer(float deltaTime)
@@ -39,13 +58,6 @@ public class Player : MonoBehaviour
         rigidBody.linearVelocity = playerStatePacketData.LinearVelocity;
     }
 
-    public void ApplyPlayerBooleanInputs(bool isInteracting, bool isAttacking, bool isDashing)
-    {
-        if (isInteracting && currentSpawnerType != 0)
-        {
-            PlayersManager.Instance.AddItemToPlayer();
-        }
-    }
 
     public PlayerStatePacketData GetPlayerState(uint playerID)
     {

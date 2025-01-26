@@ -8,7 +8,7 @@ public class PlayersManager : MonoBehaviour
     
     [SerializeField] private Transform playerSpawnPoint;
     [SerializeField] private Player playerPrefab;
-    [SerializeField] private ENetClient client;
+    private ENetClient client;
 
     private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
     private ItemsManager itemsManager;
@@ -62,6 +62,7 @@ public class PlayersManager : MonoBehaviour
     public void SpawnNewPlayer(PlayerStatePacketData initialStatePacket)
     {
         Player player = Instantiate(playerPrefab, transform);
+        player.PlayerID = initialStatePacket.PlayerId;
         player.UpdateState(initialStatePacket);
         players.Add(initialStatePacket.PlayerId, player);
     }
@@ -79,7 +80,7 @@ public class PlayersManager : MonoBehaviour
     {
         if (players.TryGetValue(packet.PlayerId, out Player player))
         {
-            if (!player.Item) return;
+            
             
             itemsManager.SpawnItem(player);
         }
@@ -92,7 +93,7 @@ public class PlayersManager : MonoBehaviour
     {
         if (players.TryGetValue(packet.PlayerId, out Player player))
         {
-            player.UpdateMoveDir(packet.Inputs);
+            player.UpdateMoveDir(packet);
             player.ApplyPlayerBooleanInputs(packet.IsInteracting, packet.IsAttacking, packet.IsDashing);
         }
     }
@@ -101,6 +102,7 @@ public class PlayersManager : MonoBehaviour
         if (!players.ContainsKey(playerId))
         {
             Player player = Instantiate(playerPrefab, playerSpawnPoint.position, Quaternion.identity);
+            player.PlayerID = playerId;
             player.transform.SetParent(transform);
             players.Add(playerId, player);
             return player;
@@ -137,11 +139,12 @@ public class PlayersManager : MonoBehaviour
         }
     }
 
-    public void AddItemToPlayer()
+    public void AddItemToPlayer(ItemSpawner.ItemType type)
     {
         ItemSpawnPacketData packet = new ItemSpawnPacketData()
         {
-            PlayerId = client.ClientID
+            PlayerId = client.ClientID,
+            ItemId = type
         };
         client.SendPacket(packet, PacketFlags.Reliable);
     }
