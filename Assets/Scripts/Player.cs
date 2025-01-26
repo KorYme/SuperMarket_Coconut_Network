@@ -22,4 +22,14 @@ public class Player : MonoBehaviour
         transform.position = playerStatePacketData.Position;
         rigidBody.linearVelocity = playerStatePacketData.LinearVelocity;
     }
+
+    public PlayerStatePacketData GetPlayerState(uint playerID)
+    {
+        return new PlayerStatePacketData()
+        {
+            PlayerId = playerID,
+            Position = transform.position,
+            LinearVelocity = rigidBody.linearVelocity,
+        };
+    }
 }

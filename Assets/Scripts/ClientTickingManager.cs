@@ -12,14 +12,16 @@ public class ClientTickingManager : TickingManager
     
     private void OnEnable()
     {
-        client.OnUpdatePlayersPositionPacketReceived += PlayersManager.Instance.UpdatePlayersPosition;
+        client.OnUpdatePlayersPositionPacketReceived += PlayersManager.Instance.UpdatePlayersStates;
         client.OnPlayerSpawnPacketReceived += PlayersManager.Instance.SpawnNewPlayer;
+        client.OnPlayerDisconnectPacketReceived += PlayersManager.Instance.RemovePlayer;
     }
     
     private void OnDisable()
     {
-        client.OnUpdatePlayersPositionPacketReceived -= PlayersManager.Instance.UpdatePlayersPosition;
+        client.OnUpdatePlayersPositionPacketReceived -= PlayersManager.Instance.UpdatePlayersStates;
         client.OnPlayerSpawnPacketReceived -= PlayersManager.Instance.SpawnNewPlayer;
+        client.OnPlayerDisconnectPacketReceived -= PlayersManager.Instance.RemovePlayer;
     }
 
     protected override void PhysicsTick(float deltaTime)

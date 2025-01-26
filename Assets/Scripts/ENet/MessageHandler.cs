@@ -6,7 +6,7 @@ public class MessageHandler : MonoBehaviour
 {
     public event Action<DebugStringPacketData> OnDebugStringPacketReceived;
     public event Action<PlayerStatePacketData> OnPlayerStatePacketReceived;
-    public event Action<UpdatePlayersPositionPacketData> OnUpdatePlayersPositionPacketReceived;
+    public event Action<UpdatePlayersStatesPacketData> OnUpdatePlayersPositionPacketReceived;
     public event Action<PlayerInputPacketData> OnPlayerInputPacketReceived;
     public event Action<PlayerSpawnPacketData> OnPlayerSpawnPacketReceived;
     public event Action<PlayerConnectionPacketData> OnPlayerConnectPacketReceived;
@@ -29,7 +29,7 @@ public class MessageHandler : MonoBehaviour
                 OnPackageReceived(content, ref offset, OnPlayerStatePacketReceived);
                 break;
             }
-            case OpCode.S_UpdatePlayersPositionPacket:
+            case OpCode.S_UpdatePlayersStatesPacket:
             {
                 OnPackageReceived(content, ref offset, OnUpdatePlayersPositionPacketReceived);
                 break;

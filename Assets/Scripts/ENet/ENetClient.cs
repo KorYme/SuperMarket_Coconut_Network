@@ -16,7 +16,7 @@ public class ENetClient : MessageHandler
     /// </summary>
     public uint ClientID { get; set; } = NetworkConstants.MAX_PLAYERS_NUMBER;
     
-    public event Action<uint> OnClientConnected;
+    public event Action OnClientConnected;
     public event Action OnClientDisconnected;
     
     public PeerState serverPeerState
@@ -76,7 +76,7 @@ public class ENetClient : MessageHandler
                 {
                     case EventType.Connect:
                         Debug.Log($"Connected to server !");
-                        OnClientConnected?.Invoke(evt.Peer.ID);
+                        OnClientConnected?.Invoke();
                         return true;
                     default:
                         OnPlayerConnectPacketReceived -= OnConnectionWithServer;

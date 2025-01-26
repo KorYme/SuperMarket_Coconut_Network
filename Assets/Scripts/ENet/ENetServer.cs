@@ -130,7 +130,7 @@ public class ENetServer : MessageHandler
         }
 
         {
-            UpdatePlayersPositionPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
+            UpdatePlayersStatesPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
             CoconUtils.SendPacket(clientPeer, data, PacketFlags.Reliable);
         }
 
@@ -139,16 +139,9 @@ public class ENetServer : MessageHandler
         {
             PlayerSpawnPacketData data = new PlayerSpawnPacketData()
             {
-                InitialState = new PlayerStatePacketData()
-                {
-                    PlayerId = clientPeer.ID,
-                    Position = player.transform.position,
-                }
+                InitialState = player.GetPlayerState(clientPeer.ID)
             };
-            foreach (var kvp in clientsData)
-            {
-                CoconUtils.SendPacket(kvp.Value.Peer, data);
-            }
+            SendPacketToAllPeers(data, PacketFlags.Reliable);
         }
     }
     
@@ -157,6 +150,13 @@ public class ENetServer : MessageHandler
         Debug.Log($"Client disconnected: ID {clientPeer.ID}");
         clientsData.Remove(clientPeer.ID);
         OnClientDisconnected?.Invoke(clientPeer.ID);
+        {
+            PlayerDisconnectionPacketData data = new PlayerDisconnectionPacketData()
+            {
+                PlayerId = clientPeer.ID,
+            };
+            SendPacketToAllPeers(data, PacketFlags.Reliable);
+        }
     }
 
     public void SendPacketToAllPeers(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.None)

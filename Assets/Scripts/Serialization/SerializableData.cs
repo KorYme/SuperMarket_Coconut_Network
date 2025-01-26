@@ -11,7 +11,7 @@ public enum OpCode : UInt16
 {
     SC_DebugString = 0x0000,
     S_PlayerStatePacket = 0x0001,
-    S_UpdatePlayersPositionPacket = 0x0002,
+    S_UpdatePlayersStatesPacket = 0x0002,
     C_PlayerInputsPacket = 0x0003,
     S_PlayersSpawnPacket = 0x0004,
     S_PlayerConnectionPacket = 0x0005,
@@ -66,31 +66,31 @@ public class PlayerStatePacketData : SerializablePacketData
     }
 }
 
-public class UpdatePlayersPositionPacketData : SerializablePacketData
+public class UpdatePlayersStatesPacketData : SerializablePacketData
 {
-    public override OpCode OpCode => OpCode.S_UpdatePlayersPositionPacket;
+    public override OpCode OpCode => OpCode.S_UpdatePlayersStatesPacket;
     
     // Can contain a maximum of 16 players
-    public List<PlayerStatePacketData> InitialPositions { get; set; } = new List<PlayerStatePacketData>();
+    public List<PlayerStatePacketData> InitialStates { get; set; } = new List<PlayerStatePacketData>();
 
     public override void Serialize(List<byte> buffer)
     {
-        byte numberOfPositions = (byte)InitialPositions.Count;
-        CoconUtils.SerializeByte(buffer, numberOfPositions);
-        for (int i = 0; i < numberOfPositions; i++)
+        byte numberOfStates = (byte)InitialStates.Count;
+        CoconUtils.SerializeByte(buffer, numberOfStates);
+        for (int i = 0; i < numberOfStates; i++)
         {
-            InitialPositions[i].Serialize(buffer);
+            InitialStates[i].Serialize(buffer);
         }
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
-        byte numberOfPositions = CoconUtils.DeserializeByte(buffer, ref offset);
-        InitialPositions = new List<PlayerStatePacketData>();
-        for (int i = 0; i < numberOfPositions; i++)
+        byte numberOfStates = CoconUtils.DeserializeByte(buffer, ref offset);
+        InitialStates = new List<PlayerStatePacketData>();
+        for (int i = 0; i < numberOfStates; i++)
         {
             PlayerStatePacketData statePacket = new PlayerStatePacketData();
             statePacket.Deserialize(buffer, ref offset);
-            InitialPositions.Add(statePacket);
+            InitialStates.Add(statePacket);
         }
     }
 }

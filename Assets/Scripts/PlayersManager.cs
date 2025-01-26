@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using UnityEngine;
-using UnityEngine.Serialization;
 
 public class PlayersManager : MonoBehaviour
 {
@@ -22,36 +21,55 @@ public class PlayersManager : MonoBehaviour
             Destroy(gameObject);
         }
     }
-    
-    public void UpdatePlayersPosition(UpdatePlayersPositionPacketData initialPositionsPacketDataPacket)
+
+    #region CLIENT_METHODS
+    public void UpdatePlayersStates(UpdatePlayersStatesPacketData playersStatesDataPacket)
     {
         // Spawn all players from data sent by server
-        foreach (PlayerStatePacketData playerPositionData in initialPositionsPacketDataPacket.InitialPositions)
+        foreach (PlayerStatePacketData playerStateData in playersStatesDataPacket.InitialStates)
         {
-            if (players.TryGetValue(playerPositionData.PlayerId, out Player player))
+            if (players.TryGetValue(playerStateData.PlayerId, out Player player))
             {
-                player.transform.position = new Vector3(playerPositionData.Position.x, playerPrefab.transform.position.y, playerPositionData.Position.y);
+                player.UpdateState(playerStateData);
             }
             else
             {
-                SpawnNewPlayer(playerPositionData);
+                SpawnNewPlayer(playerStateData);
             }
         }
     }
 
-    public void SpawnNewPlayer(PlayerSpawnPacketData initialPositionPacket)
+    public void SpawnNewPlayer(PlayerSpawnPacketData initialStatePacket)
     {
-        SpawnNewPlayer(initialPositionPacket.InitialState);
+        SpawnNewPlayer(initialStatePacket.InitialState);
     }
 
     public void SpawnNewPlayer(PlayerStatePacketData initialStatePacket)
     {
-        Player player = Instantiate(playerPrefab, 
-            new Vector3(initialStatePacket.Position.x, 1, initialStatePacket.Position.y), Quaternion.identity);
-        player.transform.SetParent(transform);
+        Player player = Instantiate(playerPrefab, transform);
+        player.UpdateState(initialStatePacket);
         players.Add(initialStatePacket.PlayerId, player);
     }
 
+    public void RemovePlayer(PlayerDisconnectionPacketData playerDisconnectionPacket)
+    {
+        if (players.TryGetValue(playerDisconnectionPacket.PlayerId, out Player player))
+        {
+            players.Remove(playerDisconnectionPacket.PlayerId);
+            Destroy(player.gameObject);
+        }
+    }
+    
+    public void UpdatePlayerInputs(PlayerInputPacketData packet)
+    {
+        if (players.TryGetValue(packet.PlayerId, out Player player))
+        {
+            player.UpdateMoveDir(packet.Inputs);
+        }
+    }
+    #endregion
+
+    #region SERVER_METHODS
     public Player AddNewPlayer(uint playerId)
     {
         if (!players.ContainsKey(playerId))
@@ -75,29 +93,16 @@ public class PlayersManager : MonoBehaviour
         return false;
     }
 
-    public UpdatePlayersPositionPacketData GetCurrentPlayerPositionData()
+    public UpdatePlayersStatesPacketData GetCurrentPlayerPositionData()
     {
-        UpdatePlayersPositionPacketData data = new UpdatePlayersPositionPacketData();
-        data.InitialPositions = new List<PlayerStatePacketData>();
+        UpdatePlayersStatesPacketData data = new UpdatePlayersStatesPacketData();
         foreach (var kvp in players)
         {
-            data.InitialPositions.Add(new PlayerStatePacketData()
-            {
-                PlayerId = kvp.Key,
-                Position = new Vector2(kvp.Value.transform.position.x, kvp.Value.transform.position.z)
-            });
+            data.InitialStates.Add(kvp.Value.GetPlayerState(kvp.Key));
         }
         return data;
     }
-
-    public void UpdatePlayerInputs(PlayerInputPacketData packet)
-    {
-        if (players.TryGetValue(packet.PlayerId, out Player player))
-        {
-            player.UpdateMoveDir(packet.Inputs);
-        }
-    }
-
+    
     public void ApplyPhysicsToPlayers(float deltaTime)
     {
         foreach (Player player in players.Values)
@@ -105,4 +110,5 @@ public class PlayersManager : MonoBehaviour
             player.MovePlayer(deltaTime);
         }
     }
+    #endregion
 }
