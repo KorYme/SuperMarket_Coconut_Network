@@ -10,7 +10,7 @@ using UnityEngine;
 public enum OpCode : UInt16
 {
     SC_DebugString = 0x0000,
-    SC_PlayerPositionPacket = 0x0001,
+    S_PlayerStatePacket = 0x0001,
     S_UpdatePlayersPositionPacket = 0x0002,
     C_PlayerInputsPacket = 0x0003,
     S_PlayersSpawnPacket = 0x0004,
@@ -43,32 +43,35 @@ public class DebugStringPacketData : SerializablePacketData
     }
 }
 
-public class PlayerPositionPacketData : SerializablePacketData
+public class PlayerStatePacketData : SerializablePacketData
 {
-    public override OpCode OpCode => OpCode.SC_PlayerPositionPacket;
+    public override OpCode OpCode => OpCode.S_PlayerStatePacket;
 
     // Can contain a maximum of 16 players
     public uint PlayerId { get; set; } // Between 0 and 15
-    public Vector2 Position { get; set; }
+    public Vector3 Position { get; set; }
+    public Vector3 LinearVelocity { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {
         CoconUtils.SerializeByte(buffer, (byte)PlayerId);
-        CoconUtils.SerializeVector2(buffer, Position);
+        CoconUtils.SerializeVector3(buffer, Position);
+        CoconUtils.SerializeVector3(buffer, LinearVelocity);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
         PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
-        Position = CoconUtils.DeserializeVector2(buffer, ref offset);
+        Position = CoconUtils.DeserializeVector3(buffer, ref offset);
+        LinearVelocity = CoconUtils.DeserializeVector3(buffer, ref offset);
     }
 }
 
-public class SetPlayersPositionPacketData : SerializablePacketData
+public class UpdatePlayersPositionPacketData : SerializablePacketData
 {
     public override OpCode OpCode => OpCode.S_UpdatePlayersPositionPacket;
     
     // Can contain a maximum of 16 players
-    public List<PlayerPositionPacketData> InitialPositions { get; set; } = new List<PlayerPositionPacketData>();
+    public List<PlayerStatePacketData> InitialPositions { get; set; } = new List<PlayerStatePacketData>();
 
     public override void Serialize(List<byte> buffer)
     {
@@ -82,12 +85,12 @@ public class SetPlayersPositionPacketData : SerializablePacketData
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
         byte numberOfPositions = CoconUtils.DeserializeByte(buffer, ref offset);
-        InitialPositions = new List<PlayerPositionPacketData>();
+        InitialPositions = new List<PlayerStatePacketData>();
         for (int i = 0; i < numberOfPositions; i++)
         {
-            PlayerPositionPacketData positionPacket = new PlayerPositionPacketData();
-            positionPacket.Deserialize(buffer, ref offset);
-            InitialPositions.Add(positionPacket);
+            PlayerStatePacketData statePacket = new PlayerStatePacketData();
+            statePacket.Deserialize(buffer, ref offset);
+            InitialPositions.Add(statePacket);
         }
     }
 }
@@ -136,18 +139,18 @@ public class PlayerSpawnPacketData : SerializablePacketData
 {
     public override OpCode OpCode => OpCode.S_PlayersSpawnPacket;
     
-    public PlayerPositionPacketData InitialPosition { get; set; }
+    public PlayerStatePacketData InitialState { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {
-        InitialPosition.Serialize(buffer);
+        InitialState.Serialize(buffer);
     }
     
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
-        PlayerPositionPacketData positionPacket = new PlayerPositionPacketData();
-        positionPacket.Deserialize(buffer, ref offset);
-        InitialPosition = positionPacket;
+        PlayerStatePacketData statePacket = new PlayerStatePacketData();
+        statePacket.Deserialize(buffer, ref offset);
+        InitialState = statePacket;
     }
 }
 

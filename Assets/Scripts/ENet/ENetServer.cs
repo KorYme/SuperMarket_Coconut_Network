@@ -130,19 +130,19 @@ public class ENetServer : MessageHandler
         }
 
         {
-            SetPlayersPositionPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
+            UpdatePlayersPositionPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
             CoconUtils.SendPacket(clientPeer, data, PacketFlags.Reliable);
         }
 
-        PlayerMovement playerMovement = PlayersManager.Instance.AddNewPlayer(clientPeer.ID);
-        if (playerMovement)
+        Player player = PlayersManager.Instance.AddNewPlayer(clientPeer.ID);
+        if (player)
         {
             PlayerSpawnPacketData data = new PlayerSpawnPacketData()
             {
-                InitialPosition = new PlayerPositionPacketData()
+                InitialState = new PlayerStatePacketData()
                 {
                     PlayerId = clientPeer.ID,
-                    Position = new Vector2(playerMovement.transform.position.x, playerMovement.transform.position.z)
+                    Position = player.transform.position,
                 }
             };
             foreach (var kvp in clientsData)

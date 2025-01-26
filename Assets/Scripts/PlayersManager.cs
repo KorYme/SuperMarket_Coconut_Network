@@ -1,14 +1,15 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Serialization;
 
 public class PlayersManager : MonoBehaviour
 {
     public static PlayersManager Instance { get; private set; }
     
     [SerializeField] private Transform playerSpawnPoint;
-    [SerializeField] private PlayerMovement playerMovementPrefab;
+    [SerializeField] private Player playerPrefab;
     
-    private Dictionary<uint, PlayerMovement> players = new Dictionary<uint, PlayerMovement>();
+    private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
     
     private void Awake()
     {
@@ -22,14 +23,14 @@ public class PlayersManager : MonoBehaviour
         }
     }
     
-    public void UpdatePlayersPosition(SetPlayersPositionPacketData initialPositionsPacketDataPacket)
+    public void UpdatePlayersPosition(UpdatePlayersPositionPacketData initialPositionsPacketDataPacket)
     {
         // Spawn all players from data sent by server
-        foreach (PlayerPositionPacketData playerPositionData in initialPositionsPacketDataPacket.InitialPositions)
+        foreach (PlayerStatePacketData playerPositionData in initialPositionsPacketDataPacket.InitialPositions)
         {
-            if (players.TryGetValue(playerPositionData.PlayerId, out PlayerMovement playerMovement))
+            if (players.TryGetValue(playerPositionData.PlayerId, out Player player))
             {
-                playerMovement.transform.position = new Vector3(playerPositionData.Position.x, playerMovementPrefab.transform.position.y, playerPositionData.Position.y);
+                player.transform.position = new Vector3(playerPositionData.Position.x, playerPrefab.transform.position.y, playerPositionData.Position.y);
             }
             else
             {
@@ -40,32 +41,32 @@ public class PlayersManager : MonoBehaviour
 
     public void SpawnNewPlayer(PlayerSpawnPacketData initialPositionPacket)
     {
-        SpawnNewPlayer(initialPositionPacket.InitialPosition);
+        SpawnNewPlayer(initialPositionPacket.InitialState);
     }
 
-    public void SpawnNewPlayer(PlayerPositionPacketData initialPositionPacket)
+    public void SpawnNewPlayer(PlayerStatePacketData initialStatePacket)
     {
-        PlayerMovement playerMovement = Instantiate(playerMovementPrefab, 
-            new Vector3(initialPositionPacket.Position.x, 1, initialPositionPacket.Position.y), Quaternion.identity);
-        playerMovement.transform.SetParent(transform);
-        players.Add(initialPositionPacket.PlayerId, playerMovement);
+        Player player = Instantiate(playerPrefab, 
+            new Vector3(initialStatePacket.Position.x, 1, initialStatePacket.Position.y), Quaternion.identity);
+        player.transform.SetParent(transform);
+        players.Add(initialStatePacket.PlayerId, player);
     }
 
-    public PlayerMovement AddNewPlayer(uint playerId)
+    public Player AddNewPlayer(uint playerId)
     {
         if (!players.ContainsKey(playerId))
         {
-            PlayerMovement playerMovement = Instantiate(playerMovementPrefab, playerSpawnPoint.position, Quaternion.identity);
-            playerMovement.transform.SetParent(transform);
-            players.Add(playerId, playerMovement);
-            return playerMovement;
+            Player player = Instantiate(playerPrefab, playerSpawnPoint.position, Quaternion.identity);
+            player.transform.SetParent(transform);
+            players.Add(playerId, player);
+            return player;
         }
         return null;
     }
 
     public bool TryRemovePlayer(uint playerId)
     {
-        if (players.TryGetValue(playerId, out PlayerMovement player))
+        if (players.TryGetValue(playerId, out Player player))
         {
             players.Remove(playerId);
             Destroy(player.gameObject);
@@ -74,13 +75,13 @@ public class PlayersManager : MonoBehaviour
         return false;
     }
 
-    public SetPlayersPositionPacketData GetCurrentPlayerPositionData()
+    public UpdatePlayersPositionPacketData GetCurrentPlayerPositionData()
     {
-        SetPlayersPositionPacketData data = new SetPlayersPositionPacketData();
-        data.InitialPositions = new List<PlayerPositionPacketData>();
+        UpdatePlayersPositionPacketData data = new UpdatePlayersPositionPacketData();
+        data.InitialPositions = new List<PlayerStatePacketData>();
         foreach (var kvp in players)
         {
-            data.InitialPositions.Add(new PlayerPositionPacketData()
+            data.InitialPositions.Add(new PlayerStatePacketData()
             {
                 PlayerId = kvp.Key,
                 Position = new Vector2(kvp.Value.transform.position.x, kvp.Value.transform.position.z)
@@ -91,17 +92,17 @@ public class PlayersManager : MonoBehaviour
 
     public void UpdatePlayerInputs(PlayerInputPacketData packet)
     {
-        if (players.TryGetValue(packet.PlayerId, out PlayerMovement playerMovement))
+        if (players.TryGetValue(packet.PlayerId, out Player player))
         {
-            playerMovement.UpdateMoveDir(new Vector3(packet.Inputs.x, 0, packet.Inputs.y).normalized);
+            player.UpdateMoveDir(packet.Inputs);
         }
     }
 
     public void ApplyPhysicsToPlayers(float deltaTime)
     {
-        foreach (PlayerMovement playerMovement in players.Values)
+        foreach (Player player in players.Values)
         {
-            playerMovement.MovePlayer(deltaTime);
+            player.MovePlayer(deltaTime);
         }
     }
 }

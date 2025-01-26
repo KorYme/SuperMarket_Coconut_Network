@@ -5,8 +5,8 @@ using UnityEngine;
 public class MessageHandler : MonoBehaviour
 {
     public event Action<DebugStringPacketData> OnDebugStringPacketReceived;
-    public event Action<PlayerPositionPacketData> OnPlayerPositionPacketReceived;
-    public event Action<SetPlayersPositionPacketData> OnUpdatePlayersPositionPacketReceived;
+    public event Action<PlayerStatePacketData> OnPlayerStatePacketReceived;
+    public event Action<UpdatePlayersPositionPacketData> OnUpdatePlayersPositionPacketReceived;
     public event Action<PlayerInputPacketData> OnPlayerInputPacketReceived;
     public event Action<PlayerSpawnPacketData> OnPlayerSpawnPacketReceived;
     public event Action<PlayerConnectionPacketData> OnPlayerConnectPacketReceived;
@@ -24,9 +24,9 @@ public class MessageHandler : MonoBehaviour
                 OnPackageReceived(content, ref offset, OnDebugStringPacketReceived);
                 break;
             }
-            case OpCode.SC_PlayerPositionPacket:
+            case OpCode.S_PlayerStatePacket:
             {
-                OnPackageReceived(content, ref offset, OnPlayerPositionPacketReceived);
+                OnPackageReceived(content, ref offset, OnPlayerStatePacketReceived);
                 break;
             }
             case OpCode.S_UpdatePlayersPositionPacket:

@@ -25,7 +25,7 @@ public class ServerTickingManager : TickingManager
 
     protected override void NetworkTick(float deltaTime)
     {
-        SetPlayersPositionPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
+        UpdatePlayersPositionPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
         server.SendPacketToAllPeers(data);
     }
 }
