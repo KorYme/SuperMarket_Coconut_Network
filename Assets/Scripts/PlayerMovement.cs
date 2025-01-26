@@ -1,21 +1,19 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
-using static NetworkConstants;
 
 public class PlayerMovement : MonoBehaviour
 {
-    Vector2 moveInput;
-    Rigidbody rigidBody;
+    [SerializeField] private float speed = 1;
+    
+    private Vector3 moveDir;
+    private Rigidbody rigidBody;
 
-    private void Start()
+    public void UpdateMoveDir(Vector3 movementDirection)
     {
-        
+        moveDir = movementDirection;
     }
-
-    private void FixedUpdate()
+    
+    public void MovePlayer(float deltaTime)
     {
-        
+        transform.position += speed * deltaTime * moveDir;
     }
-
-
 }

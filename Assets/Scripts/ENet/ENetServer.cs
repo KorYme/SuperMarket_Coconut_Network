@@ -109,6 +109,10 @@ public class ENetServer : MessageHandler
 
     private void OnClientConnection(Peer clientPeer)
     {
+        if (clientsData.ContainsKey(clientPeer.ID))
+        {
+            Debug.LogError($"Failed to add player {clientPeer.ID}, it already exists.");
+        }
         Debug.Log($"Client connected: ID {clientPeer.ID}");
         clientsData.Add(clientPeer.ID, new ClientData()
         {
@@ -117,14 +121,35 @@ public class ENetServer : MessageHandler
         });
         OnClientConnected?.Invoke(clientPeer.ID);
 
-        ConnectionPlayersPositionPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
-        CoconUtils.SendPacket(clientPeer, data);
-        
-        if (!PlayersManager.Instance.TryAddNewPlayer(clientPeer.ID))
         {
-            Debug.LogError($"Failed to add player {clientPeer.ID}, it already exists.");
+            PlayerConnectionPacketData data = new PlayerConnectionPacketData()
+            {
+                PlayerId = clientPeer.ID,
+            };
+            CoconUtils.SendPacket(clientPeer, data);
         }
-        
+
+        {
+            SetPlayersPositionPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
+            CoconUtils.SendPacket(clientPeer, data);
+        }
+
+        PlayerMovement playerMovement = PlayersManager.Instance.AddNewPlayer(clientPeer.ID);
+        if (playerMovement)
+        {
+            PlayerSpawnPacketData data = new PlayerSpawnPacketData()
+            {
+                InitialPosition = new PlayerPositionPacketData()
+                {
+                    PlayerId = clientPeer.ID,
+                    Position = new Vector2(playerMovement.transform.position.x, playerMovement.transform.position.z)
+                }
+            };
+            foreach (var kvp in clientsData)
+            {
+                CoconUtils.SendPacket(kvp.Value.Peer, data);
+            }
+        }
     }
     
     private void OnClientDisconnection(Peer clientPeer)
@@ -132,5 +157,13 @@ public class ENetServer : MessageHandler
         Debug.Log($"Client disconnected: ID {clientPeer.ID}");
         clientsData.Remove(clientPeer.ID);
         OnClientDisconnected?.Invoke(clientPeer.ID);
+    }
+
+    public void SendPacketToAllPeers(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.None)
+    {
+        foreach (var kvp in clientsData)
+        {
+            CoconUtils.SendPacket(kvp.Value.Peer, serializablePacketData, packetFlags);
+        }
     }
 }

@@ -12,7 +12,6 @@ GameObject:
   - component: {fileID: 4168337748293341150}
   - component: {fileID: 7608868430839725166}
   - component: {fileID: 4939325103779757043}
-  - component: {fileID: 633523733564516033}
   - component: {fileID: 278365714902187535}
   - component: {fileID: 5737620370034698760}
   m_Layer: 0
@@ -113,29 +112,6 @@ CapsuleCollider:
   m_Height: 2
   m_Direction: 1
   m_Center: {x: 0, y: 0, z: 0}
---- !u!136 &633523733564516033
-CapsuleCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 2120163237735603899}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 2
-  m_Radius: 0.5
-  m_Height: 2
-  m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
 --- !u!54 &278365714902187535
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -175,52 +151,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ddbe4c8dc31c9c64ba3c4126f704bb28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  movementAction:
-    m_Name: Movement
-    m_Type: 0
-    m_ExpectedControlType: 
-    m_Id: 5e35613c-6e17-42a0-b962-bfa84d2e87bc
-    m_Processors: 
-    m_Interactions: 
-    m_SingletonActionBindings:
-    - m_Name: WASD
-      m_Id: 904d296a-4233-43b3-9d52-e3e257b507b0
-      m_Path: 2DVector
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Movement
-      m_Flags: 4
-    - m_Name: up
-      m_Id: d7a89bba-8fcd-4b27-84cf-0aad0cca4d96
-      m_Path: <Keyboard>/w
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Movement
-      m_Flags: 8
-    - m_Name: down
-      m_Id: eea2089f-b40b-4678-962b-7a28a6d99c69
-      m_Path: <Keyboard>/s
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Movement
-      m_Flags: 8
-    - m_Name: left
-      m_Id: bd0c985c-8439-4658-b5e4-14c7eb1f2dff
-      m_Path: <Keyboard>/a
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Movement
-      m_Flags: 8
-    - m_Name: right
-      m_Id: d658d412-c4fb-486a-81e6-06e7f5751bfc
-      m_Path: <Keyboard>/d
-      m_Interactions: 
-      m_Processors: 
-      m_Groups: 
-      m_Action: Movement
-      m_Flags: 8
-    m_Flags: 0
+  speed: 6

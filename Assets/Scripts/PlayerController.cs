@@ -1,12 +1,9 @@
-using ENet6;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using static NetworkConstants;
 
 public class PlayerController : MonoBehaviour
 {
     [SerializeField] private ENetClient client;
-    float networkTickTimer = 0;
 
     // Insert code for inputs here
     [SerializeField] InputAction moveInputAction;
@@ -30,25 +27,17 @@ public class PlayerController : MonoBehaviour
         dashInputAction.Disable();
     }
 
-    private void FixedUpdate()
+    public void PhysicsTick(float deltaTime)
     {
-        Vector2 moveInput = moveInputAction.ReadValue<Vector2>();
-        bool isInteracting = interactInputAction.triggered;
-        bool isAttacking = attackInputAction.triggered;
-        bool isDashing = dashInputAction.triggered;
-
-        networkTickTimer += Time.fixedDeltaTime;
-        if (networkTickTimer >= SERVER_UPDATE_RATE)
+        PlayerInputPacketData playerInputPacketData = new PlayerInputPacketData()
         {
-            PlayerInputPacketData playerInputPacketData = new PlayerInputPacketData()
-            {
-                Inputs = moveInput,
-                IsInteracting = isInteracting,
-                IsAttacking = isAttacking,
-                IsDashing = isDashing
-            };
+            PlayerId = client.ClientID,
+            Inputs = moveInputAction.ReadValue<Vector2>(),
+            IsInteracting = interactInputAction.triggered,
+            IsAttacking = attackInputAction.triggered,
+            IsDashing = dashInputAction.triggered
+        };
 
-            client.SendPacket(playerInputPacketData);
-        }
+        client.SendPacket(playerInputPacketData);
     }
 }

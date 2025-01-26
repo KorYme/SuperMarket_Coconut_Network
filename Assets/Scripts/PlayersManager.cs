@@ -22,37 +22,45 @@ public class PlayersManager : MonoBehaviour
         }
     }
     
-    
-    
-    public void SpawnInitialPlayers(ConnectionPlayersPositionPacketData initialPositionsPacketDataPacket)
+    public void UpdatePlayersPosition(SetPlayersPositionPacketData initialPositionsPacketDataPacket)
     {
-        // Ensure we have no player when we get this function called
-        foreach (var kvp in players)
-        {
-            TryRemovePlayer(kvp.Key);
-        }
-        players.Clear();
-        
         // Spawn all players from data sent by server
-        foreach (PlayerPositionPacketData initialData in initialPositionsPacketDataPacket.InitialPositions)
+        foreach (PlayerPositionPacketData playerPositionData in initialPositionsPacketDataPacket.InitialPositions)
         {
-            PlayerMovement playerMovement = Instantiate(playerMovementPrefab, 
-                new Vector3(initialData.Position.x, 1, initialData.Position.y), Quaternion.identity);
-            playerMovement.transform.SetParent(transform);
-            players.Add(initialData.PlayerId, playerMovement);
+            if (players.TryGetValue(playerPositionData.PlayerId, out PlayerMovement playerMovement))
+            {
+                playerMovement.transform.position = new Vector3(playerPositionData.Position.x, 1, playerPositionData.Position.y);
+            }
+            else
+            {
+                SpawnNewPlayer(playerPositionData);
+            }
         }
     }
 
-    public bool TryAddNewPlayer(uint playerId)
+    public void SpawnNewPlayer(PlayerSpawnPacketData initialPositionPacket)
+    {
+        SpawnNewPlayer(initialPositionPacket.InitialPosition);
+    }
+
+    public void SpawnNewPlayer(PlayerPositionPacketData initialPositionPacket)
+    {
+        PlayerMovement playerMovement = Instantiate(playerMovementPrefab, 
+            new Vector3(initialPositionPacket.Position.x, 1, initialPositionPacket.Position.y), Quaternion.identity);
+        playerMovement.transform.SetParent(transform);
+        players.Add(initialPositionPacket.PlayerId, playerMovement);
+    }
+
+    public PlayerMovement AddNewPlayer(uint playerId)
     {
         if (!players.ContainsKey(playerId))
         {
             PlayerMovement playerMovement = Instantiate(playerMovementPrefab, playerSpawnPoint.position, Quaternion.identity);
             playerMovement.transform.SetParent(transform);
             players.Add(playerId, playerMovement);
-            return true;
+            return playerMovement;
         }
-        return false;
+        return null;
     }
 
     public bool TryRemovePlayer(uint playerId)
@@ -66,9 +74,9 @@ public class PlayersManager : MonoBehaviour
         return false;
     }
 
-    public ConnectionPlayersPositionPacketData GetCurrentPlayerPositionData()
+    public SetPlayersPositionPacketData GetCurrentPlayerPositionData()
     {
-        ConnectionPlayersPositionPacketData data = new ConnectionPlayersPositionPacketData();
+        SetPlayersPositionPacketData data = new SetPlayersPositionPacketData();
         data.InitialPositions = new List<PlayerPositionPacketData>();
         foreach (var kvp in players)
         {
@@ -81,12 +89,19 @@ public class PlayersManager : MonoBehaviour
         return data;
     }
 
-    public void ApplyPlayerInputs(PlayerInputPacketData packet)
+    public void UpdatePlayerInputs(PlayerInputPacketData packet)
     {
         if (players.TryGetValue(packet.PlayerId, out PlayerMovement playerMovement))
         {
-            Vector3 inputToApply = new Vector3(packet.Inputs.x, 0, packet.Inputs.y);
-            playerMovement.gameObject.transform.position += inputToApply * Time.fixedDeltaTime;
+            playerMovement.UpdateMoveDir(new Vector3(packet.Inputs.x, 0, packet.Inputs.y).normalized);
+        }
+    }
+
+    public void ApplyPhysicsToPlayers(float deltaTime)
+    {
+        foreach (PlayerMovement playerMovement in players.Values)
+        {
+            playerMovement.MovePlayer(deltaTime);
         }
     }
 }
