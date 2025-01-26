@@ -54,6 +54,13 @@ public class ENetClient : MessageHandler
         if (enetHost != null)
             enetHost.Dispose();
 
+        void OnConnectionWithServer(PlayerConnectionPacketData data)
+        {
+            OnPlayerConnectPacketReceived -= OnConnectionWithServer;
+            ClientID = data.PlayerId;
+        }
+        OnPlayerConnectPacketReceived += OnConnectionWithServer;
+        
         enetHost = new Host();
         enetHost.Create(AddressType.Any,1, 0);
         serverPeer = enetHost.Connect(address, 0);
@@ -68,15 +75,17 @@ public class ENetClient : MessageHandler
                 switch (evt.Type)
                 {
                     case EventType.Connect:
-                        Debug.Log("Connected to server");
+                        Debug.Log($"Connected to server !");
                         OnClientConnected?.Invoke(evt.Peer.ID);
                         return true;
                     default:
+                        OnPlayerConnectPacketReceived -= OnConnectionWithServer;
                         Debug.Log($"No connection to server with event type {evt.Type}");
                         return false;
                 }
             }
         }
+        OnPlayerConnectPacketReceived -= OnConnectionWithServer;
         
         if (serverPeer.Value.State != PeerState.Connected)
         {

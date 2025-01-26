@@ -6,8 +6,11 @@ public class MessageHandler : MonoBehaviour
 {
     public event Action<DebugStringPacketData> OnDebugStringPacketReceived;
     public event Action<PlayerPositionPacketData> OnPlayerPositionPacketReceived;
-    public event Action<ConnectionPlayersPositionPacketData> OnConnectionPlayersPositionPacketReceived;
+    public event Action<SetPlayersPositionPacketData> OnUpdatePlayersPositionPacketReceived;
     public event Action<PlayerInputPacketData> OnPlayerInputPacketReceived;
+    public event Action<PlayerSpawnPacketData> OnPlayerSpawnPacketReceived;
+    public event Action<PlayerConnectionPacketData> OnPlayerConnectPacketReceived;
+    public event Action<PlayerDisconnectionPacketData> OnPlayerDisconnectPacketReceived;
 
     protected void HandleMessage(List<byte> content)
     {
@@ -21,19 +24,34 @@ public class MessageHandler : MonoBehaviour
                 OnPackageReceived(content, ref offset, OnDebugStringPacketReceived);
                 break;
             }
-            case OpCode.C_PlayerPositionPacket:
+            case OpCode.SC_PlayerPositionPacket:
             {
                 OnPackageReceived(content, ref offset, OnPlayerPositionPacketReceived);
                 break;
             }
-            case OpCode.S_ConnectionPlayersPositionPacket:
+            case OpCode.S_UpdatePlayersPositionPacket:
             {
-                OnPackageReceived(content, ref offset, OnConnectionPlayersPositionPacketReceived);
+                OnPackageReceived(content, ref offset, OnUpdatePlayersPositionPacketReceived);
                 break;
             }
             case OpCode.C_PlayerInputsPacket:
             {
                 OnPackageReceived(content, ref offset, OnPlayerInputPacketReceived);
+                break;
+            }
+            case OpCode.S_PlayersSpawnPacket:
+            {
+                OnPackageReceived(content, ref offset, OnPlayerSpawnPacketReceived);
+                break;
+            }
+            case OpCode.S_PlayerConnectionPacket:
+            {
+                OnPackageReceived(content, ref offset, OnPlayerConnectPacketReceived);
+                break;
+            }
+            case OpCode.S_PlayerDisconnectionPacket:
+            {
+                OnPackageReceived(content, ref offset, OnPlayerDisconnectPacketReceived);
                 break;
             }
         }

@@ -172,3 +172,4 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   client: {fileID: 1210373487696987007}
+  playerController: {fileID: 7000891789369519434}
