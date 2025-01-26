@@ -3108,7 +3108,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   playerSpawnPoint: {fileID: 1642172323}
-  playerMovementPrefab: {fileID: 5737620370034698760, guid: 58a4dbff64588fb49888b24e3a2f37dd, type: 3}
+  playerPrefab: {fileID: 5737620370034698760, guid: 58a4dbff64588fb49888b24e3a2f37dd, type: 3}
 --- !u!1001 &272055638
 PrefabInstance:
   m_ObjectHideFlags: 0

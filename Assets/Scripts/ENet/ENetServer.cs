@@ -24,14 +24,6 @@ public class ENetServer : MessageHandler
     private Host serverHost; // The ENet server host
     private bool isRunning;  // Flag to track the server status
 
-    private void FixedUpdate()
-    {
-        if (isRunning)
-        {
-            PollEvents();
-        }
-    }
-
     private void OnDestroy()
     {
         StopServer();
@@ -78,8 +70,9 @@ public class ENetServer : MessageHandler
         }
     }
     
-    private void PollEvents()
+    public void PollEvents()
     {
+        if (!isRunning) return;
         while (serverHost.Service(0, out Event netEvent) > 0) // Poll for events
         {
             switch (netEvent.Type)
@@ -150,6 +143,7 @@ public class ENetServer : MessageHandler
         Debug.Log($"Client disconnected: ID {clientPeer.ID}");
         clientsData.Remove(clientPeer.ID);
         OnClientDisconnected?.Invoke(clientPeer.ID);
+        
         {
             PlayerDisconnectionPacketData data = new PlayerDisconnectionPacketData()
             {

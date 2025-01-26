@@ -97,8 +97,9 @@ public class ENetClient : MessageHandler
         return false;
     }
 
-    void FixedUpdate()
+    public void PollEvents()
     {
+        if (!serverPeer.HasValue || serverPeer.Value.State != PeerState.Connected) return;
         while (enetHost.Service(0, out Event evt) > 0) // Poll for events
         {
             Debug.Log("Event received of type : " + evt.Type);

@@ -31,5 +31,6 @@ public class ClientTickingManager : TickingManager
 
     protected override void NetworkTick(float deltaTime)
     {
+        client.PollEvents();
     }
 }
