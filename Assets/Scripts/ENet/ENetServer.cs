@@ -126,12 +126,12 @@ public class ENetServer : MessageHandler
             {
                 PlayerId = clientPeer.ID,
             };
-            CoconUtils.SendPacket(clientPeer, data);
+            CoconUtils.SendPacket(clientPeer, data, PacketFlags.Reliable);
         }
 
         {
             SetPlayersPositionPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
-            CoconUtils.SendPacket(clientPeer, data);
+            CoconUtils.SendPacket(clientPeer, data, PacketFlags.Reliable);
         }
 
         PlayerMovement playerMovement = PlayersManager.Instance.AddNewPlayer(clientPeer.ID);

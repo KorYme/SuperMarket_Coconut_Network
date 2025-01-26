@@ -29,7 +29,7 @@ public class PlayersManager : MonoBehaviour
         {
             if (players.TryGetValue(playerPositionData.PlayerId, out PlayerMovement playerMovement))
             {
-                playerMovement.transform.position = new Vector3(playerPositionData.Position.x, 1, playerPositionData.Position.y);
+                playerMovement.transform.position = new Vector3(playerPositionData.Position.x, playerMovementPrefab.transform.position.y, playerPositionData.Position.y);
             }
             else
             {
