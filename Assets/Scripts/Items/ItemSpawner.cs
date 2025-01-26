@@ -27,6 +27,15 @@ public class ItemSpawner : MonoBehaviour
         }
     }
 
+    private void OnTriggerExit(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            Player player = GetComponent<Player>();
+            player.CurrentSpawnerType = ItemType.NONE;
+        }
+    }
+
     [Serializable]
     public enum ItemType
     {

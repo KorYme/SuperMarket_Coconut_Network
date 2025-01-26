@@ -72,6 +72,14 @@ public class PlayersManager : MonoBehaviour
     }
     #endregion
 
+    public void AddItemToPlayer(ItemSpawnPacketData packet)
+    {
+        if (players.TryGetValue(packet.PlayerId, out Player player))
+        {
+            itemsManager.SpawnItem(player);
+        }
+    }
+
     #region SERVER_METHODS
     public Player AddNewPlayer(uint playerId)
     {
