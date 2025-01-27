@@ -43,11 +43,16 @@ public class Player : MonoBehaviour
     public void MovePlayer(float deltaTime)
     {
         rigidBody.linearVelocity = speed * deltaTime * moveDir;
+        if (moveDir.x != 0 || moveDir.z != 0)
+        {
+            transform.rotation = Quaternion.LookRotation(new Vector3(moveDir.x, 0, moveDir.z));
+        }
     }
 
     public void UpdateState(PlayerStatePacketData playerStatePacketData)
     {
         transform.position = playerStatePacketData.Position;
+        transform.rotation = playerStatePacketData.Rotation;
         rigidBody.linearVelocity = playerStatePacketData.LinearVelocity;
     }
 
@@ -58,6 +63,7 @@ public class Player : MonoBehaviour
         {
             PlayerId = playerID,
             Position = transform.position,
+            Rotation = transform.rotation,
             LinearVelocity = rigidBody.linearVelocity,
         };
     }
