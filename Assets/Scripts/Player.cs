@@ -6,8 +6,8 @@ public class Player : MonoBehaviour
     [SerializeField] private float speed = 1;
     
     public ItemSpawner.ItemType currentSpawnerType = 0;
+    public ItemSpawner.ItemType currentItemType;
     private Vector3 moveDir;
-    //private GameObject item = null;
     private uint playerID;
     bool alreadyHasItem = false;
 
@@ -23,6 +23,12 @@ public class Player : MonoBehaviour
     {
         get => playerID;
         set => playerID = value;
+    }
+
+    public bool AlreadyHasItem
+    {
+        get => alreadyHasItem;
+        set => alreadyHasItem = value;
     }
     #endregion
 

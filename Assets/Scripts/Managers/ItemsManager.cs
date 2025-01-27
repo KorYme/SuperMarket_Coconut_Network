@@ -32,9 +32,9 @@ public class ItemsManager : BasicManager
     }
 
     #region CLIENT_METHODS
-    public void SpawnItem(Player player)
+    public void SpawnItemOnPlayer(Player player)
     {
-        Vector3 spawnOffset = new Vector3(0, 5, 0);
+        Vector3 spawnOffset = new Vector3(0, 1, 0);
         GameObject prefab = Instantiate(itemsPrefabs[player.CurrentSpawnerType], 
                                 player.transform.position + spawnOffset, 
                                     Quaternion.identity);
