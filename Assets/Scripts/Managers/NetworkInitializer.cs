@@ -1,4 +1,3 @@
-using System;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -11,7 +10,7 @@ public class NetworkInitializer : MonoBehaviour
     [SerializeField] private string menuSceneName;
     [SerializeField] private string gameSceneName;
 
-    private void Awake()
+    private void Start()
     {
         SceneManager.LoadScene(gameSceneName, LoadSceneMode.Additive);
     }
