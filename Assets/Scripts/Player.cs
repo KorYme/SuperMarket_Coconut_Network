@@ -2,59 +2,23 @@ using UnityEngine;
 
 public class Player : MonoBehaviour
 {
-    [SerializeField] private Rigidbody rigidBody;
-    [SerializeField] private float speed = 1;
+    [Header("Rigidbody parameters")]
+    [SerializeField, Min(0f)] private float speed = 1;
+    [SerializeField, Min(0f)] private float maxSpeed = 5;
+    [Tooltip("How fast the player will lose speed, this value is multiplied with velocity each physics update.")]
+    [SerializeField, Range(0f, 1f)] private float dampingFactor = 0.9f;
     
-    private ItemSpawner.ItemType currentSpawnerType = 0;
-    public ItemSpawner.ItemType currentItemType;
     private Vector3 moveDir;
-    private uint playerId;
-    private uint currentCashRegisterId;
-    private bool isInCashResgisterRange;
-    public int score = 0;
-    bool alreadyHasItem = false;
 
     #region PROPERTIES
-    public int Score
-    {
-        get => score;
-        set => score = value;
-    }
-    public uint CurrentCashRegisterId
-    {
-        get => currentCashRegisterId;
-        set => currentCashRegisterId = value;
-    }
-
-    public bool IsInCashResgisterRange
-    {
-        get => isInCashResgisterRange;
-        set => isInCashResgisterRange = value;
-    }
-
-    public ItemSpawner.ItemType CurrentSpawnerType
-    {
-        get => currentSpawnerType;
-        set => currentSpawnerType = value;
-    }
-
-    public ItemSpawner.ItemType CurrentItemType
-    {
-        get => currentItemType;
-        set => currentItemType = value;
-    }
-
-    public uint PlayerID
-    {
-        get => playerId;
-        set => playerId = value;
-    }
-
-    public bool AlreadyHasItem
-    {
-        get => alreadyHasItem;
-        set => alreadyHasItem = value;
-    }
+    public uint PlayerID { get; set; }
+    public int Score { get; set; }
+    
+    public ItemSpawner.ItemType CurrentSpawnerType { get; set; }
+    public ItemSpawner.ItemType CurrentItemType { get; set; }
+    public bool AlreadyHasItem => CurrentItemType != ItemSpawner.ItemType.NONE;
+    public uint CurrentCashRegisterId { get; set; }
+    public bool IsInCashResgisterRange => CurrentCashRegisterId != 0;
     #endregion
 
     public void ApplyAllPlayerInputs(PlayerInputPacketData packet)
@@ -63,24 +27,24 @@ public class Player : MonoBehaviour
 
         if (packet.IsInteracting) // <--- Did not merge if statements to allow more interactions to be added
         {
-            if (currentSpawnerType != ItemSpawner.ItemType.NONE && !alreadyHasItem)
+            if (CurrentSpawnerType != ItemSpawner.ItemType.NONE && !AlreadyHasItem)
             {
-                ItemsManager.Instance.AddItemToPlayer(currentSpawnerType, playerId);
-                alreadyHasItem = true;
+                ItemsManager.Instance.AddItemToPlayer(CurrentSpawnerType, PlayerID);
             }
-            else if (isInCashResgisterRange)
+            else if (IsInCashResgisterRange)
             {
-                ItemsManager.Instance.TryDepositItem(currentCashRegisterId, playerId);
+                ItemsManager.Instance.TryDepositItem(CurrentCashRegisterId, PlayerID);
             }
         }
     }
-    
+
+
     public void MovePlayer(float deltaTime)
     {
-        rigidBody.linearVelocity = speed * deltaTime * moveDir;
-        if (moveDir.x != 0 || moveDir.z != 0)
+        transform.position += speed * deltaTime * moveDir;
+        if (moveDir != Vector3.zero)
         {
-            transform.rotation = Quaternion.LookRotation(new Vector3(moveDir.x, 0, moveDir.z));
+            transform.rotation = Quaternion.LookRotation(moveDir);
         }
     }
 
@@ -88,18 +52,17 @@ public class Player : MonoBehaviour
     {
         transform.position = playerStatePacketData.Position;
         transform.rotation = playerStatePacketData.Rotation;
-        rigidBody.linearVelocity = playerStatePacketData.LinearVelocity;
+        moveDir = playerStatePacketData.Velocity;
     }
-
 
     public PlayerStatePacketData GetPlayerState()
     {
         return new PlayerStatePacketData()
         {
-            PlayerId = playerId,
+            PlayerId = PlayerID,
             Position = transform.position,
             Rotation = transform.rotation,
-            LinearVelocity = rigidBody.linearVelocity,
+            Velocity = moveDir,
         };
     }
 }
