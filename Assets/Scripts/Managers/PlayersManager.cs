@@ -88,8 +88,7 @@ public class PlayersManager : MonoBehaviour
     {
         if (players.TryGetValue(packet.PlayerId, out Player player))
         {
-            player.UpdateMoveDir(packet);
-            player.ApplyPlayerBooleanInputs(packet.IsInteracting, packet.IsAttacking, packet.IsDashing);
+            player.ApplyAllPlayerInputs(packet);
         }
     }
     public Player AddNewPlayer(uint playerId)
@@ -138,7 +137,7 @@ public class PlayersManager : MonoBehaviour
     {
         if (players.TryGetValue(playerID, out Player player))
         {
-            Vector3 spawnOffset = new Vector3(0, 5, 0);
+            Vector3 spawnOffset = new Vector3(0, 1, 0);
             GameObject prefab = Instantiate(itemsPrefabs[player.CurrentSpawnerType],
                                     player.transform.position + spawnOffset,
                                         Quaternion.identity);
@@ -152,6 +151,8 @@ public class PlayersManager : MonoBehaviour
             ItemId = type
         };
         OnItemSpawn?.Invoke(packet);
+
+        Debug.LogError("ITEM SPAWNED");
     }
     #endregion
 }

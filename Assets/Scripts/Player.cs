@@ -5,10 +5,11 @@ public class Player : MonoBehaviour
     [SerializeField] private Rigidbody rigidBody;
     [SerializeField] private float speed = 1;
     
-    private ItemSpawner.ItemType currentSpawnerType = 0;
+    public ItemSpawner.ItemType currentSpawnerType = 0;
     private Vector3 moveDir;
     //private GameObject item = null;
     private uint playerID;
+    bool alreadyHasItem = false;
 
     #region PROPERTIES
 
@@ -25,25 +26,17 @@ public class Player : MonoBehaviour
     }
     #endregion
 
-    public void UpdateMoveDir(PlayerInputPacketData packet)
+    public void ApplyAllPlayerInputs(PlayerInputPacketData packet)
     {
         moveDir = new Vector3(packet.Inputs.x, 0, packet.Inputs.y).normalized;
 
-        if (packet.IsInteracting)
+        if (packet.IsInteracting || packet.IsAttacking || packet.IsDashing) // <--- Did not merge if statements to allow more interactions to be added
         {
-            //if (currentSpawnerType)
-            //{
-
-            //}
-            PlayersManager.Instance.AddItemToPlayer(currentSpawnerType, packet.PlayerId);
-        }
-    }
-    public void ApplyPlayerBooleanInputs(bool isInteracting, bool isAttacking, bool isDashing)
-    {
-        if (isInteracting)
-        {
-            
-            PlayersManager.Instance.AddItemToPlayer(currentSpawnerType);
+            if (currentSpawnerType != ItemSpawner.ItemType.NONE && !alreadyHasItem)
+            {
+                PlayersManager.Instance.AddItemToPlayer(currentSpawnerType, packet.PlayerId);
+                alreadyHasItem = true;
+            }
         }
     }
     
