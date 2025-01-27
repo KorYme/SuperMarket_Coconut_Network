@@ -35,6 +35,10 @@ public class Player : MonoBehaviour
             {
                 ItemsManager.Instance.TryDepositItem(CurrentCashRegisterId, PlayerID);
             }
+            else if (isInCashResgisterRange)
+            {
+                ItemsManager.Instance.TryDepositItem(currentCashRegisterId, playerId);
+            }
         }
     }
 

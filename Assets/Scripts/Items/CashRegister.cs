@@ -31,6 +31,7 @@ public class CashRegister : MonoBehaviour
         {
             Player player = other.GetComponent<Player>();
             player.CurrentCashRegisterId = cashRegisterId;
+            player.IsInCashResgisterRange = true;
         }
     }
 
@@ -42,6 +43,7 @@ public class CashRegister : MonoBehaviour
             if (player.CurrentCashRegisterId == cashRegisterId)
             {
                 player.CurrentCashRegisterId = 0;
+                player.IsInCashResgisterRange = false;
             }
         }
     }

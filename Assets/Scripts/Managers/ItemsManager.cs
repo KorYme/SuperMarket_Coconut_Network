@@ -1,8 +1,6 @@
-using AYellowpaper.SerializedCollections;
 using System.Collections.Generic;
+using AYellowpaper.SerializedCollections;
 using UnityEngine;
-using static UnityEditor.Experimental.GraphView.GraphView;
-
 
 public class ItemsManager : BasicManager
 {
@@ -38,16 +36,6 @@ public class ItemsManager : BasicManager
     }
 
     #region CLIENT_METHODS
-    public void SpawnItemOnPlayer(Player player)
-    {
-        Vector3 spawnOffset = new Vector3(0, 1, 0);
-        GameObject prefab = Instantiate(itemsPrefabs[player.CurrentSpawnerType],
-                                player.transform.position + spawnOffset,
-                                    Quaternion.identity);
-        //set player as parent of the item
-        prefab.transform.SetParent(player.transform);
-    }
-
     public void AddItemToPlayer(ItemSpawnPacketData packet)
     {
         if (PlayersManager.Instance.Players.TryGetValue(packet.PlayerId, out Player player))
@@ -141,9 +129,5 @@ public class ItemsManager : BasicManager
         };
         SendPacket(packet);
     }
-    #endregion
-
-    #region SERVER_AND_CLIENT_METHODS
-
     #endregion
 }
