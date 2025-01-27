@@ -12,6 +12,7 @@ public class MessageHandler : MonoBehaviour
     public event Action<PlayerConnectionPacketData> OnPlayerConnectPacketReceived;
     public event Action<PlayerDisconnectionPacketData> OnPlayerDisconnectPacketReceived;
     public event Action<ItemSpawnPacketData> OnItemSpawnPacketReceived;
+    public event Action<ItemDepositPacketData> OnItemDepositPacketReceived;
 
     protected virtual void OnDestroy()
     {
@@ -70,6 +71,11 @@ public class MessageHandler : MonoBehaviour
             case OpCode.S_ItemSpawnPacket:
             {
                 OnPackageReceived(content, ref offset, OnItemSpawnPacketReceived);
+                break;
+            }
+            case OpCode.S_ItemDepositPacket:
+            {
+                OnPackageReceived(content, ref offset, OnItemDepositPacketReceived);
                 break;
             }
 
