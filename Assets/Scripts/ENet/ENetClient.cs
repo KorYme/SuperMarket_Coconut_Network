@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using ENet6;
 using Debug = UnityEngine.Debug;
@@ -18,12 +19,13 @@ public class ENetClient : MessageHandler
     
     public event Action OnClientConnected;
     public event Action OnClientDisconnected;
-    
-    protected override void OnDestroy()
+
+    private void OnApplicationQuit()
     {
-        base.OnDestroy();
+        Debug.Log("Client Application Quit");
         if (serverPeer.HasValue)
         {
+            Debug.Log("Disconnect Now");
             serverPeer.Value.DisconnectNow(0);
         }
         enetHost?.Dispose();
