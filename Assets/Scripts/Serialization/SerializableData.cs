@@ -52,18 +52,21 @@ public class PlayerStatePacketData : SerializablePacketData
     public uint PlayerId { get; set; } // Between 0 and 15
     public Vector3 Position { get; set; }
     public Vector3 LinearVelocity { get; set; }
+    public Quaternion Rotation { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {
         CoconUtils.SerializeByte(buffer, (byte)PlayerId);
         CoconUtils.SerializeVector3(buffer, Position);
         CoconUtils.SerializeVector3(buffer, LinearVelocity);
+        CoconUtils.SerializeQuaternion(buffer, Rotation);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
         PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
         Position = CoconUtils.DeserializeVector3(buffer, ref offset);
         LinearVelocity = CoconUtils.DeserializeVector3(buffer, ref offset);
+        Rotation = CoconUtils.DeserializeQuaternion(buffer, ref offset);
     }
 }
 
