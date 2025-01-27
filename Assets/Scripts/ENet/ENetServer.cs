@@ -24,8 +24,9 @@ public class ENetServer : MessageHandler
     private Host serverHost; // The ENet server host
     private bool isRunning;  // Flag to track the server status
 
-    private void OnDestroy()
+    protected override void OnDestroy()
     {
+        base.OnDestroy();
         StopServer();
     }
 
@@ -132,7 +133,7 @@ public class ENetServer : MessageHandler
         {
             PlayerSpawnPacketData data = new PlayerSpawnPacketData()
             {
-                InitialState = player.GetPlayerState(clientPeer.ID)
+                InitialState = player.GetPlayerState()
             };
             SendPacketToAllPeers(data, PacketFlags.Reliable);
         }

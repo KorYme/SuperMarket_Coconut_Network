@@ -13,6 +13,18 @@ public class MessageHandler : MonoBehaviour
     public event Action<PlayerDisconnectionPacketData> OnPlayerDisconnectPacketReceived;
     public event Action<ItemSpawnPacketData> OnItemSpawnPacketReceived;
 
+    protected virtual void OnDestroy()
+    {
+        OnDebugStringPacketReceived = null;
+        OnPlayerStatePacketReceived = null;
+        OnUpdatePlayersPositionPacketReceived = null;
+        OnPlayerInputPacketReceived = null;
+        OnPlayerSpawnPacketReceived = null;
+        OnPlayerConnectPacketReceived = null;
+        OnPlayerDisconnectPacketReceived = null;
+        OnItemSpawnPacketReceived = null;
+    }
+    
     protected void HandleMessage(List<byte> content)
     {
         int offset = 0;

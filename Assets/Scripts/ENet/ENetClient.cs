@@ -19,16 +19,13 @@ public class ENetClient : MessageHandler
     public event Action OnClientConnected;
     public event Action OnClientDisconnected;
     
-    public PeerState serverPeerState
+    protected override void OnDestroy()
     {
-        get
+        base.OnDestroy();
+        if (serverPeer.HasValue)
         {
-            if (serverPeer != null) return serverPeer.Value.State;
-            return PeerState.Uninitialized;
+            serverPeer.Value.DisconnectNow(0);
         }
-    }
-    private void OnDestroy()
-    {
         enetHost?.Dispose();
         Library.Deinitialize();
         Debug.Log("Client stopped.");

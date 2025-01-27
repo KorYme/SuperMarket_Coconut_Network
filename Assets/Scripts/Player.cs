@@ -43,13 +43,13 @@ public class Player : MonoBehaviour
         if (isInteracting)
         {
             
-            PlayersManager.Instance.AddItemToPlayer(currentSpawnerType);
+            // PlayersManager.Instance.AddItemToPlayer(currentSpawnerType);
         }
     }
     
     public void MovePlayer(float deltaTime)
     {
-        rigidBody.linearVelocity += speed * deltaTime * moveDir;
+        rigidBody.linearVelocity = speed * deltaTime * moveDir;
     }
 
     public void UpdateState(PlayerStatePacketData playerStatePacketData)
@@ -59,7 +59,7 @@ public class Player : MonoBehaviour
     }
 
 
-    public PlayerStatePacketData GetPlayerState(uint playerID)
+    public PlayerStatePacketData GetPlayerState()
     {
         return new PlayerStatePacketData()
         {

@@ -1,3 +1,4 @@
+using ENet6;
 using UnityEngine;
 
 /// <summary>
@@ -11,11 +12,10 @@ public class ServerTickingManager : TickingManager
     private void OnEnable()
     {
         server.OnPlayerInputPacketReceived += PlayersManager.Instance.UpdatePlayerInputs;
-    }
-    
-    private void OnDisable()
-    {
-        server.OnPlayerInputPacketReceived -= PlayersManager.Instance.UpdatePlayerInputs;
+        foreach (BasicManager manager in BasicManager.AllManagers)
+        {
+            manager.OnPacketSend += OnPacketSend;
+        }
     }
 
     protected override void PhysicsTick(float deltaTime)
@@ -28,5 +28,9 @@ public class ServerTickingManager : TickingManager
         server.PollEvents();
         UpdatePlayersStatesPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
         server.SendPacketToAllPeers(data);
+    }
+    private void OnPacketSend(SerializablePacketData data, PacketFlags packetFlags)
+    {
+        server.SendPacketToAllPeers(data, packetFlags);
     }
 }
