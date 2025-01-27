@@ -24,9 +24,8 @@ public class ENetServer : MessageHandler
     private Host serverHost; // The ENet server host
     private bool isRunning;  // Flag to track the server status
 
-    protected override void OnDestroy()
+    private void OnApplicationQuit()
     {
-        base.OnDestroy();
         StopServer();
     }
 
@@ -144,6 +143,7 @@ public class ENetServer : MessageHandler
         Debug.Log($"Client disconnected: ID {clientPeer.ID}");
         clientsData.Remove(clientPeer.ID);
         OnClientDisconnected?.Invoke(clientPeer.ID);
+        PlayersManager.Instance.TryRemovePlayer(clientPeer.ID);
         
         {
             PlayerDisconnectionPacketData data = new PlayerDisconnectionPacketData()

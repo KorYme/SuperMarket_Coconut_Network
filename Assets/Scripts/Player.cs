@@ -5,13 +5,32 @@ public class Player : MonoBehaviour
     [SerializeField] private Rigidbody rigidBody;
     [SerializeField] private float speed = 1;
     
-    public ItemSpawner.ItemType currentSpawnerType = 0;
+    private ItemSpawner.ItemType currentSpawnerType = 0;
+    public ItemSpawner.ItemType currentItemType;
     private Vector3 moveDir;
-    //private GameObject item = null;
-    private uint playerID;
+    private uint playerId;
+    private uint currentCashRegisterId;
+    private bool isInCashResgisterRange;
+    public int score = 0;
     bool alreadyHasItem = false;
 
     #region PROPERTIES
+    public int Score
+    {
+        get => score;
+        set => score = value;
+    }
+    public uint CurrentCashRegisterId
+    {
+        get => currentCashRegisterId;
+        set => currentCashRegisterId = value;
+    }
+
+    public bool IsInCashResgisterRange
+    {
+        get => isInCashResgisterRange;
+        set => isInCashResgisterRange = value;
+    }
 
     public ItemSpawner.ItemType CurrentSpawnerType
     {
@@ -19,10 +38,22 @@ public class Player : MonoBehaviour
         set => currentSpawnerType = value;
     }
 
+    public ItemSpawner.ItemType CurrentItemType
+    {
+        get => currentItemType;
+        set => currentItemType = value;
+    }
+
     public uint PlayerID
     {
-        get => playerID;
-        set => playerID = value;
+        get => playerId;
+        set => playerId = value;
+    }
+
+    public bool AlreadyHasItem
+    {
+        get => alreadyHasItem;
+        set => alreadyHasItem = value;
     }
     #endregion
 
@@ -30,12 +61,16 @@ public class Player : MonoBehaviour
     {
         moveDir = new Vector3(packet.Inputs.x, 0, packet.Inputs.y).normalized;
 
-        if (packet.IsInteracting || packet.IsAttacking || packet.IsDashing) // <--- Did not merge if statements to allow more interactions to be added
+        if (packet.IsInteracting) // <--- Did not merge if statements to allow more interactions to be added
         {
             if (currentSpawnerType != ItemSpawner.ItemType.NONE && !alreadyHasItem)
             {
-                PlayersManager.Instance.AddItemToPlayer(currentSpawnerType, packet.PlayerId);
+                ItemsManager.Instance.AddItemToPlayer(currentSpawnerType, playerId);
                 alreadyHasItem = true;
+            }
+            else if (isInCashResgisterRange)
+            {
+                ItemsManager.Instance.TryDepositItem(currentCashRegisterId, playerId);
             }
         }
     }
@@ -61,7 +96,7 @@ public class Player : MonoBehaviour
     {
         return new PlayerStatePacketData()
         {
-            PlayerId = playerID,
+            PlayerId = playerId,
             Position = transform.position,
             Rotation = transform.rotation,
             LinearVelocity = rigidBody.linearVelocity,
