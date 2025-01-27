@@ -17,6 +17,7 @@ public enum OpCode : UInt16
     S_PlayerConnectionPacket = 0x0005,
     S_PlayerDisconnectionPacket = 0x0006,
     S_ItemSpawnPacket = 0x0007,
+    S_ItemDepositPacket = 0x0008,
 }
 
 public abstract class SerializablePacketData
@@ -208,5 +209,28 @@ public class ItemSpawnPacketData : SerializablePacketData
     {
         PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
         ItemId = (ItemSpawner.ItemType)CoconUtils.DeserializeByte(buffer, ref offset);
+    }
+}
+
+public class ItemDepositPacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.S_ItemDepositPacket;
+    public uint PlayerId { get; set; }
+    public bool IsItemCorrect { get; set; }
+    public override void Serialize(List<byte> buffer)
+    {
+        CoconUtils.SerializeByte(buffer, (byte)PlayerId);
+        Byte boolByte = 0;
+        if (IsItemCorrect)
+        {
+            boolByte |= 1 << 0;
+        }
+        CoconUtils.SerializeByte(buffer, boolByte);
+    }
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
+        Byte boolByte = CoconUtils.DeserializeByte(buffer, ref offset);
+        IsItemCorrect = (boolByte & (1 << 0)) != 0;
     }
 }

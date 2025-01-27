@@ -13,6 +13,7 @@ public class PlayersManager : BasicManager
     public SerializedDictionary<ItemSpawner.ItemType, GameObject> itemsPrefabs;
 
     private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
+    public IReadOnlyDictionary<uint, Player> Players => players;
 
     protected override void Awake()
     {
@@ -75,26 +76,6 @@ public class PlayersManager : BasicManager
             Destroy(player.gameObject);
         }
     }
-    
-    public void AddItemToPlayer(ItemSpawnPacketData packet)
-    {
-        if (players.TryGetValue(packet.PlayerId, out Player player))
-        {
-            
-            
-            SpawnItemOnPlayer(player);
-        }
-    }
-
-    public void SpawnItemOnPlayer(Player player)
-    {
-        Vector3 spawnOffset = new Vector3(0, 1, 0);
-        GameObject prefab = Instantiate(itemsPrefabs[player.CurrentSpawnerType], 
-                                player.transform.position + spawnOffset, 
-                                    Quaternion.identity);
-        //set player as parent of the item
-        prefab.transform.SetParent(player.transform);
-    }
     #endregion
 
 
@@ -146,26 +127,6 @@ public class PlayersManager : BasicManager
         {
             player.MovePlayer(deltaTime);
         }
-    }
-
-    public void AddItemToPlayer(ItemSpawner.ItemType type, uint playerID)
-    {
-        if (players.TryGetValue(playerID, out Player player))
-        {
-            Vector3 spawnOffset = new Vector3(0, 1, 0);
-            GameObject prefab = Instantiate(itemsPrefabs[player.CurrentSpawnerType],
-                                    player.transform.position + spawnOffset,
-                                        Quaternion.identity);
-            //set player as parent of the item
-            prefab.transform.SetParent(player.transform);
-        }
-
-        ItemSpawnPacketData packet = new ItemSpawnPacketData()
-        {
-            PlayerId = playerID,
-            ItemId = type
-        };
-        SendPacket(packet);
     }
     #endregion
 }
