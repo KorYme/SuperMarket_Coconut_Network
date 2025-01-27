@@ -38,15 +38,6 @@ public class ItemsManager : BasicManager
     }
 
     #region CLIENT_METHODS
-    public void SpawnItemOnPlayer(Player player)
-    {
-        Vector3 spawnOffset = new Vector3(0, 1, 0);
-        GameObject prefab = Instantiate(itemsPrefabs[player.CurrentSpawnerType],
-                                player.transform.position + spawnOffset,
-                                    Quaternion.identity);
-        //set player as parent of the item
-        prefab.transform.SetParent(player.transform);
-    }
 
     public void AddItemToPlayer(ItemSpawnPacketData packet)
     {
