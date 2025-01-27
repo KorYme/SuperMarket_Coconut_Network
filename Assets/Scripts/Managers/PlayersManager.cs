@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using AYellowpaper.SerializedCollections;
 
 public class PlayersManager : MonoBehaviour
 {
@@ -10,6 +11,9 @@ public class PlayersManager : MonoBehaviour
     
     [SerializeField] private Transform playerSpawnPoint;
     [SerializeField] private Player playerPrefab;
+
+    [SerializedDictionary("SpawnerType", "Prefab")]
+    public SerializedDictionary<ItemSpawner.ItemType, GameObject> itemsPrefabs;
 
     private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
     private ItemsManager itemsManager;
@@ -130,15 +134,21 @@ public class PlayersManager : MonoBehaviour
         }
     }
 
-    public void AddItemToPlayer(ItemSpawner.ItemType type)
+    public void AddItemToPlayer(ItemSpawner.ItemType type, uint playerID)
     {
-        
-        
-        
-        
+        if (players.TryGetValue(playerID, out Player player))
+        {
+            Vector3 spawnOffset = new Vector3(0, 5, 0);
+            GameObject prefab = Instantiate(itemsPrefabs[player.CurrentSpawnerType],
+                                    player.transform.position + spawnOffset,
+                                        Quaternion.identity);
+            //set player as parent of the item
+            prefab.transform.SetParent(player.transform);
+        }
+
         ItemSpawnPacketData packet = new ItemSpawnPacketData()
         {
-            // PlayerId = client.ClientID,
+            PlayerId = playerID,
             ItemId = type
         };
         OnItemSpawn?.Invoke(packet);

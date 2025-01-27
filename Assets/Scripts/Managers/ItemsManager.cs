@@ -4,7 +4,8 @@ using UnityEngine;
 
 public class ItemsManager : MonoBehaviour
 {
-    [SerializedDictionary("SpawnerType", "Prefab")] public SerializedDictionary<ItemSpawner.ItemType, GameObject> itemsPrefabs;
+    [SerializedDictionary("SpawnerType", "Prefab")] 
+    public SerializedDictionary<ItemSpawner.ItemType, GameObject> itemsPrefabs;
     public static ItemsManager Instance { get; private set; }
 
 

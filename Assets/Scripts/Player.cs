@@ -35,7 +35,7 @@ public class Player : MonoBehaviour
             //{
 
             //}
-            PlayersManager.Instance.AddItemToPlayer(currentSpawnerType);
+            PlayersManager.Instance.AddItemToPlayer(currentSpawnerType, packet.PlayerId);
         }
     }
     public void ApplyPlayerBooleanInputs(bool isInteracting, bool isAttacking, bool isDashing)
