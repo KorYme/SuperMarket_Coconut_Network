@@ -33,9 +33,9 @@ public class PlayerController : MonoBehaviour
         {
             PlayerId = client.ClientID,
             Inputs = moveInputAction.ReadValue<Vector2>(),
-            IsInteracting = interactInputAction.triggered,
-            IsAttacking = attackInputAction.triggered,
-            IsDashing = dashInputAction.triggered
+            IsInteracting = interactInputAction.ReadValue<float>() > 0,
+            IsAttacking = attackInputAction.ReadValue<float>() > 0,
+            IsDashing = dashInputAction.ReadValue<float>() > 0
         };
 
         client.SendPacket(playerInputPacketData);
