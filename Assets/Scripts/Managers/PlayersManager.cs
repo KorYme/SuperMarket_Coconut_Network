@@ -1,4 +1,4 @@
-using ENet6;
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -6,9 +6,10 @@ public class PlayersManager : MonoBehaviour
 {
     public static PlayersManager Instance { get; private set; }
     
+    public event Action<ItemSpawnPacketData> OnItemSpawn;
+    
     [SerializeField] private Transform playerSpawnPoint;
     [SerializeField] private Player playerPrefab;
-    private ENetClient client;
 
     private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
     private ItemsManager itemsManager;
@@ -25,16 +26,6 @@ public class PlayersManager : MonoBehaviour
         }
 
         itemsManager = ItemsManager.Instance;
-    }
-
-    private void OnEnable()
-    {
-        client.OnItemSpawnPacketReceived += AddItemToPlayer;
-    }
-
-    private void OnDisable()
-    {
-        client.OnItemSpawnPacketReceived -= AddItemToPlayer;
     }
 
     #region CLIENT_METHODS
@@ -141,12 +132,16 @@ public class PlayersManager : MonoBehaviour
 
     public void AddItemToPlayer(ItemSpawner.ItemType type)
     {
+        
+        
+        
+        
         ItemSpawnPacketData packet = new ItemSpawnPacketData()
         {
-            PlayerId = client.ClientID,
+            // PlayerId = client.ClientID,
             ItemId = type
         };
-        client.SendPacket(packet, PacketFlags.Reliable);
+        OnItemSpawn?.Invoke(packet);
     }
     #endregion
 }
