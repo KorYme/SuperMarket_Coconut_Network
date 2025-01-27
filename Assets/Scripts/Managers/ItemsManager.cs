@@ -2,14 +2,13 @@ using AYellowpaper.SerializedCollections;
 using UnityEngine;
 
 
-public class ItemsManager : MonoBehaviour
+public class ItemsManager : BasicManager
 {
     [SerializedDictionary("SpawnerType", "Prefab")] 
     public SerializedDictionary<ItemSpawner.ItemType, GameObject> itemsPrefabs;
     public static ItemsManager Instance { get; private set; }
 
-
-    private void Awake()
+    protected override void Awake()
     {
         if (Instance == null)
         {
@@ -18,7 +17,18 @@ public class ItemsManager : MonoBehaviour
         else
         {
             Destroy(gameObject);
+            return;
         }
+        base.Awake();
+    }
+
+    protected override void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+        base.OnDestroy();
     }
 
     #region CLIENT_METHODS

@@ -1,13 +1,10 @@
-using System;
 using System.Collections.Generic;
-using UnityEngine;
 using AYellowpaper.SerializedCollections;
+using UnityEngine;
 
-public class PlayersManager : MonoBehaviour
+public class PlayersManager : BasicManager
 {
     public static PlayersManager Instance { get; private set; }
-    
-    public event Action<ItemSpawnPacketData> OnItemSpawn;
     
     [SerializeField] private Transform playerSpawnPoint;
     [SerializeField] private Player playerPrefab;
@@ -16,9 +13,8 @@ public class PlayersManager : MonoBehaviour
     public SerializedDictionary<ItemSpawner.ItemType, GameObject> itemsPrefabs;
 
     private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
-    private ItemsManager itemsManager;
 
-    private void Awake()
+    protected override void Awake()
     {
         if (Instance == null)
         {
@@ -27,11 +23,20 @@ public class PlayersManager : MonoBehaviour
         else
         {
             Destroy(gameObject);
+            return;
         }
-
-        itemsManager = ItemsManager.Instance;
+        base.Awake();
     }
 
+    protected override void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+        base.OnDestroy();
+    }
+    
     #region CLIENT_METHODS
     public void UpdatePlayersStates(UpdatePlayersStatesPacketData playersStatesDataPacket)
     {
@@ -77,7 +82,7 @@ public class PlayersManager : MonoBehaviour
         {
             
             
-            itemsManager.SpawnItem(player);
+            ItemsManager.Instance.SpawnItem(player);
         }
     }
     #endregion
@@ -120,7 +125,7 @@ public class PlayersManager : MonoBehaviour
         UpdatePlayersStatesPacketData data = new UpdatePlayersStatesPacketData();
         foreach (var kvp in players)
         {
-            data.InitialStates.Add(kvp.Value.GetPlayerState(kvp.Key));
+            data.InitialStates.Add(kvp.Value.GetPlayerState());
         }
         return data;
     }
@@ -150,9 +155,7 @@ public class PlayersManager : MonoBehaviour
             PlayerId = playerID,
             ItemId = type
         };
-        OnItemSpawn?.Invoke(packet);
-
-        Debug.LogError("ITEM SPAWNED");
+        SendPacket(packet);
     }
     #endregion
 }
