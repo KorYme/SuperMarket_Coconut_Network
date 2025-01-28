@@ -3,7 +3,6 @@ using ENet6;
 using Debug = UnityEngine.Debug;
 #if DEBUG_NETWORK_ISSUES
 using System.Collections.Generic;
-using System.Linq;
 using Time = UnityEngine.Time;
 #endif
 
@@ -110,9 +109,6 @@ public class ENetClient : MessageHandler
     public void PollEvents(float deltaTime)
     {
         if (!serverPeer.HasValue || serverPeer.Value.State != PeerState.Connected) return;
-#if DEBUG_NETWORK_ISSUES
-        if (!isSynchronyzed) return;
-#endif
         while (enetHost.Service(0, out Event evt) > 0) // Poll for events
         {
             Debug.Log("Event received of type : " + evt.Type);
@@ -126,8 +122,11 @@ public class ENetClient : MessageHandler
                 case EventType.Receive:
                 {
 #if DEBUG_NETWORK_ISSUES
-                    float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter);
-                    debugPendingIncomingPackets.Add(new Tuple<float, Packet>(addedTime, evt.Packet));
+                    if (!isDesynchronyzed)
+                    {
+                        float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter);
+                        debugPendingIncomingPackets.Add(new Tuple<float, Packet>(addedTime, evt.Packet));
+                    }
 #else
                     HandleMessage(evt.Packet);
 #endif
@@ -139,7 +138,7 @@ public class ENetClient : MessageHandler
         // Handle packets received after lag and jitter
         while (debugPendingIncomingPackets.Count > 0 && debugPendingIncomingPackets[0].Item1 < Time.time)
         {
-            if (isSynchronyzed)
+            if (!isDesynchronyzed)
             {
                 HandleMessage(debugPendingIncomingPackets[0].Item2);
             }
@@ -174,7 +173,7 @@ public class ENetClient : MessageHandler
         Drop,
     }
     
-    private bool isSynchronyzed;
+    private bool isDesynchronyzed;
     private float debugPacketLag; // le lag simulé du jeu (ms)
     private float debugPacketJitter; // le jitter additionnel simulé du jeu (ms)
     private static int debugPacketDrop; // le pourcentage de packet drop
@@ -186,7 +185,7 @@ public class ENetClient : MessageHandler
         switch (issueType)
         {
             case NetworkIssueType.Desync:
-                isSynchronyzed = !isSynchronyzed;
+                isDesynchronyzed = !isDesynchronyzed;
                 break;
             case NetworkIssueType.Lag:
                 debugPacketLag = Math.Clamp(debugPacketLag + (isAdded ? 1 : -1) * NetworkConstants.LAG_INCREMENTAL_VALUE, 0, NetworkConstants.LAG_MAX_VALUE);
@@ -210,7 +209,10 @@ public class ENetClient : MessageHandler
     
     void OnGUI() {
         UnityEngine.GUILayout.BeginArea(new UnityEngine.Rect(10, 10, UnityEngine.Screen.width, UnityEngine.Screen.height));
-        UnityEngine.GUILayout.Label($"IsSynchronyzed : {isSynchronyzed}\nDebugPacketLag : {debugPacketLag}ms\nDebugPacketJitter : {debugPacketJitter}ms\nDebugPacketDrop : {debugPacketDrop}%");
+        UnityEngine.GUILayout.Label($"{nameof(isDesynchronyzed)} : {isDesynchronyzed}\n" +
+                                    $"{nameof(debugPacketLag)} : {debugPacketLag}ms\n" +
+                                    $"{nameof(debugPacketJitter)} : {debugPacketJitter}ms\n" +
+                                    $"{nameof(debugPacketDrop)} : {debugPacketDrop}%");
         UnityEngine.GUILayout.EndArea();
     }
 #endif
