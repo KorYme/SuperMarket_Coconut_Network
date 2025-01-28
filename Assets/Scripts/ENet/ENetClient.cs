@@ -1,9 +1,11 @@
 using System;
-using System.Collections.Generic;
-using System.Linq;
 using ENet6;
 using Debug = UnityEngine.Debug;
+#if DEBUG_NETWORK_ISSUES
+using System.Collections.Generic;
+using System.Linq;
 using Time = UnityEngine.Time;
+#endif
 
 public class ENetClient : MessageHandler
 {
@@ -108,6 +110,9 @@ public class ENetClient : MessageHandler
     public void PollEvents(float deltaTime)
     {
         if (!serverPeer.HasValue || serverPeer.Value.State != PeerState.Connected) return;
+#if DEBUG_NETWORK_ISSUES
+        if (!isSynchronyzed) return;
+#endif
         while (enetHost.Service(0, out Event evt) > 0) // Poll for events
         {
             Debug.Log("Event received of type : " + evt.Type);
@@ -134,7 +139,10 @@ public class ENetClient : MessageHandler
         // Handle packets received after lag and jitter
         while (debugPendingIncomingPackets.Count > 0 && debugPendingIncomingPackets[0].Item1 < Time.time)
         {
-            HandleMessage(debugPendingIncomingPackets[0].Item2);
+            if (isSynchronyzed)
+            {
+                HandleMessage(debugPendingIncomingPackets[0].Item2);
+            }
             debugPendingIncomingPackets.RemoveAt(0);
         }
         
