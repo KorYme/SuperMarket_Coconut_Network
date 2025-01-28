@@ -1,5 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
+using System.Runtime.InteropServices;
+using ENet6;
 using UnityEngine;
 
 public class MessageHandler : MonoBehaviour
@@ -26,8 +29,14 @@ public class MessageHandler : MonoBehaviour
         OnItemSpawnPacketReceived = null;
     }
     
-    protected void HandleMessage(List<byte> content)
+    protected void HandleMessage(Packet packet)
     {
+        // Turn packet content into List<byte> for deserialization
+        byte[] byteArray = new byte[packet.Length];
+        Marshal.Copy(packet.Data, byteArray, 0, packet.Length);
+        List<byte> content = byteArray.ToList();
+        
+        // Read Packet content 
         int offset = 0;
         OpCode opCode = (OpCode)CoconUtils.DeserializeU16(content, ref offset);
         Debug.Log("Handling message with opcode : " + opCode);
@@ -78,8 +87,8 @@ public class MessageHandler : MonoBehaviour
                 OnPackageReceived(content, ref offset, OnItemDepositPacketReceived);
                 break;
             }
-
         }
+        packet.Dispose(); // Free up the packet memory
     }
 
     private void OnPackageReceived<T>(List<byte> content, ref int offset, Action<T> callback) where T : SerializablePacketData, new()

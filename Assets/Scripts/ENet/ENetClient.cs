@@ -1,11 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.InteropServices;
 using ENet6;
 using Debug = UnityEngine.Debug;
-using Event = ENet6.Event;
-using EventType = ENet6.EventType;
+using Time = UnityEngine.Time;
 
 public class ENetClient : MessageHandler
 {
@@ -122,22 +120,23 @@ public class ENetClient : MessageHandler
 
                 case EventType.Receive:
                 {
-                    // debugPendingIncomingPackets.Add();
-                    
-                    // byte[] content = new byte[evt.Packet.Length];
-                    // Marshal.Copy(evt.Packet.Data, content, 0, evt.Packet.Length);
-                    // HandleMessage(content.ToList());
-                    // evt.Packet.Dispose(); // Free up the packet memory
+#if DEBUG_NETWORK_ISSUES
+                    float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter);
+                    debugPendingIncomingPackets.Add(new Tuple<float, Packet>(addedTime, evt.Packet));
+#else
+                    HandleMessage(evt.Packet);
+#endif
                     break;
                 }
             }
         }
-
-        for (int i = 0; i < debugPendingIncomingPackets.Count(); i++)
+#if DEBUG_NETWORK_ISSUES
+        while (debugPendingIncomingPackets.Count > 0 && debugPendingIncomingPackets[0].Item1 < Time.time)
         {
-            // SUITE ICI
-            // debugPendingIncomingPackets[i].Item1 -= deltaTime;
+            HandleMessage(debugPendingIncomingPackets[0].Item2);
+            debugPendingIncomingPackets.RemoveAt(0);
         }
+#endif
     }
 
     public void SendPacket(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.None)
@@ -155,11 +154,11 @@ public class ENetClient : MessageHandler
     }
     
     private bool isSynchronyzed;
-    private int debugPacketLag; // le lag simulé du jeu (ms)
-    private int debugPacketJitter; // le jitter additionnel simulé du jeu (ms)
+    private float debugPacketLag; // le lag simulé du jeu (ms)
+    private float debugPacketJitter; // le jitter additionnel simulé du jeu (ms)
     private static int debugPacketDrop; // le pourcentage de packet drop
-    private List<Tuple<float, byte[]>> debugPendingIncomingPackets; // Les packets en attente de réception (et le temps d'attente)
-    private List<Tuple<float, byte[]>> debugPendingOutgoingPackets; // Les packets en attente d'envoi (et le temps d'attente)
+    private List<Tuple<float, Packet>> debugPendingIncomingPackets = new List<Tuple<float, Packet>>(); // Les packets en attente de réception (et le temps d'attente)
+    private List<Tuple<float, Packet>> debugPendingOutgoingPackets = new List<Tuple<float, Packet>>(); // Les packets en attente d'envoi (et le temps d'attente)
 
     public void UpdateNetworkIssue(NetworkIssueType issueType, bool isAdded = true)
     {

@@ -6,10 +6,10 @@ public static class NetworkConstants
     public const float PHYSICS_UPDATE_RATE = 1.0f / 30.0f;
 
 #if DEBUG_NETWORK_ISSUES
-    public const int LAG_INCREMENTAL_VALUE = 25;
-    public const int LAG_MAX_VALUE = 1000;
-    public const int JITTER_INCREMENTAL_VALUE = 10;
-    public const int JITTER_MAX_VALUE = 100;
+    public const float LAG_INCREMENTAL_VALUE = 0.025f;
+    public const float LAG_MAX_VALUE = 1f;
+    public const float JITTER_INCREMENTAL_VALUE = 0.01f;
+    public const float JITTER_MAX_VALUE = 0.1f;
     public const int DROP_INCREMENTAL_VALUE = 5;
     public const int DROP_MAX_VALUE = 100;
 #endif
