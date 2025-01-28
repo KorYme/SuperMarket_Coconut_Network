@@ -4,13 +4,17 @@ using UnityEngine;
 
 public static class CoconUtils
 {
-    public static void SendPacket(ENet6.Peer? peer, SerializablePacketData serializablePacketData, ENet6.PacketFlags packetFlags = ENet6.PacketFlags.None)
+    public static void SendPacket(ENet6.Peer? peer, ENet6.Packet packet)
     {
         if (peer.HasValue && peer.Value.IsSet)
         {
-            ENet6.Packet packet = BuildPacket(serializablePacketData);
             peer.Value.Send(0, ref packet);
         }
+    }
+    
+    public static void SendPacket(ENet6.Peer? peer, SerializablePacketData serializablePacketData, ENet6.PacketFlags packetFlags = ENet6.PacketFlags.None)
+    {
+        SendPacket(peer, BuildPacket(serializablePacketData, packetFlags));
     }
     
     public static ENet6.Packet BuildPacket(SerializablePacketData serializablePacketData, ENet6.PacketFlags packetFlags = ENet6.PacketFlags.None)
