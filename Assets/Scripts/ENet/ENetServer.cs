@@ -112,7 +112,6 @@ public class ENetServer : MessageHandler
             PeerId = clientPeer.ID, 
             Peer = clientPeer
         });
-        OnClientConnected?.Invoke(clientPeer.ID);
 
         {
             PlayerConnectionPacketData data = new PlayerConnectionPacketData()
@@ -136,13 +135,13 @@ public class ENetServer : MessageHandler
             };
             SendPacketToAllPeers(data, PacketFlags.Reliable);
         }
+        OnClientConnected?.Invoke(clientPeer.ID);
     }
     
     private void OnClientDisconnection(Peer clientPeer)
     {
         Debug.Log($"Client disconnected: ID {clientPeer.ID}");
         clientsData.Remove(clientPeer.ID);
-        OnClientDisconnected?.Invoke(clientPeer.ID);
         PlayersManager.Instance.TryRemovePlayer(clientPeer.ID);
         
         {
@@ -152,6 +151,7 @@ public class ENetServer : MessageHandler
             };
             SendPacketToAllPeers(data, PacketFlags.Reliable);
         }
+        OnClientDisconnected?.Invoke(clientPeer.ID);
     }
 
     public void SendPacketToAllPeers(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.None)

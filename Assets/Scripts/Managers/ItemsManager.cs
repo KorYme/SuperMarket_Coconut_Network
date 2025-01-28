@@ -9,8 +9,12 @@ public class ItemsManager : BasicManager
     [SerializedDictionary("SpawnerType", "Prefab")]
     public SerializedDictionary<ItemSpawner.ItemType, GameObject> itemsPrefabs;
 
+    public IReadOnlyDictionary<ItemSpawner.ItemType, GameObject> ItemsPrefabs => itemsPrefabs;
+
     // Temporarily public 
     public Dictionary<uint, CashRegister> CashRegisters = new Dictionary<uint, CashRegister>();
+
+    private int cashRegistersWithOrders = 0;
 
     protected override void Awake()
     {
@@ -68,10 +72,19 @@ public class ItemsManager : BasicManager
             if (packet.IsItemCorrect)
             {
                 player.Score++;
+                if (CashRegisters.TryGetValue(packet.CashRegisterRemovedFromId, out CashRegister cash))
+                {
+                    cash.ItemToValidateSale = ItemSpawner.ItemType.NONE;
+                }
             }
 
             player.CurrentItemType = ItemSpawner.ItemType.NONE;
         }
+    }
+
+    public void AddItemToCashRegister(AddItemToCashRegisterPacketData packet)
+    {
+        UpdateCashRegister(packet.CashRegisterId, packet.ItemId);
     }
     #endregion
 
@@ -90,23 +103,74 @@ public class ItemsManager : BasicManager
                     }
                 }
 
-                if (player.CurrentItemType == cashRegister.ItemToValidateSale)
-                {
-                    player.Score++;
-                }
 
 
                 ItemDepositPacketData packet = new ItemDepositPacketData()
                 {
                     PlayerId = playerId,
-                    IsItemCorrect = player.CurrentItemType == cashRegister.ItemToValidateSale
+                    IsItemCorrect = player.CurrentItemType == cashRegister.ItemToValidateSale,
+                    CashRegisterRemovedFromId = cashRegisterId,
                 };
-
                 SendPacket(packet);
+
+                if (player.CurrentItemType == cashRegister.ItemToValidateSale)
+                {
+                    player.Score++;
+
+                    cashRegister.ItemToValidateSale = ItemSpawner.ItemType.NONE;
+                    cashRegistersWithOrders--;
+                    AddCashRegisterItemDependingOnPlayersNumber();
+                }
+
 
                 player.CurrentItemType = ItemSpawner.ItemType.NONE;
             }
         }
+    }
+    public void AddCashRegisterItemDependingOnPlayersNumber(uint playerId = 0)
+    {
+        int playersCount = PlayersManager.Instance.Players.Count;
+        int neededOrders = 0;
+
+        if (playersCount <= 2)
+        {
+            neededOrders = 1;
+        }
+        else if (playersCount <= 4)
+        {
+            neededOrders = 2;
+        }
+
+        while (cashRegistersWithOrders < neededOrders)
+        {
+            uint newId;
+            ItemSpawner.ItemType newItem;
+            (newId, newItem) = GetRandomCashRegisterAndItem();
+
+            AddItemToCashRegisterPacketData addItemToCashRegisterPacketData = new AddItemToCashRegisterPacketData()
+            {
+                CashRegisterId = newId,
+                ItemId = newItem
+            };
+            
+            UpdateCashRegister(addItemToCashRegisterPacketData.CashRegisterId, addItemToCashRegisterPacketData.ItemId);
+            SendPacket(addItemToCashRegisterPacketData);
+            cashRegistersWithOrders++;
+        }
+    }
+
+    public (uint, ItemSpawner.ItemType) GetRandomCashRegisterAndItem()
+    {
+        uint cashRegisterId = (uint)Random.Range(1, CashRegisters.Count + 1);
+        if (CashRegisters.TryGetValue(cashRegisterId, out CashRegister cash)) 
+        {
+            if (cash.ItemToValidateSale != ItemSpawner.ItemType.NONE)
+            {
+                return GetRandomCashRegisterAndItem();
+            }
+        }
+        ItemSpawner.ItemType newItem = (ItemSpawner.ItemType)Random.Range(1, 8);
+        return (cashRegisterId, newItem);
     }
 
     public void AddItemToPlayer(ItemSpawner.ItemType type, uint playerId)
@@ -129,6 +193,17 @@ public class ItemsManager : BasicManager
             ItemId = type
         };
         SendPacket(packet);
+    }
+
+    #endregion
+
+    #region SERVER_AND_CLIENT_METHODS
+    private void UpdateCashRegister(uint cashRegisterId, ItemSpawner.ItemType newItem)
+    {
+        if (CashRegisters.TryGetValue(cashRegisterId, out CashRegister cashRegister))
+        {
+            cashRegister.ItemToValidateSale = newItem;
+        }
     }
     #endregion
 }

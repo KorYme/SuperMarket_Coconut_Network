@@ -4,6 +4,9 @@ public class CashRegister : MonoBehaviour
 {
     [SerializeField] private ItemSpawner.ItemType itemToValidateSale;
     [SerializeField] private uint cashRegisterId;
+    [SerializeField] private Transform itemSpawnPoint;
+    private GameObject item;
+
 
     #region PROPERTIES
     public uint CashRegisterId
@@ -14,7 +17,11 @@ public class CashRegister : MonoBehaviour
     public ItemSpawner.ItemType ItemToValidateSale
     {
         get => itemToValidateSale;
-        set => itemToValidateSale = value;
+        set
+        {
+            itemToValidateSale = value;
+            OnItemToValidateChanged(itemToValidateSale);
+        }
     }
     #endregion
 
@@ -41,6 +48,21 @@ public class CashRegister : MonoBehaviour
             {
                 player.CurrentCashRegisterId = 0;
             }
+        }
+    }
+
+    private void OnItemToValidateChanged(ItemSpawner.ItemType newItem)
+    {
+        if (newItem == ItemSpawner.ItemType.NONE)
+        {
+            //Delete item
+            
+            Destroy(item);
+        }
+        else
+        {
+            //Spawn item
+            item = Instantiate(ItemsManager.Instance.ItemsPrefabs[newItem], itemSpawnPoint);
         }
     }
 }

@@ -12,6 +12,7 @@ public class ServerTickingManager : TickingManager
     private void OnEnable()
     {
         server.OnPlayerInputPacketReceived += PlayersManager.Instance.UpdatePlayerInputs;
+        server.OnClientConnected += ItemsManager.Instance.AddCashRegisterItemDependingOnPlayersNumber;
         foreach (BasicManager manager in BasicManager.AllManagers)
         {
             manager.OnPacketSend += OnPacketSend;

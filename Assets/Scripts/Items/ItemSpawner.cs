@@ -34,16 +34,16 @@ public class ItemSpawner : MonoBehaviour
     }
 
     [Serializable]
-    public enum ItemType
+    public enum ItemType : Byte
     {
-        NONE,
-        COCONUT,
-        CAKE,
-        CANDY,
-        CEREAL,
-        PIZZA,
-        DONUT,
-        LEEK,
-        TURKEY
+        NONE = 0x00,
+        COCONUT = 0x01,
+        CAKE = 0x02,
+        CANDY = 0x03,
+        CEREAL = 0x04,
+        PIZZA = 0x05,
+        DONUT = 0x06,
+        LEEK = 0x07,
+        TURKEY = 0x08
     }
 }

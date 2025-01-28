@@ -18,6 +18,7 @@ public enum OpCode : UInt16
     S_PlayerDisconnectionPacket = 0x0006,
     S_ItemSpawnPacket = 0x0007,
     S_ItemDepositPacket = 0x0008,
+    S_AddItemToCashRegisterPacket = 0x0009,
 }
 
 public abstract class SerializablePacketData
@@ -218,6 +219,7 @@ public class ItemDepositPacketData : SerializablePacketData
     public override OpCode OpCode => OpCode.S_ItemDepositPacket;
     public uint PlayerId { get; set; }
     public bool IsItemCorrect { get; set; }
+    public uint CashRegisterRemovedFromId { get; set; }
     public override void Serialize(List<byte> buffer)
     {
         CoconUtils.SerializeByte(buffer, (byte)PlayerId);
@@ -227,11 +229,30 @@ public class ItemDepositPacketData : SerializablePacketData
             boolByte |= 1 << 0;
         }
         CoconUtils.SerializeByte(buffer, boolByte);
+        CoconUtils.SerializeByte(buffer, (byte)CashRegisterRemovedFromId);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
         PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
         Byte boolByte = CoconUtils.DeserializeByte(buffer, ref offset);
         IsItemCorrect = (boolByte & (1 << 0)) != 0;
+        CashRegisterRemovedFromId = CoconUtils.DeserializeByte(buffer, ref offset);
+    }
+}
+
+public class AddItemToCashRegisterPacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.S_AddItemToCashRegisterPacket;
+    public uint CashRegisterId { get; set; }
+    public ItemSpawner.ItemType ItemId { get; set; }
+    public override void Serialize(List<byte> buffer)
+    {
+        CoconUtils.SerializeByte(buffer, (byte)CashRegisterId);
+        CoconUtils.SerializeByte(buffer, (byte)ItemId);
+    }
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        CashRegisterId = CoconUtils.DeserializeByte(buffer, ref offset);
+        ItemId = (ItemSpawner.ItemType)CoconUtils.DeserializeByte(buffer, ref offset);
     }
 }

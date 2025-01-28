@@ -31,11 +31,7 @@ public class Player : MonoBehaviour
             {
                 ItemsManager.Instance.AddItemToPlayer(CurrentSpawnerType, PlayerID);
             }
-            else if (IsInCashResgisterRange)
-            {
-                ItemsManager.Instance.TryDepositItem(CurrentCashRegisterId, PlayerID);
-            }
-            else if (IsInCashResgisterRange)
+            else if (IsInCashResgisterRange && AlreadyHasItem)
             {
                 ItemsManager.Instance.TryDepositItem(CurrentCashRegisterId, PlayerID);
             }

@@ -78,6 +78,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemToValidateSale: 0
   cashRegisterId: 0
+  itemSpawnPoint: {fileID: 5597639426080438972}
 --- !u!135 &1289925580945200431
 SphereCollider:
   m_ObjectHideFlags: 0

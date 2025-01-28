@@ -18,6 +18,7 @@ public class ClientTickingManager : TickingManager
         
         client.OnItemSpawnPacketReceived += ItemsManager.Instance.AddItemToPlayer;
         client.OnItemDepositPacketReceived += ItemsManager.Instance.DestroyPlayerItemAndAssignScore;
+        client.OnAddItemToCashRegisterPacketReceived += ItemsManager.Instance.AddItemToCashRegister;
     }
 
     protected override void PhysicsTick(float deltaTime)

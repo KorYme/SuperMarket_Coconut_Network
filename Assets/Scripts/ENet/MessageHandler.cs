@@ -13,6 +13,7 @@ public class MessageHandler : MonoBehaviour
     public event Action<PlayerDisconnectionPacketData> OnPlayerDisconnectPacketReceived;
     public event Action<ItemSpawnPacketData> OnItemSpawnPacketReceived;
     public event Action<ItemDepositPacketData> OnItemDepositPacketReceived;
+    public event Action<AddItemToCashRegisterPacketData> OnAddItemToCashRegisterPacketReceived;
 
     protected virtual void OnDestroy()
     {
@@ -24,6 +25,7 @@ public class MessageHandler : MonoBehaviour
         OnPlayerConnectPacketReceived = null;
         OnPlayerDisconnectPacketReceived = null;
         OnItemSpawnPacketReceived = null;
+        OnItemDepositPacketReceived = null;
     }
     
     protected void HandleMessage(List<byte> content)
@@ -78,7 +80,11 @@ public class MessageHandler : MonoBehaviour
                 OnPackageReceived(content, ref offset, OnItemDepositPacketReceived);
                 break;
             }
-
+            case OpCode.S_AddItemToCashRegisterPacket:
+            {
+                OnPackageReceived(content, ref offset, OnAddItemToCashRegisterPacketReceived);
+                break;
+            }
         }
     }
 

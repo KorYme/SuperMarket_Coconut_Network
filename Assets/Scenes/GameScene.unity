@@ -16863,7 +16863,7 @@ MonoBehaviour:
   itemsPrefabs:
     _serializedList:
     - Key: 0
-      Value: {fileID: 919132149155446097, guid: 30955cf6f314ccf4e90964d64b118581, type: 3}
+      Value: {fileID: 0}
     - Key: 1
       Value: {fileID: 919132149155446097, guid: eab79d2f8c4968a4781a413b22b2e842, type: 3}
     - Key: 2
@@ -16873,7 +16873,7 @@ MonoBehaviour:
     - Key: 4
       Value: {fileID: 919132149155446097, guid: b2401bcda11b5c5459b95a0f7b2ca7ad, type: 3}
     - Key: 5
-      Value: {fileID: 919132149155446097, guid: c6d6276dcbc34e544b330a7f333bfb8c, type: 3}
+      Value: {fileID: 919132149155446097, guid: fdb1befdd5f85b84ebe9d3e031b9bde4, type: 3}
     - Key: 6
       Value: {fileID: 919132149155446097, guid: 690c00f42182bb942a4963c0e9ceeed1, type: 3}
     - Key: 7
