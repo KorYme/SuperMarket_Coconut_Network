@@ -111,7 +111,7 @@ public class ENetClient : MessageHandler
         if (!serverPeer.HasValue || serverPeer.Value.State != PeerState.Connected) return;
         while (enetHost.Service(0, out Event evt) > 0) // Poll for events
         {
-            Debug.Log("Event received of type : " + evt.Type);
+            // Debug.Log("Event received of type : " + evt.Type);
             switch (evt.Type)
             {
                 case EventType.Disconnect:
@@ -124,7 +124,7 @@ public class ENetClient : MessageHandler
 #if DEBUG_NETWORK_ISSUES
                     if (!isDesynchronyzed)
                     {
-                        float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter);
+                        float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter) / 1000f;
                         debugPendingIncomingPackets.Add(new Tuple<float, Packet>(addedTime, evt.Packet));
                     }
 #else
@@ -134,9 +134,24 @@ public class ENetClient : MessageHandler
                 }
             }
         }
+    }
+
+    public void SendPacket(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.None)
+    {
 #if DEBUG_NETWORK_ISSUES
+        float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter) / 1000f;
+        debugPendingOutgoingPackets.Add(new Tuple<float, Packet>(addedTime, CoconUtils.BuildPacket(serializablePacketData, packetFlags)));
+#else
+        CoconUtils.SendPacket(serverPeer, serializablePacketData, packetFlags);
+#endif
+    }
+    
+#if DEBUG_NETWORK_ISSUES
+
+    private void Update()
+    {
         // Handle packets received after lag and jitter
-        while (debugPendingIncomingPackets.Count > 0 && debugPendingIncomingPackets[0].Item1 < Time.time)
+        while (debugPendingIncomingPackets.Count > 0 && debugPendingIncomingPackets[0].Item1 <= Time.time)
         {
             if (!isDesynchronyzed)
             {
@@ -146,25 +161,13 @@ public class ENetClient : MessageHandler
         }
         
         // Send packets after lag and jitter
-        while (debugPendingOutgoingPackets.Count > 0 && debugPendingOutgoingPackets[0].Item1 < Time.time)
+        while (debugPendingOutgoingPackets.Count > 0 && debugPendingOutgoingPackets[0].Item1 <= Time.time)
         {
             CoconUtils.SendPacket(serverPeer, debugPendingOutgoingPackets[0].Item2);
             debugPendingOutgoingPackets.RemoveAt(0);
         }
-#endif
     }
 
-    public void SendPacket(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.None)
-    {
-#if DEBUG_NETWORK_ISSUES
-        float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter);
-        debugPendingOutgoingPackets.Add(new Tuple<float, Packet>(addedTime, CoconUtils.BuildPacket(serializablePacketData, packetFlags)));
-#else
-        CoconUtils.SendPacket(serverPeer, serializablePacketData, packetFlags);
-#endif
-    }
-    
-#if DEBUG_NETWORK_ISSUES
     public enum NetworkIssueType
     {
         Desync,
@@ -173,9 +176,9 @@ public class ENetClient : MessageHandler
         Drop,
     }
     
-    private bool isDesynchronyzed;
-    private float debugPacketLag; // le lag simulé du jeu (ms)
-    private float debugPacketJitter; // le jitter additionnel simulé du jeu (ms)
+    private bool isDesynchronyzed; // simule une désynchronisation totale entre le serveur et le client
+    private int debugPacketLag; // le lag simulé du jeu (ms)
+    private int debugPacketJitter; // le jitter additionnel simulé du jeu (ms)
     private static int debugPacketDrop; // le pourcentage de packet drop
     private List<Tuple<float, Packet>> debugPendingIncomingPackets = new List<Tuple<float, Packet>>(); // Les packets en attente de réception (et le temps d'attente)
     private List<Tuple<float, Packet>> debugPendingOutgoingPackets = new List<Tuple<float, Packet>>(); // Les packets en attente d'envoi (et le temps d'attente)

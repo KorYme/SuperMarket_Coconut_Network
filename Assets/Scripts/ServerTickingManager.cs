@@ -11,7 +11,7 @@ public class ServerTickingManager : TickingManager
 
     private void OnEnable()
     {
-        server.OnPlayerInputPacketReceived += PlayersManager.Instance.UpdatePlayerInputs;
+        server.OnPlayerInputPacketApplied += PlayersManager.Instance.UpdatePlayerInputs;
         server.OnClientConnected += ItemsManager.Instance.AddCashRegisterItemDependingOnPlayersNumber;
         foreach (BasicManager manager in BasicManager.AllManagers)
         {
@@ -21,6 +21,7 @@ public class ServerTickingManager : TickingManager
 
     protected override void PhysicsTick(float deltaTime)
     {
+        server.ApplyInputFromBuffer();
         PlayersManager.Instance.ApplyPhysicsToPlayers(deltaTime);
     }
 
