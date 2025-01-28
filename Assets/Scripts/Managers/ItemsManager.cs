@@ -169,7 +169,7 @@ public class ItemsManager : BasicManager
                 return GetRandomCashRegisterAndItem();
             }
         }
-        ItemSpawner.ItemType newItem = (ItemSpawner.ItemType)Random.Range(1, 8);
+        ItemSpawner.ItemType newItem = (ItemSpawner.ItemType)Random.Range(1, 16);
         return (cashRegisterId, newItem);
     }
 

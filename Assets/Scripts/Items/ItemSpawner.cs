@@ -44,6 +44,14 @@ public class ItemSpawner : MonoBehaviour
         PIZZA = 0x05,
         DONUT = 0x06,
         LEEK = 0x07,
-        TURKEY = 0x08
+        TURKEY = 0x08,
+        BURGER = 0x09,
+        BROCCOLI = 0x0A,
+        EGGPLANT = 0x0B,
+        CROISSANT = 0x0C,
+        FISH = 0x0D,
+        PAPRIKA = 0x0E,
+        PINEAPPLE = 0x0F,
+        WINE = 0x10,
     }
 }
