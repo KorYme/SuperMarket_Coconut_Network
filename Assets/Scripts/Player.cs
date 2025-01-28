@@ -3,6 +3,7 @@ using UnityEngine;
 public class Player : MonoBehaviour
 {
     [Header("Rigidbody parameters")]
+    [SerializeField] private Rigidbody rb;
     [SerializeField, Min(0f)] private float speed = 1;
     // [SerializeField, Min(0f)] private float maxSpeed = 5;
     // [Tooltip("How fast the player will lose speed, this value is multiplied with velocity each physics update.")]
@@ -42,10 +43,11 @@ public class Player : MonoBehaviour
         }
     }
 
-
     public void MovePlayer(float deltaTime)
     {
         transform.position += speed * deltaTime * moveDir;
+        rb.angularVelocity = Vector3.zero;
+        rb.linearVelocity = Vector3.zero;
         if (moveDir != Vector3.zero)
         {
             transform.rotation = Quaternion.LookRotation(moveDir);
@@ -57,6 +59,8 @@ public class Player : MonoBehaviour
         transform.position = playerStatePacketData.Position;
         transform.rotation = playerStatePacketData.Rotation;
         moveDir = playerStatePacketData.Velocity;
+        rb.angularVelocity = Vector3.zero;
+        rb.linearVelocity = Vector3.zero;
     }
 
     public PlayerStatePacketData GetPlayerState()

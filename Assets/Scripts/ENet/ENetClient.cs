@@ -1,6 +1,6 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
-using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using ENet6;
 using Debug = UnityEngine.Debug;
@@ -76,6 +76,17 @@ public class ENetClient : MessageHandler
                     case EventType.Connect:
                         Debug.Log($"Connected to server !");
                         OnClientConnected?.Invoke();
+#if DEBUG_NETWORK_ISSUES
+                        if (enetHost.IsSet)
+                        {
+                            enetHost.SetInterceptCallback(InterceptCallback);
+                        }
+                        else
+                        {
+                            Debug.LogError("Enet host is not set !");
+                        }
+#endif
+
                         return true;
                     default:
                         OnPlayerConnectPacketReceived -= OnConnectionWithServer;
@@ -96,7 +107,7 @@ public class ENetClient : MessageHandler
         return false;
     }
 
-    public void PollEvents()
+    public void PollEvents(float deltaTime)
     {
         if (!serverPeer.HasValue || serverPeer.Value.State != PeerState.Connected) return;
         while (enetHost.Service(0, out Event evt) > 0) // Poll for events
@@ -110,12 +121,22 @@ public class ENetClient : MessageHandler
                     break;
 
                 case EventType.Receive:
-                    byte[] content = new byte[evt.Packet.Length];
-                    Marshal.Copy(evt.Packet.Data, content, 0, evt.Packet.Length);
-                    HandleMessage(content.ToList());
-                    evt.Packet.Dispose(); // Free up the packet memory
+                {
+                    // debugPendingIncomingPackets.Add();
+                    
+                    // byte[] content = new byte[evt.Packet.Length];
+                    // Marshal.Copy(evt.Packet.Data, content, 0, evt.Packet.Length);
+                    // HandleMessage(content.ToList());
+                    // evt.Packet.Dispose(); // Free up the packet memory
                     break;
+                }
             }
+        }
+
+        for (int i = 0; i < debugPendingIncomingPackets.Count(); i++)
+        {
+            // SUITE ICI
+            // debugPendingIncomingPackets[i].Item1 -= deltaTime;
         }
     }
 
@@ -123,4 +144,54 @@ public class ENetClient : MessageHandler
     {
         CoconUtils.SendPacket(serverPeer, serializablePacketData, packetFlags);
     }
+    
+#if DEBUG_NETWORK_ISSUES
+    public enum NetworkIssueType
+    {
+        Desync,
+        Lag,
+        Jitter,
+        Drop,
+    }
+    
+    private bool isSynchronyzed;
+    private int debugPacketLag; // le lag simulé du jeu (ms)
+    private int debugPacketJitter; // le jitter additionnel simulé du jeu (ms)
+    private static int debugPacketDrop; // le pourcentage de packet drop
+    private List<Tuple<float, byte[]>> debugPendingIncomingPackets; // Les packets en attente de réception (et le temps d'attente)
+    private List<Tuple<float, byte[]>> debugPendingOutgoingPackets; // Les packets en attente d'envoi (et le temps d'attente)
+
+    public void UpdateNetworkIssue(NetworkIssueType issueType, bool isAdded = true)
+    {
+        switch (issueType)
+        {
+            case NetworkIssueType.Desync:
+                isSynchronyzed = !isSynchronyzed;
+                break;
+            case NetworkIssueType.Lag:
+                debugPacketLag = Math.Clamp(debugPacketLag + (isAdded ? 1 : -1) * NetworkConstants.LAG_INCREMENTAL_VALUE, 0, NetworkConstants.LAG_MAX_VALUE);
+                break;
+            case NetworkIssueType.Jitter:
+                debugPacketJitter = Math.Clamp(debugPacketJitter + (isAdded ? 1 : -1) * NetworkConstants.JITTER_INCREMENTAL_VALUE, 0, NetworkConstants.JITTER_MAX_VALUE);
+                break;
+            case NetworkIssueType.Drop:
+                debugPacketDrop = Math.Clamp(debugPacketDrop + (isAdded ? 1 : -1) * NetworkConstants.DROP_INCREMENTAL_VALUE, 0, NetworkConstants.DROP_MAX_VALUE);
+                break;
+        }
+    }
+    
+    private static int InterceptCallback(ref Event @event, ref Address address1, IntPtr receiveddata, int receiveddatalength)
+    {
+        if (UnityEngine.Random.Range(0, 100) < debugPacketDrop)
+            return 1; // Oupsie on a perdu un paquet
+
+        return 0;
+    }
+    
+    void OnGUI() {
+        UnityEngine.GUILayout.BeginArea(new UnityEngine.Rect(10, 10, UnityEngine.Screen.width, UnityEngine.Screen.height));
+        UnityEngine.GUILayout.Label($"IsSynchronyzed : {isSynchronyzed}\nDebugPacketLag : {debugPacketLag}ms\nDebugPacketJitter : {debugPacketJitter}ms\nDebugPacketDrop : {debugPacketDrop}%");
+        UnityEngine.GUILayout.EndArea();
+    }
+#endif
 }

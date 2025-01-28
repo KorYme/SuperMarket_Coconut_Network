@@ -23,10 +23,11 @@ public class ClientTickingManager : TickingManager
     protected override void PhysicsTick(float deltaTime)
     {
         playerController.PhysicsTick(deltaTime);
+        PlayersManager.Instance.ApplyPhysicsToPlayers(deltaTime);   
     }
 
     protected override void NetworkTick(float deltaTime)
     {
-        client.PollEvents();
+        client.PollEvents(deltaTime);
     }
 }
