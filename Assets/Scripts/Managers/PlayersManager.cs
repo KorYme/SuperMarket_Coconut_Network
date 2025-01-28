@@ -87,6 +87,7 @@ public class PlayersManager : BasicManager
             player.ApplyAllPlayerInputs(packet);
         }
     }
+    
     public Player AddNewPlayer(uint playerId)
     {
         if (!players.ContainsKey(playerId))

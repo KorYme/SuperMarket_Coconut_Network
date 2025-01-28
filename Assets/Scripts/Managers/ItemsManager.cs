@@ -1,8 +1,6 @@
-using AYellowpaper.SerializedCollections;
 using System.Collections.Generic;
+using AYellowpaper.SerializedCollections;
 using UnityEngine;
-using static UnityEditor.Experimental.GraphView.GraphView;
-
 
 public class ItemsManager : BasicManager
 {
@@ -51,8 +49,7 @@ public class ItemsManager : BasicManager
 
             prefab.tag = "Item";
             prefab.transform.SetParent(player.transform);
-            player.AlreadyHasItem = true;
-            player.currentItemType = packet.ItemId;
+            player.CurrentItemType = packet.ItemId;
         }
     }
 
@@ -73,7 +70,6 @@ public class ItemsManager : BasicManager
                 player.Score++;
             }
 
-            player.AlreadyHasItem = false;
             player.CurrentItemType = ItemSpawner.ItemType.NONE;
         }
     }
@@ -108,7 +104,6 @@ public class ItemsManager : BasicManager
 
                 SendPacket(packet);
 
-                player.AlreadyHasItem = false;
                 player.CurrentItemType = ItemSpawner.ItemType.NONE;
             }
         }
@@ -135,9 +130,5 @@ public class ItemsManager : BasicManager
         };
         SendPacket(packet);
     }
-    #endregion
-
-    #region SERVER_AND_CLIENT_METHODS
-
     #endregion
 }

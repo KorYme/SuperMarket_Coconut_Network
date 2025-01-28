@@ -52,21 +52,21 @@ public class PlayerStatePacketData : SerializablePacketData
     // Can contain a maximum of 16 players
     public uint PlayerId { get; set; } // Between 0 and 15
     public Vector3 Position { get; set; }
-    public Vector3 LinearVelocity { get; set; }
+    public Vector3 Velocity { get; set; }
     public Quaternion Rotation { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {
         CoconUtils.SerializeByte(buffer, (byte)PlayerId);
         CoconUtils.SerializeVector3(buffer, Position);
-        CoconUtils.SerializeVector3(buffer, LinearVelocity);
+        CoconUtils.SerializeVector3(buffer, Velocity);
         CoconUtils.SerializeQuaternion(buffer, Rotation);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
         PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
         Position = CoconUtils.DeserializeVector3(buffer, ref offset);
-        LinearVelocity = CoconUtils.DeserializeVector3(buffer, ref offset);
+        Velocity = CoconUtils.DeserializeVector3(buffer, ref offset);
         Rotation = CoconUtils.DeserializeQuaternion(buffer, ref offset);
     }
 }
@@ -112,31 +112,32 @@ public class PlayerInputPacketData : SerializablePacketData
     public override void Serialize(List<byte> buffer)
     {
         CoconUtils.SerializeVector2(buffer, Inputs);
+        
         Byte inputByte = 0;
         if (IsInteracting)
         {
-            inputByte |= 1 << 0;
+            inputByte |= 1 << 4;
         }
         if (IsAttacking)
         {
-            inputByte |= 1 << 1;
+            inputByte |= 1 << 5;
         }
         if (IsDashing)
         {
-            inputByte |= 1 << 2;
+            inputByte |= 1 << 6;
         }
-        inputByte |= (byte)((byte)PlayerId << 4);
-
+        inputByte |= (byte)(PlayerId & 15);
         CoconUtils.SerializeByte(buffer, inputByte);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
         Inputs = CoconUtils.DeserializeVector2(buffer, ref offset);
+        
         Byte inputByte = CoconUtils.DeserializeByte(buffer, ref offset);
-        IsInteracting = (inputByte & (1 << 0)) != 0;
-        IsAttacking = (inputByte & (1 << 1)) != 0;
-        IsDashing = (inputByte & (1 << 2)) != 0;
-        PlayerId = (uint)(inputByte >> 4);
+        IsInteracting = (inputByte & (1 << 4)) != 0;
+        IsAttacking = (inputByte & (1 << 5)) != 0;
+        IsDashing = (inputByte & (1 << 6)) != 0;
+        PlayerId = (uint)(inputByte & 15);
     }
 }
 
