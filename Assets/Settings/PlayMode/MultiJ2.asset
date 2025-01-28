@@ -24,10 +24,8 @@ MonoBehaviour:
     m_InitialScene: {fileID: 102900000, guid: 5d73e2b573455ef4aad26293eb4a1f0e, type: 3}
   m_EditorInstances:
   - Name: Player 2
-    <CorrespondingNodeId>k__BackingField: Player 2|1_run
-    m_Nodes:
-    - Player 2|1_run
-    - Player 2|1_deploy
+    <CorrespondingNodeId>k__BackingField: 
+    m_Nodes: []
     m_PlayerTag: 
     m_InitialScene: {fileID: 0}
     m_AdvancedConfiguration:

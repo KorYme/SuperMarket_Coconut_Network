@@ -97,9 +97,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ddbe4c8dc31c9c64ba3c4126f704bb28, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  speed: 4
-  maxSpeed: 5
-  dampingFactor: 0.9
+  rb: {fileID: 278365714902187535}
+  speed: 3
 --- !u!1001 &2735790326038450806
 PrefabInstance:
   m_ObjectHideFlags: 0

@@ -159,6 +159,125 @@ MonoBehaviour:
       m_Action: Dash Input
       m_Flags: 0
     m_Flags: 0
+  unsyncAction:
+    m_Name: Unsync
+    m_Type: 1
+    m_ExpectedControlType: Button
+    m_Id: 10defa4a-90fb-46f2-b989-bfb9c7b4d4c6
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 604413b7-a3e1-464a-bbf1-c0d3e6ce7bc0
+      m_Path: <Keyboard>/f1
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Unsync
+      m_Flags: 0
+    m_Flags: 0
+  addLagAction:
+    m_Name: Unsync
+    m_Type: 1
+    m_ExpectedControlType: Button
+    m_Id: 10defa4a-90fb-46f2-b989-bfb9c7b4d4c6
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 604413b7-a3e1-464a-bbf1-c0d3e6ce7bc0
+      m_Path: <Keyboard>/f2
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Unsync
+      m_Flags: 0
+    m_Flags: 0
+  removeLagAction:
+    m_Name: Unsync
+    m_Type: 1
+    m_ExpectedControlType: Button
+    m_Id: 10defa4a-90fb-46f2-b989-bfb9c7b4d4c6
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 604413b7-a3e1-464a-bbf1-c0d3e6ce7bc0
+      m_Path: <Keyboard>/f3
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Unsync
+      m_Flags: 0
+    m_Flags: 0
+  addJitterAction:
+    m_Name: Unsync
+    m_Type: 1
+    m_ExpectedControlType: Button
+    m_Id: 10defa4a-90fb-46f2-b989-bfb9c7b4d4c6
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 604413b7-a3e1-464a-bbf1-c0d3e6ce7bc0
+      m_Path: <Keyboard>/f4
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Unsync
+      m_Flags: 0
+    m_Flags: 0
+  removeJitterAction:
+    m_Name: Unsync
+    m_Type: 1
+    m_ExpectedControlType: Button
+    m_Id: 10defa4a-90fb-46f2-b989-bfb9c7b4d4c6
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 604413b7-a3e1-464a-bbf1-c0d3e6ce7bc0
+      m_Path: <Keyboard>/f5
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Unsync
+      m_Flags: 0
+    m_Flags: 0
+  addDropAction:
+    m_Name: Unsync
+    m_Type: 1
+    m_ExpectedControlType: Button
+    m_Id: 10defa4a-90fb-46f2-b989-bfb9c7b4d4c6
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 604413b7-a3e1-464a-bbf1-c0d3e6ce7bc0
+      m_Path: <Keyboard>/f6
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Unsync
+      m_Flags: 0
+    m_Flags: 0
+  removeDropAction:
+    m_Name: Unsync
+    m_Type: 1
+    m_ExpectedControlType: Button
+    m_Id: 10defa4a-90fb-46f2-b989-bfb9c7b4d4c6
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 604413b7-a3e1-464a-bbf1-c0d3e6ce7bc0
+      m_Path: <Keyboard>/f7
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Unsync
+      m_Flags: 0
+    m_Flags: 0
 --- !u!114 &-866078299952096454
 MonoBehaviour:
   m_ObjectHideFlags: 0

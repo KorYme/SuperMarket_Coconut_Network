@@ -1,7 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Runtime.InteropServices;
 using ENet6;
 using UnityEngine;
 using Event = ENet6.Event;
@@ -87,10 +85,7 @@ public class ENetServer : MessageHandler
 
                 case EventType.Receive:
                     Debug.Log($"Received data on channel {netEvent.ChannelID} by peer {netEvent.Peer.ID}");
-                    byte[] content = new byte[netEvent.Packet.Length];
-                    Marshal.Copy(netEvent.Packet.Data, content, 0, netEvent.Packet.Length);
-                    HandleMessage(content.ToList());
-                    netEvent.Packet.Dispose(); // Free up the packet memory
+                    HandleMessage(netEvent.Packet);
                     break;
 
                 default:

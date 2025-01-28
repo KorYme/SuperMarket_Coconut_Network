@@ -1,11 +1,11 @@
 using System;
-using System.Linq;
-using System.Runtime.CompilerServices;
-using System.Runtime.InteropServices;
 using ENet6;
 using Debug = UnityEngine.Debug;
-using Event = ENet6.Event;
-using EventType = ENet6.EventType;
+#if DEBUG_NETWORK_ISSUES
+using System.Collections.Generic;
+using System.Linq;
+using Time = UnityEngine.Time;
+#endif
 
 public class ENetClient : MessageHandler
 {
@@ -76,6 +76,17 @@ public class ENetClient : MessageHandler
                     case EventType.Connect:
                         Debug.Log($"Connected to server !");
                         OnClientConnected?.Invoke();
+#if DEBUG_NETWORK_ISSUES
+                        if (enetHost.IsSet)
+                        {
+                            enetHost.SetInterceptCallback(InterceptCallback);
+                        }
+                        else
+                        {
+                            Debug.LogError("Enet host is not set !");
+                        }
+#endif
+
                         return true;
                     default:
                         OnPlayerConnectPacketReceived -= OnConnectionWithServer;
@@ -96,9 +107,12 @@ public class ENetClient : MessageHandler
         return false;
     }
 
-    public void PollEvents()
+    public void PollEvents(float deltaTime)
     {
         if (!serverPeer.HasValue || serverPeer.Value.State != PeerState.Connected) return;
+#if DEBUG_NETWORK_ISSUES
+        if (!isSynchronyzed) return;
+#endif
         while (enetHost.Service(0, out Event evt) > 0) // Poll for events
         {
             Debug.Log("Event received of type : " + evt.Type);
@@ -110,17 +124,94 @@ public class ENetClient : MessageHandler
                     break;
 
                 case EventType.Receive:
-                    byte[] content = new byte[evt.Packet.Length];
-                    Marshal.Copy(evt.Packet.Data, content, 0, evt.Packet.Length);
-                    HandleMessage(content.ToList());
-                    evt.Packet.Dispose(); // Free up the packet memory
+                {
+#if DEBUG_NETWORK_ISSUES
+                    float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter);
+                    debugPendingIncomingPackets.Add(new Tuple<float, Packet>(addedTime, evt.Packet));
+#else
+                    HandleMessage(evt.Packet);
+#endif
                     break;
+                }
             }
         }
+#if DEBUG_NETWORK_ISSUES
+        // Handle packets received after lag and jitter
+        while (debugPendingIncomingPackets.Count > 0 && debugPendingIncomingPackets[0].Item1 < Time.time)
+        {
+            if (isSynchronyzed)
+            {
+                HandleMessage(debugPendingIncomingPackets[0].Item2);
+            }
+            debugPendingIncomingPackets.RemoveAt(0);
+        }
+        
+        // Send packets after lag and jitter
+        while (debugPendingOutgoingPackets.Count > 0 && debugPendingOutgoingPackets[0].Item1 < Time.time)
+        {
+            CoconUtils.SendPacket(serverPeer, debugPendingOutgoingPackets[0].Item2);
+            debugPendingOutgoingPackets.RemoveAt(0);
+        }
+#endif
     }
 
     public void SendPacket(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.None)
     {
+#if DEBUG_NETWORK_ISSUES
+        float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter);
+        debugPendingOutgoingPackets.Add(new Tuple<float, Packet>(addedTime, CoconUtils.BuildPacket(serializablePacketData, packetFlags)));
+#else
         CoconUtils.SendPacket(serverPeer, serializablePacketData, packetFlags);
+#endif
     }
+    
+#if DEBUG_NETWORK_ISSUES
+    public enum NetworkIssueType
+    {
+        Desync,
+        Lag,
+        Jitter,
+        Drop,
+    }
+    
+    private bool isSynchronyzed;
+    private float debugPacketLag; // le lag simulé du jeu (ms)
+    private float debugPacketJitter; // le jitter additionnel simulé du jeu (ms)
+    private static int debugPacketDrop; // le pourcentage de packet drop
+    private List<Tuple<float, Packet>> debugPendingIncomingPackets = new List<Tuple<float, Packet>>(); // Les packets en attente de réception (et le temps d'attente)
+    private List<Tuple<float, Packet>> debugPendingOutgoingPackets = new List<Tuple<float, Packet>>(); // Les packets en attente d'envoi (et le temps d'attente)
+
+    public void UpdateNetworkIssue(NetworkIssueType issueType, bool isAdded = true)
+    {
+        switch (issueType)
+        {
+            case NetworkIssueType.Desync:
+                isSynchronyzed = !isSynchronyzed;
+                break;
+            case NetworkIssueType.Lag:
+                debugPacketLag = Math.Clamp(debugPacketLag + (isAdded ? 1 : -1) * NetworkConstants.LAG_INCREMENTAL_VALUE, 0, NetworkConstants.LAG_MAX_VALUE);
+                break;
+            case NetworkIssueType.Jitter:
+                debugPacketJitter = Math.Clamp(debugPacketJitter + (isAdded ? 1 : -1) * NetworkConstants.JITTER_INCREMENTAL_VALUE, 0, NetworkConstants.JITTER_MAX_VALUE);
+                break;
+            case NetworkIssueType.Drop:
+                debugPacketDrop = Math.Clamp(debugPacketDrop + (isAdded ? 1 : -1) * NetworkConstants.DROP_INCREMENTAL_VALUE, 0, NetworkConstants.DROP_MAX_VALUE);
+                break;
+        }
+    }
+    
+    private static int InterceptCallback(ref Event @event, ref Address address1, IntPtr receiveddata, int receiveddatalength)
+    {
+        if (UnityEngine.Random.Range(0, 100) < debugPacketDrop)
+            return 1; // Oupsie on a perdu un paquet
+
+        return 0;
+    }
+    
+    void OnGUI() {
+        UnityEngine.GUILayout.BeginArea(new UnityEngine.Rect(10, 10, UnityEngine.Screen.width, UnityEngine.Screen.height));
+        UnityEngine.GUILayout.Label($"IsSynchronyzed : {isSynchronyzed}\nDebugPacketLag : {debugPacketLag}ms\nDebugPacketJitter : {debugPacketJitter}ms\nDebugPacketDrop : {debugPacketDrop}%");
+        UnityEngine.GUILayout.EndArea();
+    }
+#endif
 }

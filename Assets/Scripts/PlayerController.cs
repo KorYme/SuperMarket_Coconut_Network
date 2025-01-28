@@ -17,6 +17,16 @@ public class PlayerController : MonoBehaviour
         interactInputAction.Enable();
         attackInputAction.Enable();
         dashInputAction.Enable();
+        
+#if DEBUG_NETWORK_ISSUES
+        unsyncAction.Enable();
+        addLagAction.Enable();
+        removeLagAction.Enable();
+        addJitterAction.Enable();
+        removeJitterAction.Enable();
+        addDropAction.Enable();
+        removeDropAction.Enable();
+#endif 
     }
 
     private void OnDisable()
@@ -25,6 +35,16 @@ public class PlayerController : MonoBehaviour
         interactInputAction.Disable();
         attackInputAction.Disable();
         dashInputAction.Disable();
+        
+#if DEBUG_NETWORK_ISSUES
+        unsyncAction.Disable();
+        addLagAction.Disable();
+        removeLagAction.Disable();
+        addJitterAction.Disable();
+        removeJitterAction.Disable();
+        addDropAction.Disable();
+        removeDropAction.Disable();
+#endif 
     }
 
     public void PhysicsTick(float deltaTime)
@@ -40,4 +60,33 @@ public class PlayerController : MonoBehaviour
 
         client.SendPacket(playerInputPacketData);
     }
+
+#if DEBUG_NETWORK_ISSUES
+    [Space, Header("Debug Inputs")]
+    [SerializeField] InputAction unsyncAction;
+    [SerializeField] InputAction addLagAction;
+    [SerializeField] InputAction removeLagAction;
+    [SerializeField] InputAction addJitterAction;
+    [SerializeField] InputAction removeJitterAction;
+    [SerializeField] InputAction addDropAction;
+    [SerializeField] InputAction removeDropAction;
+
+    public void Update()
+    {
+        if (unsyncAction.triggered)
+            client.UpdateNetworkIssue(ENetClient.NetworkIssueType.Desync);
+        if (addLagAction.triggered)
+            client.UpdateNetworkIssue(ENetClient.NetworkIssueType.Lag);
+        if (removeLagAction.triggered)
+            client.UpdateNetworkIssue(ENetClient.NetworkIssueType.Lag, false);
+        if (addJitterAction.triggered)
+            client.UpdateNetworkIssue(ENetClient.NetworkIssueType.Jitter);
+        if (removeJitterAction.triggered)
+            client.UpdateNetworkIssue(ENetClient.NetworkIssueType.Jitter, false);
+        if (addDropAction.triggered)
+            client.UpdateNetworkIssue(ENetClient.NetworkIssueType.Drop);
+        if (removeDropAction.triggered)
+            client.UpdateNetworkIssue(ENetClient.NetworkIssueType.Drop, false);
+    }
+#endif
 }
