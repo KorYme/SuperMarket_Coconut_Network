@@ -3,7 +3,6 @@ using UnityEngine;
 public class CashRegister : MonoBehaviour
 {
     [SerializeField] private ItemSpawner.ItemType itemToValidateSale;
-    private SphereCollider sphereCollider;
     [SerializeField] private uint cashRegisterId;
 
     #region PROPERTIES
@@ -22,7 +21,6 @@ public class CashRegister : MonoBehaviour
     private void Start()
     {
         ItemsManager.Instance.CashRegisters.Add(this.CashRegisterId, this);
-        sphereCollider = GetComponent<SphereCollider>();
     }
 
     private void OnTriggerEnter(Collider other)
@@ -31,7 +29,6 @@ public class CashRegister : MonoBehaviour
         {
             Player player = other.GetComponent<Player>();
             player.CurrentCashRegisterId = cashRegisterId;
-            player.IsInCashResgisterRange = true;
         }
     }
 
@@ -43,7 +40,6 @@ public class CashRegister : MonoBehaviour
             if (player.CurrentCashRegisterId == cashRegisterId)
             {
                 player.CurrentCashRegisterId = 0;
-                player.IsInCashResgisterRange = false;
             }
         }
     }

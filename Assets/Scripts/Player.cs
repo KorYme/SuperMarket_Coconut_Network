@@ -4,9 +4,9 @@ public class Player : MonoBehaviour
 {
     [Header("Rigidbody parameters")]
     [SerializeField, Min(0f)] private float speed = 1;
-    [SerializeField, Min(0f)] private float maxSpeed = 5;
-    [Tooltip("How fast the player will lose speed, this value is multiplied with velocity each physics update.")]
-    [SerializeField, Range(0f, 1f)] private float dampingFactor = 0.9f;
+    // [SerializeField, Min(0f)] private float maxSpeed = 5;
+    // [Tooltip("How fast the player will lose speed, this value is multiplied with velocity each physics update.")]
+    // [SerializeField, Range(0f, 1f)] private float dampingFactor = 0.9f;
     
     private Vector3 moveDir;
 
@@ -35,9 +35,9 @@ public class Player : MonoBehaviour
             {
                 ItemsManager.Instance.TryDepositItem(CurrentCashRegisterId, PlayerID);
             }
-            else if (isInCashResgisterRange)
+            else if (IsInCashResgisterRange)
             {
-                ItemsManager.Instance.TryDepositItem(currentCashRegisterId, playerId);
+                ItemsManager.Instance.TryDepositItem(CurrentCashRegisterId, PlayerID);
             }
         }
     }
