@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using AYellowpaper.SerializedCollections;
+using ENet6;
 using UnityEngine;
 
 public class ItemsManager : BasicManager
@@ -104,7 +105,7 @@ public class ItemsManager : BasicManager
                     IsItemCorrect = player.CurrentItemType == cashRegister.ItemToValidateSale,
                     CashRegisterRemovedFromId = cashRegisterId,
                 };
-                SendPacket(packet);
+                SendPacket(packet, PacketFlags.Reliable);
 
                 if (player.CurrentItemType == cashRegister.ItemToValidateSale)
                 {
@@ -172,8 +173,7 @@ public class ItemsManager : BasicManager
             PlayerId = playerId,
             ItemId = type
         };
-
-        SendPacket(packet);
+        SendPacket(packet, PacketFlags.Reliable);
     }
 
     #endregion

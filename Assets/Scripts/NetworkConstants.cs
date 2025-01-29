@@ -1,5 +1,6 @@
 public static class NetworkConstants
 {
+    // Don't push this value above 16 (for serialization purpose)
     public const uint MAX_PLAYERS_NUMBER = 8;
     
     public const int NETWORK_PORT = 9947;
@@ -9,6 +10,10 @@ public static class NetworkConstants
     
     public const uint TARGET_INPUT_BUFFER_SIZE = 4;
     public const float INPUT_BUFFER_ADVANCEMENT_STEP = 0.05f;
+    
+    // Server State Machine
+    public const float LAUNCHING_TIMER = 10f;
+    public const uint MINIMUM_PLAYERS_READY = 2;
 
 #if DEBUG_NETWORK_ISSUES
     public const int LAG_INCREMENTAL_VALUE = 25;

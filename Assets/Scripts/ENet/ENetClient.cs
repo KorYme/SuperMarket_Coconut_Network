@@ -1,9 +1,10 @@
 using System;
 using ENet6;
-using Debug = UnityEngine.Debug;
+using UnityEngine;
+using Event = ENet6.Event;
+using EventType = ENet6.EventType;
 #if DEBUG_NETWORK_ISSUES
 using System.Collections.Generic;
-using Time = UnityEngine.Time;
 #endif
 
 public class ENetClient : MessageHandler
@@ -12,11 +13,10 @@ public class ENetClient : MessageHandler
     public Peer? serverPeer;
 
     /// <summary>
-    /// ClientID received after connection, should be between 0 and 15, if it equals MAX_PLAYERS_NUMBER no connection yet 
+    /// ClientID received after connection, should be between 0 and 8, if it equals MAX_PLAYERS_NUMBER no connection yet 
     /// </summary>
     public uint ClientID { get; set; } = NetworkConstants.MAX_PLAYERS_NUMBER;
     
-    public event Action OnClientConnected;
     public event Action OnClientDisconnected;
 
     private void OnApplicationQuit()
@@ -27,7 +27,8 @@ public class ENetClient : MessageHandler
             Debug.Log("Disconnect Now");
             serverPeer.Value.DisconnectNow(0);
         }
-        enetHost?.Dispose();
+        OnClientDisconnected = null;
+        enetHost.Dispose();
         Library.Deinitialize();
         Debug.Log("Client stopped.");
     }
@@ -74,28 +75,17 @@ public class ENetClient : MessageHandler
                 {
                     case EventType.Connect:
                         Debug.Log($"Connected to server !");
-                        OnClientConnected?.Invoke();
 #if DEBUG_NETWORK_ISSUES
                         if (enetHost.IsSet)
-                        {
                             enetHost.SetInterceptCallback(InterceptCallback);
-                        }
-                        else
-                        {
-                            Debug.LogError("Enet host is not set !");
-                        }
 #endif
-
                         return true;
                     default:
-                        OnPlayerConnectPacketReceived -= OnConnectionWithServer;
                         Debug.Log($"No connection to server with event type {evt.Type}");
                         return false;
                 }
             }
         }
-        OnPlayerConnectPacketReceived -= OnConnectionWithServer;
-        
         if (serverPeer.Value.State != PeerState.Connected)
         {
             Debug.LogError("Connection to \"" + addressString + "\" failed");
@@ -106,9 +96,10 @@ public class ENetClient : MessageHandler
         return false;
     }
 
-    public void PollEvents(float deltaTime)
+    public void NetworkTick(float deltaTime)
     {
         if (!serverPeer.HasValue || serverPeer.Value.State != PeerState.Connected) return;
+        // Poll events
         while (enetHost.Service(0, out Event evt) > 0) // Poll for events
         {
             // Debug.Log("Event received of type : " + evt.Type);
@@ -124,8 +115,15 @@ public class ENetClient : MessageHandler
 #if DEBUG_NETWORK_ISSUES
                     if (!isDesynchronyzed)
                     {
-                        float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter) / 1000f;
-                        debugPendingIncomingPackets.Add(new Tuple<float, Packet>(addedTime, evt.Packet));
+                        if (debugPendingIncomingPackets.Count > 0 || debugPacketLag > 0)
+                        {
+                            float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter) / 1000f;
+                            debugPendingIncomingPackets.Add(new Tuple<float, Packet>(addedTime, evt.Packet));
+                        }
+                        else
+                        {
+                            HandleMessage(evt.Packet);
+                        }
                     }
 #else
                     HandleMessage(evt.Packet);
@@ -211,12 +209,12 @@ public class ENetClient : MessageHandler
     }
     
     void OnGUI() {
-        UnityEngine.GUILayout.BeginArea(new UnityEngine.Rect(10, 10, UnityEngine.Screen.width, UnityEngine.Screen.height));
-        UnityEngine.GUILayout.Label($"{nameof(isDesynchronyzed)} : {isDesynchronyzed}\n" +
+        GUILayout.BeginArea(new Rect(10, 10, Screen.width, Screen.height));
+        GUILayout.Label($"{nameof(isDesynchronyzed)} : {isDesynchronyzed}\n" +
                                     $"{nameof(debugPacketLag)} : {debugPacketLag}ms\n" +
                                     $"{nameof(debugPacketJitter)} : {debugPacketJitter}ms\n" +
                                     $"{nameof(debugPacketDrop)} : {debugPacketDrop}%");
-        UnityEngine.GUILayout.EndArea();
+        GUILayout.EndArea();
     }
 #endif
 }

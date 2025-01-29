@@ -12,10 +12,13 @@ public class ENetServer : MessageHandler
     {
         // public uint PeerId { get; set; }
         public Peer Peer { get; set; }
+        public bool IsReadyToPlay { get; set; }
         
         public List<PlayerInputPacketData> InputBuffer { get; } = new List<PlayerInputPacketData>();
         public float InputBufferAdvancement { get; set; }
     }
+    
+    private ServerStateMachine serverStateMachine;
     
     public event Action OnClientConnected;
     public event Action OnClientDisconnected;
@@ -23,13 +26,21 @@ public class ENetServer : MessageHandler
     public event Action<PlayerInputPacketData> OnPlayerInputPacketApplied;
     
     private Dictionary<uint, ClientData> clientsData = new Dictionary<uint, ClientData>();
+    public IReadOnlyDictionary<uint, ClientData> Clients => clientsData;
     
     private Host serverHost; // The ENet server host
     private bool isRunning;  // Flag to track the server status
 
     private void OnApplicationQuit()
     {
-        StopServer();
+        Debug.Log("Server Application Quit");
+        if (isRunning)
+        {
+            serverHost.Dispose();
+            Library.Deinitialize();
+            isRunning = false;
+            Debug.Log("Server stopped.");
+        }
     }
 
     protected override void OnDestroy()
@@ -68,24 +79,19 @@ public class ENetServer : MessageHandler
             Library.Deinitialize();
         }
 
+        // Bindings on own functions
         OnPlayerInputPacketReceived += AddInputToBuffer;
+        OnPlayerReadyPacketReceived += PlayerReadyPacketReceived;
+            
+        // Creating state machine
+        serverStateMachine = new ServerStateMachine(this);
         return isRunning;
     }
 
-    private void StopServer()
-    {
-        if (isRunning)
-        {
-            serverHost.Dispose();
-            Library.Deinitialize();
-            isRunning = false;
-            Debug.Log("Server stopped.");
-        }
-    }
-    
-    public void PollEvents()
+    public void NetworkTick(float deltaTime)
     {
         if (!isRunning) return;
+        // Poll events
         while (serverHost.Service(0, out Event netEvent) > 0) // Poll for events
         {
             switch (netEvent.Type)
@@ -108,6 +114,7 @@ public class ENetServer : MessageHandler
                     break;
             }
         }
+        serverStateMachine.Update(deltaTime);
     }
 
     private void OnClientConnection(Peer clientPeer)
@@ -127,6 +134,7 @@ public class ENetServer : MessageHandler
             PlayerConnectionPacketData data = new PlayerConnectionPacketData()
             {
                 PlayerId = clientPeer.ID,
+                ServerStateType = serverStateMachine.StateType,
             };
             CoconUtils.SendPacket(clientPeer, data, PacketFlags.Reliable);
         }
@@ -177,6 +185,15 @@ public class ENetServer : MessageHandler
         if (clientsData.TryGetValue(data.PlayerId, out ClientData clientData))
         {
             clientData.InputBuffer.Add(data);
+        }
+    }
+    
+    
+    private void PlayerReadyPacketReceived(PlayerReadyPacketData data)
+    {
+        if (clientsData.TryGetValue(data.PlayerId, out ClientData clientData))
+        {
+            clientData.IsReadyToPlay = data.IsReady;
         }
     }
 

@@ -9,9 +9,10 @@ public class ClientTickingManager : TickingManager
     [SerializeField] private ENetClient client;
     [SerializeField] private PlayerController playerController;
     
-    
-    private void OnEnable()
+    protected override void OnEnable()
     {
+        base.OnEnable();
+        
         client.OnUpdatePlayersPositionPacketReceived += PlayersManager.Instance.UpdatePlayersStates;
         client.OnPlayerSpawnPacketReceived += PlayersManager.Instance.SpawnNewPlayer;
         client.OnPlayerDisconnectPacketReceived += PlayersManager.Instance.RemovePlayer;
@@ -19,16 +20,23 @@ public class ClientTickingManager : TickingManager
         client.OnItemSpawnPacketReceived += ItemsManager.Instance.AddItemToPlayer;
         client.OnItemDepositPacketReceived += ItemsManager.Instance.DestroyPlayerItemAndAssignScore;
         client.OnAddItemToCashRegisterPacketReceived += ItemsManager.Instance.AddItemToCashRegister;
+        
+        client.OnPlayerConnectPacketReceived += ReadyCanvasManager.Instance.Init;
     }
 
     protected override void PhysicsTick(float deltaTime)
     {
         playerController.PhysicsTick(deltaTime);
-        PlayersManager.Instance.ApplyPhysicsToPlayers(deltaTime);   
+        PlayersManager.Instance.ApplyPhysicsToPlayers(deltaTime);
     }
 
     protected override void NetworkTick(float deltaTime)
     {
-        client.PollEvents(deltaTime);
+        client.NetworkTick(deltaTime);
+    }
+
+    protected override void OnPacketSend(SerializablePacketData data, ENet6.PacketFlags packetFlags)
+    {
+        client.SendPacket(data, packetFlags);
     }
 }

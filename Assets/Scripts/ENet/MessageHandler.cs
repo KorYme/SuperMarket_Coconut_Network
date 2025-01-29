@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
-using ENet6;
 using UnityEngine;
 
 public class MessageHandler : MonoBehaviour
@@ -17,6 +16,7 @@ public class MessageHandler : MonoBehaviour
     public event Action<ItemSpawnPacketData> OnItemSpawnPacketReceived;
     public event Action<ItemDepositPacketData> OnItemDepositPacketReceived;
     public event Action<AddItemToCashRegisterPacketData> OnAddItemToCashRegisterPacketReceived;
+    public event Action<PlayerReadyPacketData> OnPlayerReadyPacketReceived;
 
     protected virtual void OnDestroy()
     {
@@ -29,9 +29,11 @@ public class MessageHandler : MonoBehaviour
         OnPlayerDisconnectPacketReceived = null;
         OnItemSpawnPacketReceived = null;
         OnItemDepositPacketReceived = null;
+        OnAddItemToCashRegisterPacketReceived = null;
+        OnPlayerReadyPacketReceived = null;
     }
     
-    protected void HandleMessage(Packet packet)
+    protected void HandleMessage(ENet6.Packet packet)
     {
         // Turn packet content into List<byte> for deserialization
         byte[] byteArray = new byte[packet.Length];
@@ -92,6 +94,11 @@ public class MessageHandler : MonoBehaviour
             case OpCode.S_AddItemToCashRegisterPacket:
             {
                 OnPackageReceived(content, ref offset, OnAddItemToCashRegisterPacketReceived);
+                break;
+            }
+            case OpCode.C_PlayerReadyPacket:
+            {
+                OnPackageReceived(content, ref offset, OnPlayerReadyPacketReceived);
                 break;
             }
         }

@@ -14,7 +14,7 @@ public class ControllerGymManager : TickingManager
         PlayersManager.Instance.AddNewPlayer(0);
     }
 
-    private void OnEnable()
+    protected override void OnEnable()
     {
         moveInputAction.Enable();
         interactInputAction.Enable();
@@ -46,5 +46,9 @@ public class ControllerGymManager : TickingManager
             IsDashing = dashInputAction.IsPressed(),
         };
         PlayersManager.Instance.UpdatePlayerInputs(playerInputPacketData);
+    }
+
+    protected override void OnPacketSend(SerializablePacketData data, ENet6.PacketFlags packetFlags)
+    {
     }
 }
