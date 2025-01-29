@@ -54,7 +54,7 @@ public class Player : MonoBehaviour
     {
         transform.position = playerStatePacketData.Position;
         transform.rotation = playerStatePacketData.Rotation;
-        moveDir = playerStatePacketData.Velocity;
+        moveDir = playerStatePacketData.MoveDir;
         rb.angularVelocity = Vector3.zero;
         rb.linearVelocity = Vector3.zero;
     }
@@ -66,7 +66,7 @@ public class Player : MonoBehaviour
             PlayerId = PlayerID,
             Position = transform.position,
             Rotation = transform.rotation,
-            Velocity = moveDir,
+            MoveDir = moveDir,
         };
     }
 }

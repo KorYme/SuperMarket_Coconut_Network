@@ -9,6 +9,10 @@ public static class NetworkConstants
     
     public const uint TARGET_INPUT_BUFFER_SIZE = 4;
     public const float INPUT_BUFFER_ADVANCEMENT_STEP = 0.05f;
+    
+    // Server State Machine
+    public const float LAUNCHING_TIMER = 10f;
+    public const uint MINIMUM_PLAYERS_READY = 2;
 
 #if DEBUG_NETWORK_ISSUES
     public const int LAG_INCREMENTAL_VALUE = 25;

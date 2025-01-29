@@ -1,11 +1,10 @@
 using System;
 using ENet6;
-using Debug = UnityEngine.Debug;
+using UnityEngine;
 using Event = ENet6.Event;
 using EventType = ENet6.EventType;
 #if DEBUG_NETWORK_ISSUES
 using System.Collections.Generic;
-using Time = UnityEngine.Time;
 #endif
 
 public class ENetClient : MessageHandler
@@ -101,9 +100,10 @@ public class ENetClient : MessageHandler
         return false;
     }
 
-    public void PollEvents(float deltaTime)
+    public void NetworkTick(float deltaTime)
     {
         if (!serverPeer.HasValue || serverPeer.Value.State != PeerState.Connected) return;
+        // Poll events
         while (enetHost.Service(0, out Event evt) > 0) // Poll for events
         {
             // Debug.Log("Event received of type : " + evt.Type);
@@ -213,12 +213,12 @@ public class ENetClient : MessageHandler
     }
     
     void OnGUI() {
-        UnityEngine.GUILayout.BeginArea(new UnityEngine.Rect(10, 10, UnityEngine.Screen.width, UnityEngine.Screen.height));
-        UnityEngine.GUILayout.Label($"{nameof(isDesynchronyzed)} : {isDesynchronyzed}\n" +
+        GUILayout.BeginArea(new Rect(10, 10, Screen.width, Screen.height));
+        GUILayout.Label($"{nameof(isDesynchronyzed)} : {isDesynchronyzed}\n" +
                                     $"{nameof(debugPacketLag)} : {debugPacketLag}ms\n" +
                                     $"{nameof(debugPacketJitter)} : {debugPacketJitter}ms\n" +
                                     $"{nameof(debugPacketDrop)} : {debugPacketDrop}%");
-        UnityEngine.GUILayout.EndArea();
+        GUILayout.EndArea();
     }
 #endif
 }

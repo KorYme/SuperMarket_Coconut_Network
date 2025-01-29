@@ -127,7 +127,7 @@ public class ItemsManager : BasicManager
             }
         }
     }
-    public void AddCashRegisterItemDependingOnPlayersNumber(uint playerId = 0)
+    public void AddCashRegisterItemDependingOnPlayersNumber()
     {
         int playersCount = PlayersManager.Instance.Players.Count;
         int neededOrders = 0;

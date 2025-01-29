@@ -53,21 +53,21 @@ public class PlayerStatePacketData : SerializablePacketData
     // Can contain a maximum of 16 players
     public uint PlayerId { get; set; } // Between 0 and 15
     public Vector3 Position { get; set; }
-    public Vector3 Velocity { get; set; }
+    public Vector3 MoveDir { get; set; }
     public Quaternion Rotation { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {
         CoconUtils.SerializeByte(buffer, (byte)PlayerId);
         CoconUtils.SerializeVector3(buffer, Position);
-        CoconUtils.SerializeVector3(buffer, Velocity);
+        CoconUtils.SerializeVector3(buffer, MoveDir);
         CoconUtils.SerializeQuaternion(buffer, Rotation);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
         PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
         Position = CoconUtils.DeserializeVector3(buffer, ref offset);
-        Velocity = CoconUtils.DeserializeVector3(buffer, ref offset);
+        MoveDir = CoconUtils.DeserializeVector3(buffer, ref offset);
         Rotation = CoconUtils.DeserializeQuaternion(buffer, ref offset);
     }
 }

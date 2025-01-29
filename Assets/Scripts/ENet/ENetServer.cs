@@ -17,12 +17,15 @@ public class ENetServer : MessageHandler
         public float InputBufferAdvancement { get; set; }
     }
     
-    public event Action<uint> OnClientConnected;
-    public event Action<uint> OnClientDisconnected;
+    private ServerStateMachine serverStateMachine;
+    
+    public event Action OnClientConnected;
+    public event Action OnClientDisconnected;
 
     public event Action<PlayerInputPacketData> OnPlayerInputPacketApplied;
     
     private Dictionary<uint, ClientData> clientsData = new Dictionary<uint, ClientData>();
+    public IReadOnlyDictionary<uint, ClientData> Clients => clientsData;
     
     private Host serverHost; // The ENet server host
     private bool isRunning;  // Flag to track the server status
@@ -69,6 +72,7 @@ public class ENetServer : MessageHandler
         }
 
         OnPlayerInputPacketReceived += AddInputToBuffer;
+        serverStateMachine = new ServerStateMachine(this);
         return isRunning;
     }
 
@@ -83,9 +87,10 @@ public class ENetServer : MessageHandler
         }
     }
     
-    public void PollEvents()
+    public void NetworkTick(float deltaTime)
     {
         if (!isRunning) return;
+        // Poll events
         while (serverHost.Service(0, out Event netEvent) > 0) // Poll for events
         {
             switch (netEvent.Type)
@@ -108,6 +113,7 @@ public class ENetServer : MessageHandler
                     break;
             }
         }
+        serverStateMachine.Update(deltaTime);
     }
 
     private void OnClientConnection(Peer clientPeer)
@@ -145,7 +151,7 @@ public class ENetServer : MessageHandler
             };
             SendPacketToAllPeers(data, PacketFlags.Reliable);
         }
-        OnClientConnected?.Invoke(clientPeer.ID);
+        OnClientConnected?.Invoke();
     }
     
     private void OnClientDisconnection(Peer clientPeer)
@@ -161,7 +167,7 @@ public class ENetServer : MessageHandler
             };
             SendPacketToAllPeers(data, PacketFlags.Reliable);
         }
-        OnClientDisconnected?.Invoke(clientPeer.ID);
+        OnClientDisconnected?.Invoke();
     }
 
     public void SendPacketToAllPeers(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.None)
