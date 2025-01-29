@@ -15,6 +15,7 @@ public class ItemsManager : BasicManager
     public Dictionary<uint, CashRegister> CashRegisters = new Dictionary<uint, CashRegister>();
 
     private int cashRegistersWithOrders = 0;
+    private uint lastUpdatedCashRegisterId = 0;
 
     protected override void Awake()
     {
@@ -45,14 +46,6 @@ public class ItemsManager : BasicManager
     {
         if (PlayersManager.Instance.Players.TryGetValue(packet.PlayerId, out Player player))
         {
-
-            Vector3 spawnOffset = new Vector3(0, 1, 0);
-            GameObject prefab = Instantiate(itemsPrefabs[player.CurrentSpawnerType],
-                                    player.transform.position + spawnOffset,
-                                        Quaternion.identity);
-
-            prefab.tag = "Item";
-            prefab.transform.SetParent(player.transform);
             player.CurrentItemType = packet.ItemId;
         }
     }
@@ -127,19 +120,12 @@ public class ItemsManager : BasicManager
             }
         }
     }
-    public void AddCashRegisterItemDependingOnPlayersNumber(uint playerId = 0)
+    public void AddCashRegisterItemDependingOnPlayersNumber()
     {
         int playersCount = PlayersManager.Instance.Players.Count;
         int neededOrders = 0;
 
-        if (playersCount <= 2)
-        {
-            neededOrders = 1;
-        }
-        else if (playersCount <= 4)
-        {
-            neededOrders = 2;
-        }
+        neededOrders = playersCount / 2;
 
         while (cashRegistersWithOrders < neededOrders)
         {
@@ -164,12 +150,13 @@ public class ItemsManager : BasicManager
         uint cashRegisterId = (uint)Random.Range(1, CashRegisters.Count + 1);
         if (CashRegisters.TryGetValue(cashRegisterId, out CashRegister cash)) 
         {
-            if (cash.ItemToValidateSale != ItemSpawner.ItemType.NONE)
+            if (cash.ItemToValidateSale != ItemSpawner.ItemType.NONE || cash.CashRegisterId == lastUpdatedCashRegisterId)
             {
                 return GetRandomCashRegisterAndItem();
             }
         }
         ItemSpawner.ItemType newItem = (ItemSpawner.ItemType)Random.Range(1, 16);
+        lastUpdatedCashRegisterId = cashRegisterId;
         return (cashRegisterId, newItem);
     }
 
@@ -177,13 +164,6 @@ public class ItemsManager : BasicManager
     {
         if (PlayersManager.Instance.Players.TryGetValue(playerId, out Player player))
         {
-            Vector3 spawnOffset = new Vector3(0, 1, 0);
-            GameObject prefab = Instantiate(itemsPrefabs[player.CurrentSpawnerType],
-                                    player.transform.position + spawnOffset,
-                                        Quaternion.identity);
-
-            prefab.tag = "Item";
-            prefab.transform.SetParent(player.transform);
             player.CurrentItemType = type;
         }
 
@@ -192,6 +172,7 @@ public class ItemsManager : BasicManager
             PlayerId = playerId,
             ItemId = type
         };
+
         SendPacket(packet);
     }
 
