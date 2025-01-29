@@ -28,7 +28,7 @@ public class ENetClient : MessageHandler
             serverPeer.Value.DisconnectNow(0);
         }
         OnClientDisconnected = null;
-        enetHost?.Dispose();
+        enetHost.Dispose();
         Library.Deinitialize();
         Debug.Log("Client stopped.");
     }

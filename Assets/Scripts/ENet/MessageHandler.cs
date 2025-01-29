@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Runtime.InteropServices;
-using ENet6;
 using UnityEngine;
 
 public class MessageHandler : MonoBehaviour
@@ -34,7 +33,7 @@ public class MessageHandler : MonoBehaviour
         OnPlayerReadyPacketReceived = null;
     }
     
-    protected void HandleMessage(Packet packet)
+    protected void HandleMessage(ENet6.Packet packet)
     {
         // Turn packet content into List<byte> for deserialization
         byte[] byteArray = new byte[packet.Length];

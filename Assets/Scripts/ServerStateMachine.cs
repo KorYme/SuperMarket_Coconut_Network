@@ -84,10 +84,6 @@ public class WaitingForPlayersConnectionState : ServerState
 
     public override void StartState(ServerStateType previousState)
     {
-        if (previousState == ServerStateType.WaitingForPlayersReady)
-        {
-            // Hide UI with ready button for all clients
-        }
         server.OnClientConnected += OnClientConnected;
     }
 
@@ -119,10 +115,25 @@ public class WaitingForPlayersReadyState : ServerState
         {
             // Display UI with ready button for all clients
         }
+        server.OnPlayerReadyPacketReceived += OnPlayerReadyPacketReceived;
     }
 
     public override void StopState(ServerStateType nextState)
     {
+        if (nextState == ServerStateType.WaitingForPlayersConnection)
+        {
+            // Hide UI with ready button for all clients
+        }
+        server.OnPlayerReadyPacketReceived -= OnPlayerReadyPacketReceived;
+    }
+    
+    private void OnPlayerReadyPacketReceived(PlayerReadyPacketData data)
+    {
+        if (!data.IsReady) return;
+        if (server.Clients.Count > NetworkConstants.MINIMUM_PLAYERS_READY)
+        {
+            
+        }
     }
 }
 
@@ -146,12 +157,16 @@ public class LaunchingGameState : ServerState
 
     public override void StopState(ServerStateType nextState)
     {
+        if (nextState == ServerStateType.GameRunning)
+        {
+            // Hide UI with ready button for all clients
+        }
         server.OnClientDisconnected -= OnClientDisconnected;
     }
     
     private void OnClientDisconnected()
     {
-        
+        ./
     }
 }
 

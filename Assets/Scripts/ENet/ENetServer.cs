@@ -12,6 +12,7 @@ public class ENetServer : MessageHandler
     {
         // public uint PeerId { get; set; }
         public Peer Peer { get; set; }
+        public bool IsReadyToPlay { get; set; }
         
         public List<PlayerInputPacketData> InputBuffer { get; } = new List<PlayerInputPacketData>();
         public float InputBufferAdvancement { get; set; }
@@ -32,7 +33,14 @@ public class ENetServer : MessageHandler
 
     private void OnApplicationQuit()
     {
-        StopServer();
+        Debug.Log("Server Application Quit");
+        if (isRunning)
+        {
+            serverHost.Dispose();
+            Library.Deinitialize();
+            isRunning = false;
+            Debug.Log("Server stopped.");
+        }
     }
 
     protected override void OnDestroy()
@@ -71,22 +79,15 @@ public class ENetServer : MessageHandler
             Library.Deinitialize();
         }
 
+        // Bindings on own functions
         OnPlayerInputPacketReceived += AddInputToBuffer;
+        OnPlayerReadyPacketReceived += PlayerReadyPacketReceived;
+            
+        // Creating state machine
         serverStateMachine = new ServerStateMachine(this);
         return isRunning;
     }
 
-    private void StopServer()
-    {
-        if (isRunning)
-        {
-            serverHost.Dispose();
-            Library.Deinitialize();
-            isRunning = false;
-            Debug.Log("Server stopped.");
-        }
-    }
-    
     public void NetworkTick(float deltaTime)
     {
         if (!isRunning) return;
@@ -184,6 +185,15 @@ public class ENetServer : MessageHandler
         if (clientsData.TryGetValue(data.PlayerId, out ClientData clientData))
         {
             clientData.InputBuffer.Add(data);
+        }
+    }
+    
+    
+    private void PlayerReadyPacketReceived(PlayerReadyPacketData data)
+    {
+        if (clientsData.TryGetValue(data.PlayerId, out ClientData clientData))
+        {
+            clientData.IsReadyToPlay = data.IsReady;
         }
     }
 
