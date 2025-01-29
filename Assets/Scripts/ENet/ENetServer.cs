@@ -10,12 +10,17 @@ public class ENetServer : MessageHandler
 {
     public class ClientData
     {
-        public uint PeerId { get; set; }
+        // public uint PeerId { get; set; }
         public Peer Peer { get; set; }
+        
+        public List<PlayerInputPacketData> InputBuffer { get; } = new List<PlayerInputPacketData>();
+        public float InputBufferAdvancement { get; set; }
     }
     
     public event Action<uint> OnClientConnected;
     public event Action<uint> OnClientDisconnected;
+
+    public event Action<PlayerInputPacketData> OnPlayerInputPacketApplied;
     
     private Dictionary<uint, ClientData> clientsData = new Dictionary<uint, ClientData>();
     
@@ -25,6 +30,14 @@ public class ENetServer : MessageHandler
     private void OnApplicationQuit()
     {
         StopServer();
+    }
+
+    protected override void OnDestroy()
+    {
+        base.OnDestroy();
+        OnClientConnected = null;
+        OnClientDisconnected = null;
+        OnPlayerInputPacketApplied = null;
     }
 
     public bool StartServer()
@@ -44,7 +57,7 @@ public class ENetServer : MessageHandler
         {
             Debug.Log("Attempting to create server host...");
             Debug.Log($"AddressType: {address.Type}, IP: {address.GetIP()}, PeerLimit: 16, ChannelLimit: 2");
-
+            
             serverHost.Create(AddressType.Any, address, (int)NetworkConstants.MAX_PLAYERS_NUMBER, 2, 0, 0); // Create a server with 16 peers and 2 channels
             isRunning = true;
             Debug.Log($"Server started on port {address.Port}.");
@@ -54,9 +67,11 @@ public class ENetServer : MessageHandler
             Debug.LogError($"Failed to start the server: {ex.Message}");
             Library.Deinitialize();
         }
+
+        OnPlayerInputPacketReceived += AddInputToBuffer;
         return isRunning;
     }
-    
+
     private void StopServer()
     {
         if (isRunning)
@@ -84,12 +99,12 @@ public class ENetServer : MessageHandler
                     break;
 
                 case EventType.Receive:
-                    Debug.Log($"Received data on channel {netEvent.ChannelID} by peer {netEvent.Peer.ID}");
+                    // Debug.Log($"Received data on channel {netEvent.ChannelID} by peer {netEvent.Peer.ID}");
                     HandleMessage(netEvent.Packet);
                     break;
 
                 default:
-                    Debug.Log($"Other event received: {netEvent.Type}");
+                    Debug.Log($"Other event received of type : {netEvent.Type}");
                     break;
             }
         }
@@ -104,7 +119,7 @@ public class ENetServer : MessageHandler
         Debug.Log($"Client connected: ID {clientPeer.ID}");
         clientsData.Add(clientPeer.ID, new ClientData()
         {
-            PeerId = clientPeer.ID, 
+            // PeerId = clientPeer.ID, 
             Peer = clientPeer
         });
 
@@ -154,6 +169,54 @@ public class ENetServer : MessageHandler
         foreach (var kvp in clientsData)
         {
             CoconUtils.SendPacket(kvp.Value.Peer, serializablePacketData, packetFlags);
+        }
+    }
+    
+    private void AddInputToBuffer(PlayerInputPacketData data)
+    {
+        if (clientsData.TryGetValue(data.PlayerId, out ClientData clientData))
+        {
+            clientData.InputBuffer.Add(data);
+        }
+    }
+
+    public void ApplyInputFromBuffer()
+    {
+        foreach (KeyValuePair<uint, ClientData> kvp in clientsData)
+        {
+            float advancement = 1.0f;
+            if (kvp.Value.InputBuffer.Count < NetworkConstants.TARGET_INPUT_BUFFER_SIZE)
+                advancement -= (NetworkConstants.TARGET_INPUT_BUFFER_SIZE - kvp.Value.InputBuffer.Count) * NetworkConstants.INPUT_BUFFER_ADVANCEMENT_STEP;
+            else if (kvp.Value.InputBuffer.Count > NetworkConstants.TARGET_INPUT_BUFFER_SIZE)
+                advancement += (kvp.Value.InputBuffer.Count - NetworkConstants.TARGET_INPUT_BUFFER_SIZE) * NetworkConstants.INPUT_BUFFER_ADVANCEMENT_STEP;
+
+            // Debug.Log($"Player {kvp.Key} Inout buffer size : {kvp.Value.InputBuffer.Count} ({advancement})");
+
+            kvp.Value.InputBufferAdvancement += advancement;
+            if (kvp.Value.InputBufferAdvancement < 1)
+            {
+                return;
+            }
+            if (kvp.Value.InputBuffer.Count == 0)
+            {
+                kvp.Value.InputBufferAdvancement -= 1.0f;
+                return;
+            }
+            PlayerInputPacketData data = kvp.Value.InputBuffer[0];
+            while (kvp.Value.InputBufferAdvancement >= 1.0f)
+            {
+                if (kvp.Value.InputBuffer.Count > 0)
+                {
+                    PlayerInputPacketData lastInputs = kvp.Value.InputBuffer[0];
+                    data.Inputs = lastInputs.Inputs;
+                    data.IsAttacking |= lastInputs.IsAttacking;
+                    data.IsDashing |= lastInputs.IsDashing;
+                    data.IsInteracting |= lastInputs.IsInteracting;
+                    kvp.Value.InputBuffer.RemoveAt(0);
+                }
+                kvp.Value.InputBufferAdvancement -= 1.0f;
+            }
+            OnPlayerInputPacketApplied?.Invoke(data);
         }
     }
 }

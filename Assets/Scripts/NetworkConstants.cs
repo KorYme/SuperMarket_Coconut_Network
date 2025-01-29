@@ -1,15 +1,20 @@
 public static class NetworkConstants
 {
-    public const uint MAX_PLAYERS_NUMBER = 16; 
-    public const int NETWORK_PORT = 9947; 
+    public const uint MAX_PLAYERS_NUMBER = 8;
+    
+    public const int NETWORK_PORT = 9947;
+    
     public const float NETWORK_UPDATE_RATE = 1.0f / 10.0f;
     public const float PHYSICS_UPDATE_RATE = 1.0f / 30.0f;
+    
+    public const uint TARGET_INPUT_BUFFER_SIZE = 4;
+    public const float INPUT_BUFFER_ADVANCEMENT_STEP = 0.05f;
 
 #if DEBUG_NETWORK_ISSUES
-    public const float LAG_INCREMENTAL_VALUE = 0.025f;
-    public const float LAG_MAX_VALUE = 1f;
-    public const float JITTER_INCREMENTAL_VALUE = 0.01f;
-    public const float JITTER_MAX_VALUE = 0.1f;
+    public const int LAG_INCREMENTAL_VALUE = 25;
+    public const int LAG_MAX_VALUE = 1000;
+    public const int JITTER_INCREMENTAL_VALUE = 10;
+    public const int JITTER_MAX_VALUE = 100;
     public const int DROP_INCREMENTAL_VALUE = 5;
     public const int DROP_MAX_VALUE = 100;
 #endif

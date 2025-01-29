@@ -41,7 +41,7 @@ public class MessageHandler : MonoBehaviour
         // Read Packet content 
         int offset = 0;
         OpCode opCode = (OpCode)CoconUtils.DeserializeU16(content, ref offset);
-        Debug.Log("Handling message with opcode : " + opCode);
+        // Debug.Log("Handling message with opcode : " + opCode);
         switch (opCode)
         {
             case OpCode.SC_DebugString:
