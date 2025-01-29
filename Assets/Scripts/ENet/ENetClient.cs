@@ -1,6 +1,8 @@
 using System;
 using ENet6;
 using Debug = UnityEngine.Debug;
+using Event = ENet6.Event;
+using EventType = ENet6.EventType;
 #if DEBUG_NETWORK_ISSUES
 using System.Collections.Generic;
 using Time = UnityEngine.Time;
@@ -77,15 +79,8 @@ public class ENetClient : MessageHandler
                         OnClientConnected?.Invoke();
 #if DEBUG_NETWORK_ISSUES
                         if (enetHost.IsSet)
-                        {
                             enetHost.SetInterceptCallback(InterceptCallback);
-                        }
-                        else
-                        {
-                            Debug.LogError("Enet host is not set !");
-                        }
 #endif
-
                         return true;
                     default:
                         OnPlayerConnectPacketReceived -= OnConnectionWithServer;
@@ -124,8 +119,15 @@ public class ENetClient : MessageHandler
 #if DEBUG_NETWORK_ISSUES
                     if (!isDesynchronyzed)
                     {
-                        float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter) / 1000f;
-                        debugPendingIncomingPackets.Add(new Tuple<float, Packet>(addedTime, evt.Packet));
+                        if (debugPendingIncomingPackets.Count > 0 || debugPacketLag > 0)
+                        {
+                            float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter) / 1000f;
+                            debugPendingIncomingPackets.Add(new Tuple<float, Packet>(addedTime, evt.Packet));
+                        }
+                        else
+                        {
+                            HandleMessage(evt.Packet);
+                        }
                     }
 #else
                     HandleMessage(evt.Packet);
