@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 
 // This enum must have a maximum of 16 possibilities (for serialization purpose)
 public enum ServerStateType : byte
@@ -85,11 +86,13 @@ public class WaitingForPlayersConnectionState : ServerState
     public override void StartState(ServerStateType previousState)
     {
         server.OnClientConnected += OnClientConnected;
+        // Show UI for clients to ask the to wait for players to connect
     }
 
     public override void StopState(ServerStateType nextState)
     {
         server.OnClientConnected -= OnClientConnected;
+        // Hide UI for clients to ask the to wait for players to connect
     }
     
     private void OnClientConnected()
@@ -115,6 +118,13 @@ public class WaitingForPlayersReadyState : ServerState
         {
             // Display UI with ready button for all clients
         }
+        if (previousState != ServerStateType.LaunchingGame)
+        {
+            foreach (var kvp in server.Clients)
+            {
+                kvp.Value.IsReadyToPlay = false;
+            }
+        }
         server.OnPlayerReadyPacketReceived += OnPlayerReadyPacketReceived;
     }
 
@@ -130,15 +140,18 @@ public class WaitingForPlayersReadyState : ServerState
     private void OnPlayerReadyPacketReceived(PlayerReadyPacketData data)
     {
         if (!data.IsReady) return;
-        if (server.Clients.Count > NetworkConstants.MINIMUM_PLAYERS_READY)
+        if (server.Clients.Count > NetworkConstants.MINIMUM_PLAYERS_READY 
+            && server.Clients.All(kvp => kvp.Value.IsReadyToPlay))
         {
-            
+            stateMachine.ChangeState(ServerStateType.LaunchingGame);
         }
     }
 }
 
 public class LaunchingGameState : ServerState
 {
+    private float timeElapsed;
+    
     public LaunchingGameState(ENetServer serverRef, ServerStateMachine stateMachineRef)
     {
         server = serverRef;
@@ -148,11 +161,17 @@ public class LaunchingGameState : ServerState
     public override void StartState(ServerStateType previousState)
     {
         server.OnClientDisconnected += OnClientDisconnected;
+        server.OnPlayerReadyPacketReceived += OnPlayerReadyPacket;
+        timeElapsed = NetworkConstants.LAUNCHING_TIMER;
     }
 
     public override void Update(float deltaTime)
     {
-        
+        timeElapsed -= deltaTime;
+        if (timeElapsed < 0)
+        {
+            stateMachine.ChangeState(ServerStateType.GameRunning);
+        }
     }
 
     public override void StopState(ServerStateType nextState)
@@ -166,7 +185,18 @@ public class LaunchingGameState : ServerState
     
     private void OnClientDisconnected()
     {
-        ./
+        if (server.Clients.Count < NetworkConstants.MINIMUM_PLAYERS_READY)
+        {
+            stateMachine.ChangeState(ServerStateType.WaitingForPlayersConnection);
+        }
+    }
+
+    private void OnPlayerReadyPacket(PlayerReadyPacketData data)
+    {
+        if (!data.IsReady)
+        {
+            stateMachine.ChangeState(ServerStateType.WaitingForPlayersReady);
+        }
     }
 }
 
@@ -180,10 +210,13 @@ public class GameRunningState : ServerState
 
     public override void StartState(ServerStateType previousState)
     {
+        // Spawn all players
+        
     }
 
     public override void StopState(ServerStateType nextState)
     {
+        // Despawn players
     }
 }
 
@@ -197,9 +230,19 @@ public class GameEndedState : ServerState
 
     public override void StartState(ServerStateType previousState)
     {
+        // Show leaderboard
+        if (server.Clients.Count < NetworkConstants.MINIMUM_PLAYERS_READY)
+        {
+            stateMachine.ChangeState(ServerStateType.WaitingForPlayersConnection);
+        }
+        else
+        {
+            stateMachine.ChangeState(ServerStateType.WaitingForPlayersReady);
+        }
     }
 
     public override void StopState(ServerStateType nextState)
     {
+        // Hide Leader board
     }
 }

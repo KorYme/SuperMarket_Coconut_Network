@@ -1,4 +1,5 @@
 using System;
+using ENet6;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,8 +20,8 @@ public class ReadyCanvasManager : BasicManager
     [SerializeField] private TMP_Text buttonText;
     [SerializeField] private ReadyButtonState waitingState;
     [SerializeField] private ReadyButtonState readyState;
-    
-    public bool IsReady { get; private set; }
+
+    private bool isReady;
     private uint PlayerId = NetworkConstants.MAX_PLAYERS_NUMBER;
     
     protected override void Awake()
@@ -62,21 +63,21 @@ public class ReadyCanvasManager : BasicManager
 
     public void SetButton(bool isEnabled)
     {
-        IsReady = isEnabled;
-        buttonText.text = !IsReady ? waitingState.ButtonText : readyState.ButtonText;
+        isReady = isEnabled;
+        buttonText.text = !isReady ? waitingState.ButtonText : readyState.ButtonText;
         ColorBlock cb = button.colors;
-        // Colors doesn't work
-        cb.normalColor = !IsReady ? waitingState.ButtonColor : readyState.ButtonColor;
+        // Colors doesn't seem to work
+        cb.normalColor = !isReady ? waitingState.ButtonColor : readyState.ButtonColor;
         button.colors = cb;
     }
     
     public void OnClick()
     {
-        SetButton(!IsReady);
+        SetButton(!isReady);
         SendPacket(new PlayerReadyPacketData()
         {
             PlayerId = PlayerId,
-            IsReady = this.IsReady,
-        });
+            IsReady = isReady,
+        }, PacketFlags.Reliable);
     }
 }
