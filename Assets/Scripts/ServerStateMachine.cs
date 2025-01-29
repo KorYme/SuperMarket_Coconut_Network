@@ -1,5 +1,6 @@
 using System;
 
+// This enum must have a maximum of 16 possibilities (for serialization purpose)
 public enum ServerStateType : byte
 {
     WaitingForPlayersConnection, // Not enough players connected to launch a game

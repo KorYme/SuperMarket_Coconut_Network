@@ -19,6 +19,7 @@ public enum OpCode : UInt16
     S_ItemSpawnPacket = 0x0007,
     S_ItemDepositPacket = 0x0008,
     S_AddItemToCashRegisterPacket = 0x0009,
+    C_PlayerReadyPacket = 0x000A,
 }
 
 public abstract class SerializablePacketData
@@ -166,15 +167,20 @@ public class PlayerConnectionPacketData : SerializablePacketData
     public override OpCode OpCode => OpCode.S_PlayerConnectionPacket;
     
     public uint PlayerId { get; set; }
+    public ServerStateType ServerStateType { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {
-        CoconUtils.SerializeByte(buffer, (byte)PlayerId);
+        Byte value = (byte)((byte)PlayerId << 4);
+        value |= (byte)ServerStateType;
+        CoconUtils.SerializeByte(buffer, value);
     }
     
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
-        PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
+        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
+        PlayerId = (uint)(value >> 4);
+        ServerStateType = (ServerStateType)(value & 15);
     }
 }
 
@@ -254,5 +260,28 @@ public class AddItemToCashRegisterPacketData : SerializablePacketData
     {
         CashRegisterId = CoconUtils.DeserializeByte(buffer, ref offset);
         ItemId = (ItemSpawner.ItemType)CoconUtils.DeserializeByte(buffer, ref offset);
+    }
+}
+
+public class PlayerReadyPacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.C_PlayerReadyPacket;
+    
+    public uint PlayerId { get; set; }
+    public bool IsReady { get; set; }
+    
+    public override void Serialize(List<byte> buffer)
+    {
+        Byte value = (byte)((byte)PlayerId << 4);
+        if (IsReady)
+            value |= 1 << 3;
+        CoconUtils.SerializeByte(buffer, value);
+    }
+    
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
+        PlayerId = (uint)(value >> 4);
+        IsReady = (value & (1 << 3)) != 0;
     }
 }

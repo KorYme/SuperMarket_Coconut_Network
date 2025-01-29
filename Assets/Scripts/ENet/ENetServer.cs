@@ -133,6 +133,7 @@ public class ENetServer : MessageHandler
             PlayerConnectionPacketData data = new PlayerConnectionPacketData()
             {
                 PlayerId = clientPeer.ID,
+                ServerStateType = serverStateMachine.StateType,
             };
             CoconUtils.SendPacket(clientPeer, data, PacketFlags.Reliable);
         }

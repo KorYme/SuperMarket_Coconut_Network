@@ -13,11 +13,10 @@ public class ENetClient : MessageHandler
     public Peer? serverPeer;
 
     /// <summary>
-    /// ClientID received after connection, should be between 0 and 15, if it equals MAX_PLAYERS_NUMBER no connection yet 
+    /// ClientID received after connection, should be between 0 and 8, if it equals MAX_PLAYERS_NUMBER no connection yet 
     /// </summary>
     public uint ClientID { get; set; } = NetworkConstants.MAX_PLAYERS_NUMBER;
     
-    public event Action OnClientConnected;
     public event Action OnClientDisconnected;
 
     private void OnApplicationQuit()
@@ -28,6 +27,7 @@ public class ENetClient : MessageHandler
             Debug.Log("Disconnect Now");
             serverPeer.Value.DisconnectNow(0);
         }
+        OnClientDisconnected = null;
         enetHost?.Dispose();
         Library.Deinitialize();
         Debug.Log("Client stopped.");
@@ -75,21 +75,17 @@ public class ENetClient : MessageHandler
                 {
                     case EventType.Connect:
                         Debug.Log($"Connected to server !");
-                        OnClientConnected?.Invoke();
 #if DEBUG_NETWORK_ISSUES
                         if (enetHost.IsSet)
                             enetHost.SetInterceptCallback(InterceptCallback);
 #endif
                         return true;
                     default:
-                        OnPlayerConnectPacketReceived -= OnConnectionWithServer;
                         Debug.Log($"No connection to server with event type {evt.Type}");
                         return false;
                 }
             }
         }
-        OnPlayerConnectPacketReceived -= OnConnectionWithServer;
-        
         if (serverPeer.Value.State != PeerState.Connected)
         {
             Debug.LogError("Connection to \"" + addressString + "\" failed");

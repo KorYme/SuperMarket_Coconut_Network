@@ -1,5 +1,6 @@
 public static class NetworkConstants
 {
+    // Don't push this value above 16 (for serialization purpose)
     public const uint MAX_PLAYERS_NUMBER = 8;
     
     public const int NETWORK_PORT = 9947;

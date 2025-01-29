@@ -253,6 +253,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   canvasGroup: {fileID: 8982905115034944053}
+  button: {fileID: 1058418802386649057}
+  buttonText: {fileID: 49051180027488571}
+  waitingState:
+    <ButtonText>k__BackingField: Ready ?
+    <ButtonColor>k__BackingField: {r: 1, g: 1, b: 1, a: 1}
+  readyState:
+    <ButtonText>k__BackingField: READY !
+    <ButtonColor>k__BackingField: {r: 1, g: 0.7745352, b: 0.31760997, a: 1}
 --- !u!225 &8982905115034944053
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -261,7 +269,7 @@ CanvasGroup:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7008490441101010797}
   m_Enabled: 1
-  m_Alpha: 0
+  m_Alpha: 1
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
@@ -385,4 +393,16 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 5108405155530767475}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 9099895062745406335}
+        m_TargetAssemblyTypeName: ReadyCanvasManager, Assembly-CSharp
+        m_MethodName: OnClick
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
