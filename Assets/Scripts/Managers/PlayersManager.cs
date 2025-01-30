@@ -112,14 +112,14 @@ public class PlayersManager : BasicManager
         return false;
     }
 
-    public UpdatePlayersStatesPacketData GetCurrentPlayerPositionData()
+    public void SendCurrentPlayerPositionData()
     {
         UpdatePlayersStatesPacketData data = new UpdatePlayersStatesPacketData();
         foreach (var kvp in players)
         {
             data.InitialStates.Add(kvp.Value.GetPlayerState());
         }
-        return data;
+        SendPacket(data);
     }
     
     public void ApplyPhysicsToPlayers(float deltaTime)

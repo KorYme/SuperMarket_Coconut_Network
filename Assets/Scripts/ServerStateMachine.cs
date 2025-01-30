@@ -1,6 +1,8 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using ENet6;
+using UnityEngine;
 
 // This enum must have a maximum of 16 possibilities (for serialization purpose)
 public enum ServerStateType : byte
@@ -37,6 +39,7 @@ public class ServerStateMachine
         
         StateType = initialState;
         GetState(StateType).StartState(StateType);
+        Debug.Log($"Server state init at {StateType}.");
     }
 
     public void Update(float deltaTime)
@@ -55,7 +58,8 @@ public class ServerStateMachine
             PreviousServerState = oldState,
             CurrentServerState = StateType,
         }, PacketFlags.Reliable);
-        GetState(StateType).StartState(oldState);   
+        GetState(StateType).StartState(oldState);
+        Debug.Log($"Server state changed from {oldState} to {StateType}.");
     }
 
     private ServerState GetState(ServerStateType state)
@@ -104,7 +108,7 @@ public class WaitingForPlayersConnectionState : ServerState
     
     private void OnClientConnected()
     {
-        if (server.Clients.Count > NetworkConstants.MINIMUM_PLAYERS_READY)
+        if (server.Clients.Count >= NetworkConstants.MINIMUM_PLAYERS_READY)
         {
             stateMachine.ChangeState(ServerStateType.WaitingForPlayersReady);
         }
@@ -128,21 +132,31 @@ public class WaitingForPlayersReadyState : ServerState
                 kvp.Value.IsReadyToPlay = false;
             }
         }
+        server.OnClientDisconnected += OnClientDisconnected;
         server.OnPlayerReadyPacketReceived += OnPlayerReadyPacketReceived;
     }
 
     public override void StopState(ServerStateType nextState)
     {
+        server.OnClientDisconnected -= OnClientDisconnected;
         server.OnPlayerReadyPacketReceived -= OnPlayerReadyPacketReceived;
     }
     
     private void OnPlayerReadyPacketReceived(PlayerReadyPacketData data)
     {
         if (!data.IsReady) return;
-        if (server.Clients.Count > NetworkConstants.MINIMUM_PLAYERS_READY 
+        if (server.Clients.Count >= NetworkConstants.MINIMUM_PLAYERS_READY 
             && server.Clients.All(kvp => kvp.Value.IsReadyToPlay || (kvp.Key == data.PlayerId && data.IsReady)))
         {
             stateMachine.ChangeState(ServerStateType.LaunchingGame);
+        }
+    }
+    
+    private void OnClientDisconnected()
+    {
+        if (server.Clients.Count < NetworkConstants.MINIMUM_PLAYERS_READY)
+        {
+            stateMachine.ChangeState(ServerStateType.WaitingForPlayersConnection);
         }
     }
 }
@@ -206,11 +220,24 @@ public class GameRunningState : ServerState
     public override void StartState(ServerStateType previousState)
     {
         // Spawn all players
+        foreach (KeyValuePair<uint, ENetServer.ClientData> kvp in server.Clients)
+        {
+            Player player = PlayersManager.Instance.AddNewPlayer(kvp.Key);
+            if (player)
+            {
+                PlayerSpawnPacketData data = new PlayerSpawnPacketData()
+                {
+                    InitialState = player.GetPlayerState()
+                };
+                server.SendPacketToAllPeers(data, PacketFlags.Reliable);
+            }
+        }
     }
 
     public override void StopState(ServerStateType nextState)
     {
         // Despawn players
+        
     }
 }
 

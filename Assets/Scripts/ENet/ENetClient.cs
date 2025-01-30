@@ -3,9 +3,7 @@ using ENet6;
 using UnityEngine;
 using Event = ENet6.Event;
 using EventType = ENet6.EventType;
-#if DEBUG_NETWORK_ISSUES
 using System.Collections.Generic;
-#endif
 
 public class ENetClient : MessageHandler
 {
@@ -57,6 +55,7 @@ public class ENetClient : MessageHandler
         {
             OnPlayerConnectPacketReceived -= OnConnectionWithServer;
             ClientID = data.PlayerId;
+            Debug.Log($"Client connected with {ClientID}");
         }
         OnPlayerConnectPacketReceived += OnConnectionWithServer;
         

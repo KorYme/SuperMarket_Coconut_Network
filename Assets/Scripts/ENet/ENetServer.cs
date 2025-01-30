@@ -138,21 +138,7 @@ public class ENetServer : MessageHandler
             };
             CoconUtils.SendPacket(clientPeer, data, PacketFlags.Reliable);
         }
-
-        {
-            UpdatePlayersStatesPacketData data = PlayersManager.Instance.GetCurrentPlayerPositionData();
-            CoconUtils.SendPacket(clientPeer, data, PacketFlags.Reliable);
-        }
-
-        Player player = PlayersManager.Instance.AddNewPlayer(clientPeer.ID);
-        if (player)
-        {
-            PlayerSpawnPacketData data = new PlayerSpawnPacketData()
-            {
-                InitialState = player.GetPlayerState()
-            };
-            SendPacketToAllPeers(data, PacketFlags.Reliable);
-        }
+        
         OnClientConnected?.Invoke();
     }
     
@@ -182,7 +168,7 @@ public class ENetServer : MessageHandler
     
     private void AddInputToBuffer(PlayerInputPacketData data)
     {
-        if (clientsData.TryGetValue(data.PlayerId, out ClientData clientData))
+        if (clientsData.TryGetValue(data.PlayerId, out ClientData clientData) && clientData.IsReadyToPlay)
         {
             clientData.InputBuffer.Add(data);
         }
@@ -191,6 +177,13 @@ public class ENetServer : MessageHandler
     
     private void PlayerReadyPacketReceived(PlayerReadyPacketData data)
     {
+        switch (serverStateMachine.StateType)
+        {
+            case ServerStateType.WaitingForPlayersConnection:
+            case ServerStateType.GameRunning:
+            case ServerStateType.GameEnded:
+                return;
+        }
         if (clientsData.TryGetValue(data.PlayerId, out ClientData clientData))
         {
             clientData.IsReadyToPlay = data.IsReady;
