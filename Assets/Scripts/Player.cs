@@ -5,10 +5,13 @@ public class Player : MonoBehaviour
     [Header("Rigidbody parameters")]
     [SerializeField] private Rigidbody rb;
     [SerializeField, Min(0f)] private float speed = 1;
+    [SerializeField] private Animator animator;
+    private GameObject item;
+    private ItemSpawner.ItemType currentItemType;
     // [SerializeField, Min(0f)] private float maxSpeed = 5;
     // [Tooltip("How fast the player will lose speed, this value is multiplied with velocity each physics update.")]
     // [SerializeField, Range(0f, 1f)] private float dampingFactor = 0.9f;
-    
+
     private Vector3 moveDir;
 
     #region PROPERTIES
@@ -16,7 +19,16 @@ public class Player : MonoBehaviour
     public int Score { get; set; }
     
     public ItemSpawner.ItemType CurrentSpawnerType { get; set; }
-    public ItemSpawner.ItemType CurrentItemType { get; set; }
+    public ItemSpawner.ItemType CurrentItemType 
+    { 
+        get => currentItemType;
+        set
+        {
+            currentItemType = value;
+            OnCurrentItemTypeChanged(value);
+        }
+    }
+
     public bool AlreadyHasItem => CurrentItemType != ItemSpawner.ItemType.NONE;
     public uint CurrentCashRegisterId { get; set; }
     public bool IsInCashResgisterRange => CurrentCashRegisterId != 0;
@@ -48,15 +60,26 @@ public class Player : MonoBehaviour
         {
             transform.rotation = Quaternion.LookRotation(moveDir);
         }
+
+        if (animator.GetBool("isRunning") != (moveDir != Vector3.zero))
+        {
+            animator.SetBool("isRunning", moveDir != Vector3.zero);
+        }
     }
 
     public void UpdateState(PlayerStatePacketData playerStatePacketData)
     {
+
         transform.position = playerStatePacketData.Position;
         transform.rotation = playerStatePacketData.Rotation;
         moveDir = playerStatePacketData.MoveDir;
         rb.angularVelocity = Vector3.zero;
         rb.linearVelocity = Vector3.zero;
+
+        if (animator.GetBool("isRunning") != (moveDir != Vector3.zero))
+        {
+            animator.SetBool("isRunning", moveDir != Vector3.zero);
+        }
     }
 
     public PlayerStatePacketData GetPlayerState()
@@ -68,5 +91,20 @@ public class Player : MonoBehaviour
             Rotation = transform.rotation,
             MoveDir = moveDir,
         };
+    }
+
+    private void OnCurrentItemTypeChanged(ItemSpawner.ItemType newItem)
+    {
+        if (item != null)
+        {
+            Destroy(item);
+        }
+        else if (newItem != ItemSpawner.ItemType.NONE)
+        {
+            Vector3 spawnOffset = new Vector3(0, 1, 0);
+            item = Instantiate(ItemsManager.Instance.ItemsPrefabs[newItem], transform.position + spawnOffset, Quaternion.identity);
+            item.tag = "Item";
+            item.transform.SetParent(transform);
+        }
     }
 }
