@@ -175,7 +175,7 @@ public class LaunchingGameState : ServerState
     {
         server.OnClientDisconnected += OnClientDisconnected;
         server.OnPlayerReadyPacketReceived += OnPlayerReadyPacket;
-        timeElapsed = NetworkConstants.LAUNCHING_TIMER;
+        timeElapsed = NetworkConstants.LAUNCHING_TIME_SECONDS;
     }
 
     public override void Update(float deltaTime)
@@ -237,13 +237,14 @@ public class GameRunningState : ServerState
 
     public override void StopState(ServerStateType nextState)
     {
-        // Despawn players
         
     }
 }
 
 public class GameEndedState : ServerState
 {
+    private float timeElapsed;
+    
     public GameEndedState(ENetServer serverRef, ServerStateMachine stateMachineRef)
     {
         server = serverRef;
@@ -252,19 +253,28 @@ public class GameEndedState : ServerState
 
     public override void StartState(ServerStateType previousState)
     {
+        // Get leaderboard
+        // Despawn players
         // Show leaderboard
-        if (server.Clients.Count < NetworkConstants.MINIMUM_PLAYERS_READY)
+    }
+
+    public override void Update(float deltaTime)
+    {
+        timeElapsed -= deltaTime;
+        if (timeElapsed <= 0)
         {
-            stateMachine.ChangeState(ServerStateType.WaitingForPlayersConnection);
-        }
-        else
-        {
-            stateMachine.ChangeState(ServerStateType.WaitingForPlayersReady);
+            if (server.Clients.Count < NetworkConstants.MINIMUM_PLAYERS_READY)
+            {
+                stateMachine.ChangeState(ServerStateType.WaitingForPlayersConnection);
+            }
+            else
+            {
+                stateMachine.ChangeState(ServerStateType.WaitingForPlayersReady);
+            }
         }
     }
 
     public override void StopState(ServerStateType nextState)
     {
-        // Hide Leader board
     }
 }
