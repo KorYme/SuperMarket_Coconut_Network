@@ -9,9 +9,6 @@ public class PlayersManager : BasicManager
     [SerializeField] private Transform playerSpawnPoint;
     [SerializeField] private Player playerPrefab;
 
-    [SerializedDictionary("SpawnerType", "Prefab")]
-    public SerializedDictionary<ItemSpawner.ItemType, GameObject> itemsPrefabs;
-
     private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
     public IReadOnlyDictionary<uint, Player> Players => players;
 
