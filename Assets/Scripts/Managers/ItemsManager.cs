@@ -127,6 +127,7 @@ public class ItemsManager : BasicManager
         int neededOrders;
 
         neededOrders = playersCount / 2;
+        neededOrders = Mathf.Clamp(neededOrders, 0, 4);
 
         while (cashRegistersWithOrders < neededOrders)
         {
