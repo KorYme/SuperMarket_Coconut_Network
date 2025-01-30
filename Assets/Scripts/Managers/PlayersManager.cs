@@ -63,6 +63,7 @@ public class PlayersManager : BasicManager
         player.PlayerID = initialStatePacket.PlayerId;
         player.UpdateState(initialStatePacket);
         players.Add(initialStatePacket.PlayerId, player);
+        
     }
 
     public void RemovePlayer(PlayerDisconnectionPacketData playerDisconnectionPacket)

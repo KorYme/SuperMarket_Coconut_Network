@@ -8,6 +8,7 @@ public class Player : MonoBehaviour
     [SerializeField] private Rigidbody rb;
     [SerializeField, Min(0f)] private float speed = 1;
     [SerializeField] private Animator animator;
+    [SerializeField] private MeshRenderer shirtMeshRenderer;
     private GameObject item;
     private ItemSpawner.ItemType currentItemType;
     private float attackCooldown = 2.0f; // Cooldown duration in seconds
@@ -16,6 +17,7 @@ public class Player : MonoBehaviour
     private Vector3 moveDir;
 
     #region PROPERTIES
+    public MeshRenderer ShirtMeshRenderer => shirtMeshRenderer;
     public uint PlayerID { get; set; }
     public int Score { get; set; }
 
