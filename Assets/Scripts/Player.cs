@@ -2,27 +2,36 @@ using UnityEngine;
 
 public class Player : MonoBehaviour
 {
-    public readonly int RunningBoolHash = Animator.StringToHash("RunningBool");
+    public readonly int RunningBoolHash = Animator.StringToHash("isRunning");
     
     [Header("Rigidbody parameters")]
     [SerializeField] private Rigidbody rb;
     [SerializeField, Min(0f)] private float speed = 1;
     [SerializeField] private Animator animator;
+    [SerializeField] private SkinnedMeshRenderer meshRenderer;
+    private uint skinMaterialId;
     private GameObject item;
     private ItemSpawner.ItemType currentItemType;
-    // [SerializeField, Min(0f)] private float maxSpeed = 5;
-    // [Tooltip("How fast the player will lose speed, this value is multiplied with velocity each physics update.")]
-    // [SerializeField, Range(0f, 1f)] private float dampingFactor = 0.9f;
+    private float attackCooldown = 2.0f; // Cooldown duration in seconds
+    private float lastAttackTime = -2.0f; // Time of the last attack, initialized to allow immediate attack
 
     private Vector3 moveDir;
 
     #region PROPERTIES
     public uint PlayerID { get; set; }
     public int Score { get; set; }
-    
-    public ItemSpawner.ItemType CurrentSpawnerType { get; set; }
-    public ItemSpawner.ItemType CurrentItemType 
+    public uint SkinMaterialId 
     { 
+        get => skinMaterialId; 
+        set 
+        {
+            skinMaterialId = value;
+            OnSkinMaterialIdChanged(value);
+        }
+    }
+    public ItemSpawner.ItemType CurrentSpawnerType { get; set; }
+    public ItemSpawner.ItemType CurrentItemType
+    {
         get => currentItemType;
         set
         {
@@ -42,13 +51,30 @@ public class Player : MonoBehaviour
 
         if (packet.IsInteracting) // <--- Did not merge if statements to allow more interactions to be added
         {
-            if (CurrentSpawnerType != ItemSpawner.ItemType.NONE && !AlreadyHasItem)
+            if (CurrentSpawnerType != ItemSpawner.ItemType.NONE)
             {
                 ItemsManager.Instance.AddItemToPlayer(CurrentSpawnerType, PlayerID);
+                CurrentSpawnerType = ItemSpawner.ItemType.NONE;
             }
             else if (IsInCashResgisterRange && AlreadyHasItem)
             {
                 ItemsManager.Instance.TryDepositItem(CurrentCashRegisterId, PlayerID);
+            }
+        }
+
+        if (packet.IsAttacking && Time.time >= lastAttackTime + attackCooldown)
+        {
+            lastAttackTime = Time.time; // Update the last attack time
+            float attackRadius = 1.5f;
+            Collider[] hitColliders = Physics.OverlapSphere(transform.position, attackRadius);
+            foreach (var hitCollider in hitColliders)
+            {
+                Player otherPlayer = hitCollider.GetComponent<Player>();
+                if (otherPlayer != null && otherPlayer.PlayerID != PlayerID)
+                {
+                    PlayersManager.Instance.AttackPlayer(PlayerID, otherPlayer.PlayerID);
+                    break;
+                }
             }
         }
     }
@@ -71,7 +97,6 @@ public class Player : MonoBehaviour
 
     public void UpdateState(PlayerStatePacketData playerStatePacketData)
     {
-
         transform.position = playerStatePacketData.Position;
         transform.rotation = playerStatePacketData.Rotation;
         moveDir = playerStatePacketData.MoveDir;
@@ -92,6 +117,7 @@ public class Player : MonoBehaviour
             Position = transform.position,
             Rotation = transform.rotation,
             MoveDir = moveDir,
+            MaterialId = SkinMaterialId
         };
     }
 
@@ -101,12 +127,18 @@ public class Player : MonoBehaviour
         {
             Destroy(item);
         }
-        else if (newItem != ItemSpawner.ItemType.NONE)
+
+        if (newItem != ItemSpawner.ItemType.NONE)
         {
             Vector3 spawnOffset = new Vector3(0, 1, 0);
             item = Instantiate(ItemsManager.Instance.ItemsPrefabs[newItem], transform.position + spawnOffset, Quaternion.identity);
             item.tag = "Item";
             item.transform.SetParent(transform);
         }
+    }
+
+    private void OnSkinMaterialIdChanged(uint newMaterialId)
+    {
+        meshRenderer.material = PlayersManager.Instance.PlayerSkinsMaterials[(int)newMaterialId];
     }
 }

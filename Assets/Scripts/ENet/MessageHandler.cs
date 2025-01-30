@@ -18,6 +18,7 @@ public class MessageHandler : MonoBehaviour
     public event Action<AddItemToCashRegisterPacketData> OnAddItemToCashRegisterPacketReceived;
     public event Action<PlayerReadyPacketData> OnPlayerReadyPacketReceived;
     public event Action<ServerStateChangePacketData> OnServerStateChangePacketReceived;
+    public event Action<PlayerAttackPacketData> OnPlayerAttackPacketReceived;
 
     protected virtual void OnDestroy()
     {
@@ -33,6 +34,7 @@ public class MessageHandler : MonoBehaviour
         OnAddItemToCashRegisterPacketReceived = null;
         OnPlayerReadyPacketReceived = null;
         OnServerStateChangePacketReceived = null;
+        OnPlayerAttackPacketReceived = null;
     }
     
     protected void HandleMessage(ENet6.Packet packet)
@@ -108,6 +110,11 @@ public class MessageHandler : MonoBehaviour
                 OnPackageReceived(content, ref offset, OnServerStateChangePacketReceived);
                 break;
             }
+            case OpCode.S_PlayerAttackPacket:
+                {
+                    OnPackageReceived(content, ref offset, OnPlayerAttackPacketReceived);
+                    break;
+                }
         }
         packet.Dispose(); // Free up the packet memory
     }

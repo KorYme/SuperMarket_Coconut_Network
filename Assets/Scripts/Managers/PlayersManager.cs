@@ -9,8 +9,8 @@ public class PlayersManager : BasicManager
     [SerializeField] private Player playerPrefab;
     [SerializeField] private List<Transform> playerSpawnPoints;
 
-    [SerializedDictionary("SpawnerType", "Prefab")]
-    public SerializedDictionary<ItemSpawner.ItemType, GameObject> itemsPrefabs;
+    [SerializeField] private List<Material> playerSkinsMaterials;
+    public IReadOnlyList<Material> PlayerSkinsMaterials => playerSkinsMaterials;
 
     private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
     public IReadOnlyDictionary<uint, Player> Players => players;
@@ -65,6 +65,7 @@ public class PlayersManager : BasicManager
         Player player = Instantiate(playerPrefab, transform);
         player.PlayerID = initialStatePacket.PlayerId;
         player.UpdateState(initialStatePacket);
+        player.SkinMaterialId = initialStatePacket.MaterialId;
         players.Add(initialStatePacket.PlayerId, player);
     }
 
@@ -74,6 +75,16 @@ public class PlayersManager : BasicManager
         {
             players.Remove(playerDisconnectionPacket.PlayerId);
             Destroy(player.gameObject);
+        }
+    }
+
+    public void AttackPlayer(PlayerAttackPacketData playerAttackPacket)
+    {
+        if (players.TryGetValue(playerAttackPacket.AttackingPlayerId, out Player attackingPlayer) && players.TryGetValue(playerAttackPacket.AttackedPlayerId, out Player attackedPlayer))
+        {
+            ItemSpawner.ItemType temp = attackingPlayer.CurrentItemType;
+            attackingPlayer.CurrentItemType = attackedPlayer.CurrentItemType;
+            attackedPlayer.CurrentItemType = temp;
         }
     }
     #endregion
@@ -95,6 +106,9 @@ public class PlayersManager : BasicManager
             Player player = Instantiate(playerPrefab, spawnPoint.position, Quaternion.identity);
             player.PlayerID = playerId;
             player.transform.SetParent(transform);
+            uint materialId = GetRandomPlayerMaterialId();
+            player.SkinMaterialId = materialId;
+            playerSkinsMaterials.Remove(playerSkinsMaterials[(int)materialId]);
             players.Add(playerId, player);
             return player;
         }
@@ -129,5 +143,30 @@ public class PlayersManager : BasicManager
             player.MovePlayer(deltaTime);
         }
     }
+
+    public void AttackPlayer(uint attackingPlayerId, uint attackedPlayerId)
+    {
+        if (players.TryGetValue(attackingPlayerId, out Player attackingPlayer) && players.TryGetValue(attackedPlayerId, out Player attackedPlayer))
+        {
+            ItemSpawner.ItemType temp = attackingPlayer.CurrentItemType;
+            attackingPlayer.CurrentItemType = attackedPlayer.CurrentItemType;
+            attackedPlayer.CurrentItemType = temp;
+        }
+
+        PlayerAttackPacketData packet = new PlayerAttackPacketData()
+        { 
+            AttackingPlayerId = attackingPlayerId,
+            AttackedPlayerId = attackedPlayerId
+        };
+
+        SendPacket(packet);
+    }
+
+    private uint GetRandomPlayerMaterialId()
+    {
+        int randomIndex = Random.Range(0, playerSkinsMaterials.Count);
+        return (uint)randomIndex;
+    }
+
     #endregion
 }

@@ -58,7 +58,7 @@ Transform:
   m_GameObject: {fileID: 7578796702284948523}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: 0.92387867, z: -0, w: 0.38268548}
-  m_LocalPosition: {x: -0.02499994, y: 0.29744992, z: 0.025000041}
+  m_LocalPosition: {x: 0.05449894, y: 0.29744992, z: 0.25206357}
   m_LocalScale: {x: 0.48171762, y: 0.48171762, z: 0.48171762}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -98,8 +98,8 @@ SphereCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Radius: 0.5
-  m_Center: {x: 0.38, y: 0, z: 0.15}
+  m_Radius: 1
+  m_Center: {x: 0.62, y: 0, z: 0.43}
 --- !u!1001 &4499686301096861008
 PrefabInstance:
   m_ObjectHideFlags: 0
