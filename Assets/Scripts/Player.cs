@@ -5,6 +5,7 @@ public class Player : MonoBehaviour
     [Header("Rigidbody parameters")]
     [SerializeField] private Rigidbody rb;
     [SerializeField, Min(0f)] private float speed = 1;
+    [SerializeField] private Animator animator;
     private GameObject item;
     private ItemSpawner.ItemType currentItemType;
     // [SerializeField, Min(0f)] private float maxSpeed = 5;
@@ -59,15 +60,26 @@ public class Player : MonoBehaviour
         {
             transform.rotation = Quaternion.LookRotation(moveDir);
         }
+
+        if (animator.GetBool("isRunning") != (moveDir != Vector3.zero))
+        {
+            animator.SetBool("isRunning", moveDir != Vector3.zero);
+        }
     }
 
     public void UpdateState(PlayerStatePacketData playerStatePacketData)
     {
+
         transform.position = playerStatePacketData.Position;
         transform.rotation = playerStatePacketData.Rotation;
         moveDir = playerStatePacketData.MoveDir;
         rb.angularVelocity = Vector3.zero;
         rb.linearVelocity = Vector3.zero;
+
+        if (animator.GetBool("isRunning") != (moveDir != Vector3.zero))
+        {
+            animator.SetBool("isRunning", moveDir != Vector3.zero);
+        }
     }
 
     public PlayerStatePacketData GetPlayerState()
