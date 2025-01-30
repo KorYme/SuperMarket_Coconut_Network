@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using ENet6;
 
 // This enum must have a maximum of 16 possibilities (for serialization purpose)
 public enum ServerStateType : byte
@@ -15,6 +16,7 @@ public enum ServerStateType : byte
 public class ServerStateMachine
 {
     public ServerStateType StateType { get; private set; }
+    private ENetServer server;
     
     // States
     private WaitingForPlayersConnectionState waitingForPlayersConnectionState;
@@ -25,6 +27,8 @@ public class ServerStateMachine
 
     public ServerStateMachine(ENetServer server, ServerStateType initialState = ServerStateType.WaitingForPlayersConnection)
     {
+        this.server = server;
+        
         waitingForPlayersConnectionState = new WaitingForPlayersConnectionState(server, this);
         waitingForPlayersReadyState = new WaitingForPlayersReadyState(server, this);
         launchingGameState = new LaunchingGameState(server, this);
@@ -46,7 +50,12 @@ public class ServerStateMachine
         GetState(StateType).StopState(newState);
         ServerStateType oldState = StateType;
         StateType = newState;
-        GetState(StateType).StartState(oldState);
+        server.SendPacketToAllPeers(new ServerStateChangePacketData()
+        {
+            PreviousServerState = oldState,
+            CurrentServerState = StateType,
+        }, PacketFlags.Reliable);
+        GetState(StateType).StartState(oldState);   
     }
 
     private ServerState GetState(ServerStateType state)
@@ -86,13 +95,11 @@ public class WaitingForPlayersConnectionState : ServerState
     public override void StartState(ServerStateType previousState)
     {
         server.OnClientConnected += OnClientConnected;
-        // Show UI for clients to ask the to wait for players to connect
     }
 
     public override void StopState(ServerStateType nextState)
     {
         server.OnClientConnected -= OnClientConnected;
-        // Hide UI for clients to ask the to wait for players to connect
     }
     
     private void OnClientConnected()
@@ -114,10 +121,6 @@ public class WaitingForPlayersReadyState : ServerState
 
     public override void StartState(ServerStateType previousState)
     {
-        if (previousState == ServerStateType.WaitingForPlayersConnection)
-        {
-            // Display UI with ready button for all clients
-        }
         if (previousState != ServerStateType.LaunchingGame)
         {
             foreach (var kvp in server.Clients)
@@ -130,10 +133,6 @@ public class WaitingForPlayersReadyState : ServerState
 
     public override void StopState(ServerStateType nextState)
     {
-        if (nextState == ServerStateType.WaitingForPlayersConnection)
-        {
-            // Hide UI with ready button for all clients
-        }
         server.OnPlayerReadyPacketReceived -= OnPlayerReadyPacketReceived;
     }
     
@@ -141,7 +140,7 @@ public class WaitingForPlayersReadyState : ServerState
     {
         if (!data.IsReady) return;
         if (server.Clients.Count > NetworkConstants.MINIMUM_PLAYERS_READY 
-            && server.Clients.All(kvp => kvp.Value.IsReadyToPlay))
+            && server.Clients.All(kvp => kvp.Value.IsReadyToPlay || (kvp.Key == data.PlayerId && data.IsReady)))
         {
             stateMachine.ChangeState(ServerStateType.LaunchingGame);
         }
@@ -176,10 +175,6 @@ public class LaunchingGameState : ServerState
 
     public override void StopState(ServerStateType nextState)
     {
-        if (nextState == ServerStateType.GameRunning)
-        {
-            // Hide UI with ready button for all clients
-        }
         server.OnClientDisconnected -= OnClientDisconnected;
     }
     
@@ -211,7 +206,6 @@ public class GameRunningState : ServerState
     public override void StartState(ServerStateType previousState)
     {
         // Spawn all players
-        
     }
 
     public override void StopState(ServerStateType nextState)

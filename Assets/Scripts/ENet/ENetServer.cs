@@ -82,7 +82,7 @@ public class ENetServer : MessageHandler
         // Bindings on own functions
         OnPlayerInputPacketReceived += AddInputToBuffer;
         OnPlayerReadyPacketReceived += PlayerReadyPacketReceived;
-            
+        
         // Creating state machine
         serverStateMachine = new ServerStateMachine(this);
         return isRunning;

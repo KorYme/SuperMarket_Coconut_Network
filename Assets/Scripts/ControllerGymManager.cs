@@ -1,13 +1,22 @@
+using ENet6;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 
 public class ControllerGymManager : TickingManager
 {
+    [SerializeField] private string sceneName;
+    
     // Insert code for inputs here
     [SerializeField] InputAction moveInputAction;
     [SerializeField] InputAction interactInputAction;
     [SerializeField] InputAction attackInputAction;
     [SerializeField] InputAction dashInputAction;
+
+    private void Awake()
+    {
+        SceneManager.LoadScene(sceneName, LoadSceneMode.Additive);
+    }
 
     private void Start()
     {
@@ -48,7 +57,7 @@ public class ControllerGymManager : TickingManager
         PlayersManager.Instance.UpdatePlayerInputs(playerInputPacketData);
     }
 
-    protected override void OnPacketSend(SerializablePacketData data, ENet6.PacketFlags packetFlags)
+    protected override void OnPacketSend(SerializablePacketData data, PacketFlags packetFlags)
     {
     }
 }

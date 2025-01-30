@@ -20,6 +20,7 @@ public enum OpCode : UInt16
     S_ItemDepositPacket = 0x0008,
     S_AddItemToCashRegisterPacket = 0x0009,
     C_PlayerReadyPacket = 0x000A,
+    S_ServerStateChangePacket = 0x000B,
 }
 
 public abstract class SerializablePacketData
@@ -283,5 +284,28 @@ public class PlayerReadyPacketData : SerializablePacketData
         Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
         PlayerId = (uint)(value >> 4);
         IsReady = (value & (1 << 3)) != 0;
+    }
+}
+
+public class ServerStateChangePacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.S_ServerStateChangePacket;
+    
+    public ServerStateType PreviousServerState { get; set; }
+    
+    public ServerStateType CurrentServerState { get; set; }
+    
+    public override void Serialize(List<byte> buffer)
+    {
+        Byte value = (byte)((byte)PreviousServerState << 4);
+        value |= (byte)CurrentServerState;
+        CoconUtils.SerializeByte(buffer, value);
+    }
+    
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
+        PreviousServerState = (ServerStateType)(value >> 4);
+        CurrentServerState = (ServerStateType)(value & 15);
     }
 }

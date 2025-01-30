@@ -22,6 +22,7 @@ public class ClientTickingManager : TickingManager
         client.OnAddItemToCashRegisterPacketReceived += ItemsManager.Instance.AddItemToCashRegister;
         
         client.OnPlayerConnectPacketReceived += ReadyCanvasManager.Instance.Init;
+        client.OnServerStateChangePacketReceived += ReadyCanvasManager.Instance.OnUpdateServerStatePacket;
     }
 
     protected override void PhysicsTick(float deltaTime)

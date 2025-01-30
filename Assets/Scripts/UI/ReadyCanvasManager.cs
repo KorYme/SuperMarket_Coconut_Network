@@ -15,7 +15,9 @@ public class ReadyCanvasManager : BasicManager
         [field: SerializeField] public Color ButtonColor { get; set; }
     }
     
-    [SerializeField] private CanvasGroup canvasGroup;
+    [SerializeField] private CanvasGroup mainCanvasGroup;
+    [SerializeField] private CanvasGroup readyButtonCanvasGroup;
+    [SerializeField] private CanvasGroup waitingPlayersCanvasGroup;
     [SerializeField] private Button button;
     [SerializeField] private TMP_Text buttonText;
     [SerializeField] private ReadyButtonState waitingState;
@@ -36,7 +38,7 @@ public class ReadyCanvasManager : BasicManager
             return;
         }
         base.Awake();
-        canvasGroup.alpha = 0;
+        SetUIAsInteractable(false);
     }
     
     protected override void OnDestroy()
@@ -50,15 +52,47 @@ public class ReadyCanvasManager : BasicManager
 
     public void Init(PlayerConnectionPacketData data)
     {
-        canvasGroup.alpha = 1;
         PlayerId = data.PlayerId;
-        switch (data.ServerStateType)
+        SetButton(false);
+        UpdateReadyUIWithServerState(data.ServerStateType);
+    }
+
+    public void OnUpdateServerStatePacket(ServerStateChangePacketData data)
+    {
+        UpdateReadyUIWithServerState(data.CurrentServerState);
+    }
+    
+    public void UpdateReadyUIWithServerState(ServerStateType currentServerState)
+    {
+        SetUIAsInteractable(currentServerState != ServerStateType.GameRunning 
+                            && currentServerState != ServerStateType.GameEnded);
+        switch (currentServerState)
         {
+            case ServerStateType.WaitingForPlayersConnection:
+                SetButton(false);
+                SetAsWaitingPlayersReady(false);
+                break;
             case ServerStateType.WaitingForPlayersReady:
+                SetAsWaitingPlayersReady(true);
+                break;
             case ServerStateType.LaunchingGame:
-                SetButton(true);
+                SetAsWaitingPlayersReady(true);
                 break;
         }
+    }
+    
+    private void SetUIAsInteractable(bool isInteractable)
+    {
+        mainCanvasGroup.interactable = isInteractable;
+        mainCanvasGroup.alpha = isInteractable ? 1 : 0;
+    }
+
+    private void SetAsWaitingPlayersReady(bool isWaitingForReady)
+    {
+        readyButtonCanvasGroup.interactable = isWaitingForReady;
+        readyButtonCanvasGroup.alpha = isWaitingForReady ? 1 : 0;
+        waitingPlayersCanvasGroup.interactable = !isWaitingForReady;
+        waitingPlayersCanvasGroup.alpha = !isWaitingForReady ? 1 : 0;
     }
 
     public void SetButton(bool isEnabled)
