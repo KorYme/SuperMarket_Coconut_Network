@@ -9,6 +9,9 @@ public class PlayersManager : BasicManager
     [SerializeField] private Player playerPrefab;
     [SerializeField] private List<Transform> playerSpawnPoints;
 
+    [SerializeField] private List<Material> playerSkinsMaterials;
+    public IReadOnlyList<Material> PlayerSkinsMaterials => playerSkinsMaterials;
+
     private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
     public IReadOnlyDictionary<uint, Player> Players => players;
 
@@ -62,8 +65,8 @@ public class PlayersManager : BasicManager
         Player player = Instantiate(playerPrefab, transform);
         player.PlayerID = initialStatePacket.PlayerId;
         player.UpdateState(initialStatePacket);
+        player.SkinMaterialId = initialStatePacket.MaterialId;
         players.Add(initialStatePacket.PlayerId, player);
-        
     }
 
     public void RemovePlayer(PlayerDisconnectionPacketData playerDisconnectionPacket)
@@ -103,6 +106,9 @@ public class PlayersManager : BasicManager
             Player player = Instantiate(playerPrefab, spawnPoint.position, Quaternion.identity);
             player.PlayerID = playerId;
             player.transform.SetParent(transform);
+            uint materialId = GetRandomPlayerMaterialId();
+            player.SkinMaterialId = materialId;
+            playerSkinsMaterials.Remove(playerSkinsMaterials[(int)materialId]);
             players.Add(playerId, player);
             return player;
         }
@@ -155,5 +161,12 @@ public class PlayersManager : BasicManager
 
         SendPacket(packet);
     }
+
+    private uint GetRandomPlayerMaterialId()
+    {
+        int randomIndex = Random.Range(0, playerSkinsMaterials.Count);
+        return (uint)randomIndex;
+    }
+
     #endregion
 }

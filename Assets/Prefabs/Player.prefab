@@ -101,6 +101,7 @@ MonoBehaviour:
   rb: {fileID: 278365714902187535}
   speed: 3
   animator: {fileID: 1312679164548441002}
+  meshRenderer: {fileID: 8819595286300803329}
 --- !u!1001 &2735790326038450806
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -670,5 +671,10 @@ Transform:
 --- !u!4 &7545284092597331257 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -6058681868354798846, guid: ea853ddfc3c840941902ef2f22352f90, type: 3}
+  m_PrefabInstance: {fileID: 4854043769566649915}
+  m_PrefabAsset: {fileID: 0}
+--- !u!137 &8819595286300803329 stripped
+SkinnedMeshRenderer:
+  m_CorrespondingSourceObject: {fileID: 4123177642777943866, guid: ea853ddfc3c840941902ef2f22352f90, type: 3}
   m_PrefabInstance: {fileID: 4854043769566649915}
   m_PrefabAsset: {fileID: 0}

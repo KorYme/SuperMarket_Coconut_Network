@@ -3218,6 +3218,24 @@ MonoBehaviour:
   - {fileID: 98447018}
   - {fileID: 1787066469}
   - {fileID: 349573508}
+  playerSkinsMaterials:
+  - {fileID: 2100000, guid: b427f0e0325bff24b8c144cc8871ae4f, type: 2}
+  - {fileID: 2100000, guid: 46abe2478abe9d74b902028609518ef1, type: 2}
+  - {fileID: 2100000, guid: e7f654a9ecba0284593b17dc76920834, type: 2}
+  - {fileID: 2100000, guid: f8af625d098dbe14da67ea0d6d68ca3f, type: 2}
+  - {fileID: 2100000, guid: 97ae8365094d74d4ab178b27f976a377, type: 2}
+  - {fileID: 2100000, guid: a4949a43412608a42a54bf714d8a6016, type: 2}
+  - {fileID: 2100000, guid: befcbf90e1476a94cb567748e7ea1699, type: 2}
+  - {fileID: 2100000, guid: 03f142bbd0097924887dc1fc3bc7ba1b, type: 2}
+  - {fileID: 2100000, guid: 8e80b703cf56b564c9baeb9b091ba5eb, type: 2}
+  - {fileID: 2100000, guid: 0271b8ae60111a44880974af11ece2c6, type: 2}
+  - {fileID: 2100000, guid: 89284a02d7e26f54dbd63999c7236a81, type: 2}
+  - {fileID: 2100000, guid: d20acccee517756469c9231baa372d39, type: 2}
+  - {fileID: 2100000, guid: 33a17ba20a4945d4388ef52def9196be, type: 2}
+  - {fileID: 2100000, guid: b286b531df235ea45863709735671f96, type: 2}
+  - {fileID: 2100000, guid: 76bbe014b8bbe094cb601aee230d4f16, type: 2}
+  - {fileID: 2100000, guid: 44dbe5b7b80272541b826b5a12525b0d, type: 2}
+  - {fileID: 2100000, guid: c0e21f1319384b74ea4bb28bbf351b3f, type: 2}
 --- !u!1001 &272055638
 PrefabInstance:
   m_ObjectHideFlags: 0

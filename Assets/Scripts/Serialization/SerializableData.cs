@@ -58,6 +58,7 @@ public class PlayerStatePacketData : SerializablePacketData
     public Vector3 Position { get; set; }
     public Vector3 MoveDir { get; set; }
     public Quaternion Rotation { get; set; }
+    public uint MaterialId { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {
@@ -65,6 +66,7 @@ public class PlayerStatePacketData : SerializablePacketData
         CoconUtils.SerializeVector3(buffer, Position);
         CoconUtils.SerializeVector3(buffer, MoveDir);
         CoconUtils.SerializeQuaternion(buffer, Rotation);
+        CoconUtils.SerializeByte(buffer, (byte)MaterialId);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
@@ -72,6 +74,7 @@ public class PlayerStatePacketData : SerializablePacketData
         Position = CoconUtils.DeserializeVector3(buffer, ref offset);
         MoveDir = CoconUtils.DeserializeVector3(buffer, ref offset);
         Rotation = CoconUtils.DeserializeQuaternion(buffer, ref offset);
+        MaterialId = CoconUtils.DeserializeByte(buffer, ref offset);
     }
 }
 

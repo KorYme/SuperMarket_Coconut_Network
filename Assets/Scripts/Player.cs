@@ -8,7 +8,8 @@ public class Player : MonoBehaviour
     [SerializeField] private Rigidbody rb;
     [SerializeField, Min(0f)] private float speed = 1;
     [SerializeField] private Animator animator;
-    [SerializeField] private MeshRenderer shirtMeshRenderer;
+    [SerializeField] private SkinnedMeshRenderer meshRenderer;
+    private uint skinMaterialId;
     private GameObject item;
     private ItemSpawner.ItemType currentItemType;
     private float attackCooldown = 2.0f; // Cooldown duration in seconds
@@ -17,10 +18,17 @@ public class Player : MonoBehaviour
     private Vector3 moveDir;
 
     #region PROPERTIES
-    public MeshRenderer ShirtMeshRenderer => shirtMeshRenderer;
     public uint PlayerID { get; set; }
     public int Score { get; set; }
-
+    public uint SkinMaterialId 
+    { 
+        get => skinMaterialId; 
+        set 
+        {
+            skinMaterialId = value;
+            OnSkinMaterialIdChanged(value);
+        }
+    }
     public ItemSpawner.ItemType CurrentSpawnerType { get; set; }
     public ItemSpawner.ItemType CurrentItemType
     {
@@ -109,6 +117,7 @@ public class Player : MonoBehaviour
             Position = transform.position,
             Rotation = transform.rotation,
             MoveDir = moveDir,
+            MaterialId = SkinMaterialId
         };
     }
 
@@ -126,5 +135,10 @@ public class Player : MonoBehaviour
             item.tag = "Item";
             item.transform.SetParent(transform);
         }
+    }
+
+    private void OnSkinMaterialIdChanged(uint newMaterialId)
+    {
+        meshRenderer.material = PlayersManager.Instance.PlayerSkinsMaterials[(int)newMaterialId];
     }
 }
