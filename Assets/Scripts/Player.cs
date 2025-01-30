@@ -2,6 +2,8 @@ using UnityEngine;
 
 public class Player : MonoBehaviour
 {
+    public readonly int RunningBoolHash = Animator.StringToHash("RunningBool");
+    
     [Header("Rigidbody parameters")]
     [SerializeField] private Rigidbody rb;
     [SerializeField, Min(0f)] private float speed = 1;
@@ -77,9 +79,9 @@ public class Player : MonoBehaviour
             transform.rotation = Quaternion.LookRotation(moveDir);
         }
 
-        if (animator.GetBool("isRunning") != (moveDir != Vector3.zero))
+        if (animator.GetBool(RunningBoolHash) != (moveDir != Vector3.zero))
         {
-            animator.SetBool("isRunning", moveDir != Vector3.zero);
+            animator.SetBool(RunningBoolHash, moveDir != Vector3.zero);
         }
     }
 
@@ -91,9 +93,9 @@ public class Player : MonoBehaviour
         rb.angularVelocity = Vector3.zero;
         rb.linearVelocity = Vector3.zero;
 
-        if (animator.GetBool("isRunning") != (moveDir != Vector3.zero))
+        if (animator.GetBool(RunningBoolHash) != (moveDir != Vector3.zero))
         {
-            animator.SetBool("isRunning", moveDir != Vector3.zero);
+            animator.SetBool(RunningBoolHash, moveDir != Vector3.zero);
         }
     }
 

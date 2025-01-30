@@ -11,8 +11,8 @@ public class ReadyCanvasManager : BasicManager
     [Serializable]
     private struct ReadyButtonState
     {
-        [field: SerializeField] public string ButtonText { get; set; }
-        [field: SerializeField] public Color ButtonColor { get; set; }
+        [field: SerializeField] public string ButtonText { get; private set; }
+        [field: SerializeField] public ColorBlock ButtonColorBlock { get; private set; }
     }
     
     [SerializeField] private CanvasGroup mainCanvasGroup;
@@ -99,10 +99,8 @@ public class ReadyCanvasManager : BasicManager
     {
         isReady = isEnabled;
         buttonText.text = !isReady ? waitingState.ButtonText : readyState.ButtonText;
-        ColorBlock cb = button.colors;
         // Colors doesn't seem to work
-        cb.normalColor = !isReady ? waitingState.ButtonColor : readyState.ButtonColor;
-        button.colors = cb;
+        button.colors = !isReady ? waitingState.ButtonColorBlock : readyState.ButtonColorBlock;
     }
     
     public void OnClick()

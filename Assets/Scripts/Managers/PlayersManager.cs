@@ -6,8 +6,8 @@ public class PlayersManager : BasicManager
 {
     public static PlayersManager Instance { get; private set; }
     
-    [SerializeField] private Transform playerSpawnPoint;
     [SerializeField] private Player playerPrefab;
+    [SerializeField] private List<Transform> playerSpawnPoints;
 
     private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
     public IReadOnlyDictionary<uint, Player> Players => players;
@@ -85,7 +85,6 @@ public class PlayersManager : BasicManager
     }
     #endregion
 
-
     #region SERVER_METHODS
     public void UpdatePlayerInputs(PlayerInputPacketData packet)
     {
@@ -99,7 +98,8 @@ public class PlayersManager : BasicManager
     {
         if (!players.ContainsKey(playerId))
         {
-            Player player = Instantiate(playerPrefab, playerSpawnPoint.position, Quaternion.identity);
+            Transform spawnPoint = playerSpawnPoints[players.Count % playerSpawnPoints.Count];
+            Player player = Instantiate(playerPrefab, spawnPoint.position, Quaternion.identity);
             player.PlayerID = playerId;
             player.transform.SetParent(transform);
             players.Add(playerId, player);
