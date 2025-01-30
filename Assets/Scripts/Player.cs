@@ -2,7 +2,7 @@ using UnityEngine;
 
 public class Player : MonoBehaviour
 {
-    public readonly int RunningBoolHash = Animator.StringToHash("RunningBool");
+    public readonly int RunningBoolHash = Animator.StringToHash("isRunning");
     
     [Header("Rigidbody parameters")]
     [SerializeField] private Rigidbody rb;
