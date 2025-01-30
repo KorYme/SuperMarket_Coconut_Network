@@ -232,6 +232,7 @@ public class GameRunningState : ServerState
                 server.SendPacketToAllPeers(data, PacketFlags.Reliable);
             }
         }
+        ItemsManager.Instance.AddCashRegisterItemDependingOnPlayersNumber();
     }
 
     public override void StopState(ServerStateType nextState)

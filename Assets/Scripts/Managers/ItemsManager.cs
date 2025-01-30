@@ -15,8 +15,8 @@ public class ItemsManager : BasicManager
     // Temporarily public 
     public Dictionary<uint, CashRegister> CashRegisters = new Dictionary<uint, CashRegister>();
 
-    private int cashRegistersWithOrders = 0;
-    private uint lastUpdatedCashRegisterId = 0;
+    private int cashRegistersWithOrders;
+    private uint lastUpdatedCashRegisterId;
 
     protected override void Awake()
     {
@@ -124,7 +124,7 @@ public class ItemsManager : BasicManager
     public void AddCashRegisterItemDependingOnPlayersNumber()
     {
         int playersCount = PlayersManager.Instance.Players.Count;
-        int neededOrders = 0;
+        int neededOrders;
 
         neededOrders = playersCount / 2;
 

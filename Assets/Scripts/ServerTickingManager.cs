@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -13,7 +14,6 @@ public class ServerTickingManager : TickingManager
         base.OnEnable();
         
         server.OnPlayerInputPacketApplied += PlayersManager.Instance.UpdatePlayerInputs;
-        server.OnClientConnected += ItemsManager.Instance.AddCashRegisterItemDependingOnPlayersNumber;
     }
 
     protected override void PhysicsTick(float deltaTime)
