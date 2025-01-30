@@ -20,7 +20,9 @@ public class ClientTickingManager : TickingManager
         client.OnItemSpawnPacketReceived += ItemsManager.Instance.AddItemToPlayer;
         client.OnItemDepositPacketReceived += ItemsManager.Instance.DestroyPlayerItemAndAssignScore;
         client.OnAddItemToCashRegisterPacketReceived += ItemsManager.Instance.AddItemToCashRegister;
-        
+
+        client.OnPlayerAttackPacketReceived += PlayersManager.Instance.AttackPlayer;
+
         client.OnPlayerConnectPacketReceived += ReadyCanvasManager.Instance.Init;
         client.OnServerStateChangePacketReceived += ReadyCanvasManager.Instance.OnUpdateServerStatePacket;
     }

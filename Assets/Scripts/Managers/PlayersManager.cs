@@ -73,6 +73,16 @@ public class PlayersManager : BasicManager
             Destroy(player.gameObject);
         }
     }
+
+    public void AttackPlayer(PlayerAttackPacketData playerAttackPacket)
+    {
+        if (players.TryGetValue(playerAttackPacket.AttackingPlayerId, out Player attackingPlayer) && players.TryGetValue(playerAttackPacket.AttackedPlayerId, out Player attackedPlayer))
+        {
+            ItemSpawner.ItemType temp = attackingPlayer.CurrentItemType;
+            attackingPlayer.CurrentItemType = attackedPlayer.CurrentItemType;
+            attackedPlayer.CurrentItemType = temp;
+        }
+    }
     #endregion
 
 
@@ -125,6 +135,24 @@ public class PlayersManager : BasicManager
         {
             player.MovePlayer(deltaTime);
         }
+    }
+
+    public void AttackPlayer(uint attackingPlayerId, uint attackedPlayerId)
+    {
+        if (players.TryGetValue(attackingPlayerId, out Player attackingPlayer) && players.TryGetValue(attackedPlayerId, out Player attackedPlayer))
+        {
+            ItemSpawner.ItemType temp = attackingPlayer.CurrentItemType;
+            attackingPlayer.CurrentItemType = attackedPlayer.CurrentItemType;
+            attackedPlayer.CurrentItemType = temp;
+        }
+
+        PlayerAttackPacketData packet = new PlayerAttackPacketData()
+        { 
+            AttackingPlayerId = attackingPlayerId,
+            AttackedPlayerId = attackedPlayerId
+        };
+
+        SendPacket(packet);
     }
     #endregion
 }
