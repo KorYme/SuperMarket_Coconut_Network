@@ -26,10 +26,9 @@ public class ClientTickingManager : TickingManager
 
         client.OnPlayerConnectPacketReceived += ReadyCanvasManager.Instance.Init;
         client.OnServerStateChangePacketReceived += ReadyCanvasManager.Instance.OnUpdateServerStatePacket;
+        client.OnReadyPlayersCountPacketReceived += ReadyCanvasManager.Instance.OnPlayerReadyPacketReceived;
         
         client.OnServerStateChangePacketReceived += TimerCanvasManager.Instance.OnServerStateUpdate;
-
-        client.OnPlayersReadyPacketReceived += ReadyCanvasManager.Instance.OnPlayerReadyPacketReceived;
         
         client.OnServerStateChangePacketReceived += LeaderboardCanvasManager.Instance.OnServerStateChanged;
         client.OnLeaderboardPacketReceived += LeaderboardCanvasManager.Instance.OnLeaderboardReceived;
