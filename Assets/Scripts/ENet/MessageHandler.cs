@@ -21,6 +21,7 @@ public class MessageHandler : MonoBehaviour
     public event Action<PlayerAttackPacketData> OnPlayerAttackPacketReceived;
     public event Action<PlayerNamePacketData> OnPlayerNamePacketReceived;
     public event Action<ReadyPlayersCountPacketData> OnReadyPlayersCountPacketReceived;
+    public event Action<PlaySoundPacketData> OnPlaySoundPacketReceived;
 
     protected virtual void OnDestroy()
     {
@@ -127,6 +128,11 @@ public class MessageHandler : MonoBehaviour
             case OpCode.S_ReadyPlayersCountPacket:
             {
                 OnPackageReceived(content, ref offset, OnReadyPlayersCountPacketReceived);
+                break;
+            }
+            case OpCode.S_PlaySoundPacket:
+            {
+                OnPackageReceived(content, ref offset, OnPlaySoundPacketReceived);
                 break;
             }
         }

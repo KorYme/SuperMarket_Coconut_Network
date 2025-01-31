@@ -25,10 +25,12 @@ public class ClientTickingManager : TickingManager
 
         client.OnPlayerConnectPacketReceived += ReadyCanvasManager.Instance.Init;
         client.OnServerStateChangePacketReceived += ReadyCanvasManager.Instance.OnUpdateServerStatePacket;
+        client.OnReadyPlayersCountPacketReceived += ReadyCanvasManager.Instance.OnPlayerReadyPacketReceived;
         
         client.OnServerStateChangePacketReceived += TimerCanvasManager.Instance.OnServerStateUpdate;
 
-        client.OnReadyPlayersCountPacketReceived += ReadyCanvasManager.Instance.OnPlayerReadyPacketReceived;
+        client.OnPlaySoundPacketReceived += SoundManager.Instance.PlaySound;
+
     }
 
     protected override void PhysicsTick(float deltaTime)
