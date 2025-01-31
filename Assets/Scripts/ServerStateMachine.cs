@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ENet6;
-using UnityEditor.PackageManager;
 using UnityEngine;
 using static ENetServer;
 
@@ -237,7 +236,7 @@ public class GameRunningState : ServerState
     public override void StartState(ServerStateType previousState)
     {
         // Spawn all players
-        foreach (KeyValuePair<uint, ENetServer.ClientData> kvp in server.Clients)
+        foreach (KeyValuePair<uint, ClientData> kvp in server.Clients)
         {
             Player player = PlayersManager.Instance.AddNewPlayer(kvp.Key);
             if (player)
