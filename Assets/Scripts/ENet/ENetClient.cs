@@ -1,9 +1,11 @@
 using System;
-using System.Collections.Generic;
 using ENet6;
 using UnityEngine;
 using Event = ENet6.Event;
 using EventType = ENet6.EventType;
+#if DEBUG_NETWORK_ISSUES
+using System.Collections.Generic;
+#endif
 
 public class ENetClient : MessageHandler
 {

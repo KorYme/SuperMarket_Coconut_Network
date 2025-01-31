@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class LeaderboardCanvasManager : BasicManager
@@ -7,6 +8,8 @@ public class LeaderboardCanvasManager : BasicManager
     [SerializeField] private CanvasGroup leaderboardCanvas;
     [SerializeField] private LeaderboardUnit leaderboardUnitPrefab;
     [SerializeField] private Transform leaderboardUnitParent;
+    
+    private List<LeaderboardUnit> leaderboardUnits = new List<LeaderboardUnit>();
     
     protected override void Awake()
     {
@@ -21,6 +24,10 @@ public class LeaderboardCanvasManager : BasicManager
         }
         base.Awake();
         leaderboardCanvas.alpha = 0;
+        for (int i = 0; i < NetworkConstants.MAX_PLAYERS_NUMBER; i++)
+        {
+            leaderboardUnits.Add(Instantiate(leaderboardUnitPrefab, leaderboardUnitParent));
+        }
     }
 
     protected override void OnDestroy()
@@ -34,12 +41,16 @@ public class LeaderboardCanvasManager : BasicManager
 
     public void OnLeaderboardReceived(LeaderboardData data)
     {
-        leaderboardCanvas.alpha = 1;
-        foreach (LeaderboardData.PlayerScoreData scoreData in data.PlayerScores)
+        for (int i = 0; i < data.PlayerScores.Count; i++)
         {
-            LeaderboardUnit unit = Instantiate(leaderboardUnitPrefab, leaderboardUnitParent);
-            unit.SetPlayerData(scoreData);
+            leaderboardUnits[i].SetPlayerData(data.PlayerScores[i]);
+            leaderboardUnits[i].gameObject.SetActive(true);
         }
+        for (int i = data.PlayerScores.Count; i < NetworkConstants.MAX_PLAYERS_NUMBER; i++)
+        {
+            leaderboardUnits[i].gameObject.SetActive(false);
+        }
+        leaderboardCanvas.alpha = 1;
     }
 
     public void OnServerStateChanged(ServerStateChangePacketData data)
@@ -47,10 +58,6 @@ public class LeaderboardCanvasManager : BasicManager
         if (data.CurrentServerState == ServerStateType.GameRunning)
         {
             leaderboardCanvas.alpha = 0;
-            while (leaderboardUnitParent.childCount != 0)
-            {
-                Destroy(leaderboardUnitParent.GetChild(0).gameObject);
-            }
         }
     }
 }

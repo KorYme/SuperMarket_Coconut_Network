@@ -1,4 +1,4 @@
-using System;
+using ENet6;
 using UnityEngine;
 
 /// <summary>
@@ -28,7 +28,7 @@ public class ServerTickingManager : TickingManager
         PlayersManager.Instance.SendCurrentPlayerPositionData();
     }
     
-    protected override void OnPacketSend(SerializablePacketData data, ENet6.PacketFlags packetFlags)
+    protected override void OnPacketSend(SerializablePacketData data, PacketFlags packetFlags)
     {
         server.SendPacketToAllPeers(data, packetFlags);
     }
