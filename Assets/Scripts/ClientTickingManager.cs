@@ -1,3 +1,4 @@
+using DefaultNamespace;
 using UnityEngine;
 
 /// <summary>
@@ -16,15 +17,16 @@ public class ClientTickingManager : TickingManager
         client.OnUpdatePlayersPositionPacketReceived += PlayersManager.Instance.UpdatePlayersStates;
         client.OnPlayerSpawnPacketReceived += PlayersManager.Instance.SpawnNewPlayer;
         client.OnPlayerDisconnectPacketReceived += PlayersManager.Instance.RemovePlayer;
+        client.OnPlayerAttackPacketReceived += PlayersManager.Instance.AttackPlayer;
         
         client.OnItemSpawnPacketReceived += ItemsManager.Instance.AddItemToPlayer;
         client.OnItemDepositPacketReceived += ItemsManager.Instance.DestroyPlayerItemAndAssignScore;
         client.OnAddItemToCashRegisterPacketReceived += ItemsManager.Instance.AddItemToCashRegister;
 
-        client.OnPlayerAttackPacketReceived += PlayersManager.Instance.AttackPlayer;
-
         client.OnPlayerConnectPacketReceived += ReadyCanvasManager.Instance.Init;
         client.OnServerStateChangePacketReceived += ReadyCanvasManager.Instance.OnUpdateServerStatePacket;
+        
+        client.OnServerStateChangePacketReceived += TimerCanvasManager.Instance.OnServerStateUpdate;
     }
 
     protected override void PhysicsTick(float deltaTime)

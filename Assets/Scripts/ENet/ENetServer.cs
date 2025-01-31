@@ -12,6 +12,7 @@ public class ENetServer : MessageHandler
     {
         // public uint PeerId { get; set; }
         public Peer Peer { get; set; }
+        public string PlayerName { get; set; }
         public bool IsReadyToPlay { get; set; }
         
         public List<PlayerInputPacketData> InputBuffer { get; } = new List<PlayerInputPacketData>();
@@ -22,8 +23,9 @@ public class ENetServer : MessageHandler
     
     public event Action OnClientConnected;
     public event Action OnClientDisconnected;
-
+    
     public event Action<PlayerInputPacketData> OnPlayerInputPacketApplied;
+    
     
     private Dictionary<uint, ClientData> clientsData = new Dictionary<uint, ClientData>();
     public IReadOnlyDictionary<uint, ClientData> Clients => clientsData;
@@ -80,8 +82,9 @@ public class ENetServer : MessageHandler
         }
 
         // Bindings on own functions
-        OnPlayerInputPacketReceived += AddInputToBuffer;
+        OnPlayerNamePacketReceived += PlayerNamePacketReceived;
         OnPlayerReadyPacketReceived += PlayerReadyPacketReceived;
+        OnPlayerInputPacketReceived += AddInputToBuffer;
         
         // Creating state machine
         serverStateMachine = new ServerStateMachine(this);
@@ -174,6 +177,13 @@ public class ENetServer : MessageHandler
         }
     }
     
+    private void PlayerNamePacketReceived(PlayerNamePacketData data)
+    {
+        if (clientsData.TryGetValue(data.PlayerID, out ClientData clientData))
+        {
+            clientData.PlayerName = data.PlayerName;
+        }
+    }
     
     private void PlayerReadyPacketReceived(PlayerReadyPacketData data)
     {

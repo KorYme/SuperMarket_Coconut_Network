@@ -3,7 +3,6 @@ using ENet6;
 using UnityEngine;
 using Event = ENet6.Event;
 using EventType = ENet6.EventType;
-using System.Collections.Generic;
 
 public class ENetClient : MessageHandler
 {
@@ -31,8 +30,11 @@ public class ENetClient : MessageHandler
         Debug.Log("Client stopped.");
     }
     
-    public bool Connect(string addressString)
+    public bool Connect(string addressString, string playerName)
     {
+        if (string.IsNullOrWhiteSpace(playerName) || playerName.Length >= UInt16.MaxValue) 
+            return false;
+        
         if (!Library.Initialize())
             throw new Exception("Failed to initialize ENet");
         
@@ -56,6 +58,11 @@ public class ENetClient : MessageHandler
             OnPlayerConnectPacketReceived -= OnConnectionWithServer;
             ClientID = data.PlayerId;
             Debug.Log($"Client connected with {ClientID}");
+            SendPacket(new PlayerNamePacketData()
+            {
+                PlayerName = playerName,
+                PlayerID = ClientID
+            }, PacketFlags.Reliable);
         }
         OnPlayerConnectPacketReceived += OnConnectionWithServer;
         

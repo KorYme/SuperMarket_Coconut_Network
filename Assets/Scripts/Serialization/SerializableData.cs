@@ -22,6 +22,7 @@ public enum OpCode : UInt16
     C_PlayerReadyPacket = 0x000A,
     S_ServerStateChangePacket = 0x000B,
     S_PlayerAttackPacket = 0x000C,
+    C_PlayerNamePacket = 0x000D,
 }
 
 public abstract class SerializablePacketData
@@ -331,5 +332,25 @@ public class PlayerAttackPacketData : SerializablePacketData
     {
         AttackingPlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
         AttackedPlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
+    }
+}
+
+public class PlayerNamePacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.C_PlayerNamePacket;
+
+    public uint PlayerID { get; set; }
+    public string PlayerName { get; set; }
+
+    public override void Serialize(List<byte> buffer)
+    {
+        CoconUtils.SerializeByte(buffer, (byte)PlayerID);
+        CoconUtils.SerializeString(buffer, PlayerName);
+    }
+
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        PlayerID = CoconUtils.DeserializeByte(buffer, ref offset);
+        PlayerName = CoconUtils.DeserializeString(buffer, ref offset);
     }
 }

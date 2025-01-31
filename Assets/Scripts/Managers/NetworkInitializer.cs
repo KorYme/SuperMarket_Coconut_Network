@@ -6,7 +6,8 @@ public class NetworkInitializer : MonoBehaviour
 {
     [SerializeField] private ENetClient netClient;
     [SerializeField] private ENetServer netServer;
-    [SerializeField] private TMP_InputField inputField;
+    [SerializeField] private TMP_InputField addressInputField;
+    [SerializeField] private TMP_InputField nameInputField;
     [SerializeField] private string menuSceneName;
     [SerializeField] private string gameSceneName;
 
@@ -18,7 +19,7 @@ public class NetworkInitializer : MonoBehaviour
     public void StartClient()
     {
         ENetClient client = Instantiate(netClient);
-        if (client.Connect(inputField.text))
+        if (client.Connect(addressInputField.text, nameInputField.text))
         {
             DontDestroyOnLoad(client.gameObject);
             SceneManager.UnloadSceneAsync(menuSceneName);
