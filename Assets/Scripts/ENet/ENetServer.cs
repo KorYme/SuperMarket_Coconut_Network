@@ -142,21 +142,8 @@ public class ENetServer : MessageHandler
             CoconUtils.SendPacket(clientPeer, data, PacketFlags.Reliable);
         }
 
-        uint readyPlayersCount = 0;
-        foreach (ClientData client in Clients.Values)
-        {
-            if (client.IsReadyToPlay)
-            {
-                readyPlayersCount++;
-            }
-        }
-
-        ReadyPlayersCountPacketData playersReadyPacketData = new ReadyPlayersCountPacketData()
-        {
-            NumberOfPlayers = (uint)clientsData.Count,
-            NumberOfReadyPlayers = readyPlayersCount
-        };
-        SendPacketToAllPeers(playersReadyPacketData, PacketFlags.Reliable);
+        UpdateClientsReadyCount();
+        PlaySoundOnAllClients(SoundManager.SoundType.ConnectSound, false);
 
         OnClientConnected?.Invoke();
     }
@@ -176,6 +163,7 @@ public class ENetServer : MessageHandler
         }
 
         UpdateClientsReadyCount();
+        PlaySoundOnAllClients(SoundManager.SoundType.DisconnectSound, false);
 
         OnClientDisconnected?.Invoke();
     }
@@ -276,5 +264,16 @@ public class ENetServer : MessageHandler
             NumberOfReadyPlayers = readyPlayersCount
         };
         SendPacketToAllPeers(playersReadyPacketData, PacketFlags.Reliable);
+    }
+
+    public void PlaySoundOnAllClients(SoundManager.SoundType soundType, bool shouldStopOtherSounds, bool shouldLoop = false)
+    {
+        PlaySoundPacketData soundData = new PlaySoundPacketData()
+        {
+            SoundType = soundType,
+            ShouldStopOtherSounds = shouldStopOtherSounds,
+            ShouldLoop = shouldLoop
+        };
+        SendPacketToAllPeers(soundData, PacketFlags.Reliable);
     }
 }

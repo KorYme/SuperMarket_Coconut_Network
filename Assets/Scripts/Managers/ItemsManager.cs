@@ -110,6 +110,15 @@ public class ItemsManager : BasicManager
 
                     cashRegister.ItemToValidateSale = ItemSpawner.ItemType.NONE;
                     cashRegistersWithOrders--;
+
+                    PlaySoundPacketData soundPacket = new PlaySoundPacketData()
+                    {
+                        SoundType = SoundManager.SoundType.CoinSound,
+                        ShouldStopOtherSounds = false,
+                        ShouldLoop = false,
+                    };
+                    SendPacket(soundPacket, PacketFlags.Reliable);
+
                     AddCashRegisterItemDependingOnPlayersNumber();
                 }
                 else

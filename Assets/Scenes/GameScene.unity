@@ -2335,6 +2335,7 @@ Transform:
   m_Children:
   - {fileID: 269863141}
   - {fileID: 1343313170}
+  - {fileID: 1555677120}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &193083655
@@ -22802,6 +22803,70 @@ Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: b819f28cfd9dfdf479c32e1ba5d6a5c5, type: 3}
   m_PrefabInstance: {fileID: 1552875672}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1555677119
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1555677120}
+  - component: {fileID: 1555677122}
+  m_Layer: 0
+  m_Name: SoundManager
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1555677120
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1555677119}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 191255562}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1555677122
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1555677119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0aaec18d8cd0a4a42aedb3ca0da284f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  audioClips:
+    _serializedList:
+    - Key: 0
+      Value: {fileID: 8300000, guid: c259a70c75e059a42ba53176cda782af, type: 3}
+    - Key: 1
+      Value: {fileID: 8300000, guid: 90f46edd5f3ad2341a9f6225efb71ee8, type: 3}
+    - Key: 2
+      Value: {fileID: 8300000, guid: 4c0222e70fa61e34fbaabe0d18ceaac1, type: 3}
+    - Key: 3
+      Value: {fileID: 8300000, guid: 81c0b8d8bedb3904f9510e09e46610da, type: 3}
+    - Key: 4
+      Value: {fileID: 8300000, guid: c4b0648a10798fa418e25d0f921fa90c, type: 3}
+    - Key: 5
+      Value: {fileID: 8300000, guid: 514d0bf0aba07224198d01cbcf5b4569, type: 3}
+    - Key: 6
+      Value: {fileID: 8300000, guid: a7d3fb522d0d84743931fb9f9978316d, type: 3}
+    - Key: 7
+      Value: {fileID: 8300000, guid: 314ae83e921501a4ea5268a7d57ef509, type: 3}
+    - Key: 8
+      Value: {fileID: 8300000, guid: 1386260f0fe81424da768ae3f9e5b04b, type: 3}
 --- !u!1001 &1555869765
 PrefabInstance:
   m_ObjectHideFlags: 0

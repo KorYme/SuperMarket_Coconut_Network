@@ -22,6 +22,7 @@ public class MessageHandler : MonoBehaviour
     public event Action<PlayerNamePacketData> OnPlayerNamePacketReceived;
     public event Action<ReadyPlayersCountPacketData> OnReadyPlayersCountPacketReceived;
     public event Action<LeaderboardData> OnLeaderboardPacketReceived;
+    public event Action<PlaySoundPacketData> OnPlaySoundPacketReceived;
 
     protected virtual void OnDestroy()
     {
@@ -41,6 +42,7 @@ public class MessageHandler : MonoBehaviour
         OnPlayerNamePacketReceived = null;
         OnReadyPlayersCountPacketReceived = null;
         OnLeaderboardPacketReceived = null;
+        OnPlaySoundPacketReceived = null;
     }
     
     protected void HandleMessage(ENet6.Packet packet)
@@ -134,6 +136,11 @@ public class MessageHandler : MonoBehaviour
             case OpCode.S_LeaderboardPacket:
             {
                 OnPackageReceived(content, ref offset, OnLeaderboardPacketReceived);
+                break;
+            }
+            case OpCode.S_PlaySoundPacket:
+            {
+                OnPackageReceived(content, ref offset, OnPlaySoundPacketReceived);
                 break;
             }
         }

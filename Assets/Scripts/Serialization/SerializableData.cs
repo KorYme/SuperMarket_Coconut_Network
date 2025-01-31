@@ -25,6 +25,7 @@ public enum OpCode : UInt16
     C_PlayerNamePacket = 0x000D,
     S_ReadyPlayersCountPacket = 0x000E,
     S_LeaderboardPacket = 0x000F,
+    S_PlaySoundPacket = 0x0010,
 }
 
 public abstract class SerializablePacketData
@@ -409,5 +410,30 @@ public class LeaderboardData : SerializablePacketData
         {
             PlayerScores.Add(CoconUtils.DeserializePlayerScoreData(buffer, ref offset));
         }
+    }
+}
+
+public class PlaySoundPacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.S_PlaySoundPacket;
+    public SoundManager.SoundType SoundType { get; set; }
+    public bool ShouldStopOtherSounds { get; set; }
+    public bool ShouldLoop { get; set; }
+    public override void Serialize(List<byte> buffer)
+    {
+        Byte value = (byte)((byte)SoundType << 4);
+        if (ShouldStopOtherSounds)
+            value |= 1 << 3;
+        if (ShouldLoop)
+            value |= 1 << 2;
+        CoconUtils.SerializeByte(buffer, value);
+
+    }
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
+        SoundType = (SoundManager.SoundType)(uint)(value >> 4);
+        ShouldStopOtherSounds = (value & (1 << 3)) != 0;
+        ShouldLoop = (value & (1 << 2)) != 0;
     }
 }

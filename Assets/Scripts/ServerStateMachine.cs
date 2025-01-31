@@ -135,6 +135,7 @@ public class WaitingForPlayersReadyState : ServerState
         }
         server.OnClientDisconnected += OnClientDisconnected;
         server.OnPlayerReadyPacketReceived += OnPlayerReadyPacketReceived;
+        server.PlaySoundOnAllClients(SoundManager.SoundType.LobbyMusic, false, true);
     }
 
     public override void StopState(ServerStateType nextState)
@@ -149,11 +150,13 @@ public class WaitingForPlayersReadyState : ServerState
         {
             server.Clients[data.PlayerId].IsReadyToPlay = false;
             server.UpdateClientsReadyCount();
+            server.PlaySoundOnAllClients(SoundManager.SoundType.PlayerUnreadySound, false);
             return;
         }
 
         server.Clients[data.PlayerId].IsReadyToPlay = true;
         server.UpdateClientsReadyCount();
+        server.PlaySoundOnAllClients(SoundManager.SoundType.PlayerReadySound, false);
 
         if (server.Clients.Count >= NetworkConstants.MINIMUM_PLAYERS_READY 
             && server.Clients.All(kvp => kvp.Value.IsReadyToPlay || (kvp.Key == data.PlayerId && data.IsReady)))
@@ -185,6 +188,7 @@ public class LaunchingGameState : ServerState
     {
         server.OnClientDisconnected += OnClientDisconnected;
         server.OnPlayerReadyPacketReceived += OnPlayerReadyPacket;
+        server.PlaySoundOnAllClients(SoundManager.SoundType.AllPlayersReadySound, true);
         timeElapsed = NetworkConstants.LAUNCHING_TIME_SECONDS;
     }
 
@@ -200,6 +204,7 @@ public class LaunchingGameState : ServerState
     public override void StopState(ServerStateType nextState)
     {
         server.OnClientDisconnected -= OnClientDisconnected;
+        server.OnPlayerReadyPacketReceived -= OnPlayerReadyPacket;
     }
     
     private void OnClientDisconnected()
@@ -216,6 +221,7 @@ public class LaunchingGameState : ServerState
         {
             server.Clients[data.PlayerId].IsReadyToPlay = false;
             server.UpdateClientsReadyCount();
+            server.PlaySoundOnAllClients(SoundManager.SoundType.PlayerCanceledLaunchSound, false);
             stateMachine.ChangeState(ServerStateType.WaitingForPlayersReady);
         }
     }
@@ -245,6 +251,7 @@ public class GameRunningState : ServerState
                 server.SendPacketToAllPeers(data, PacketFlags.Reliable);
             }
         }
+        server.PlaySoundOnAllClients(SoundManager.SoundType.GameMusic, true);
         ItemsManager.Instance.AddCashRegisterItemDependingOnPlayersNumber();
     }
 
