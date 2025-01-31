@@ -23,6 +23,7 @@ public enum OpCode : UInt16
     S_ServerStateChangePacket = 0x000B,
     S_PlayerAttackPacket = 0x000C,
     C_PlayerNamePacket = 0x000D,
+    S_LeaderboardPacket = 0x000F,
 }
 
 public abstract class SerializablePacketData
@@ -154,10 +155,12 @@ public class PlayerSpawnPacketData : SerializablePacketData
     public override OpCode OpCode => OpCode.S_PlayersSpawnPacket;
     
     public PlayerStatePacketData InitialState { get; set; }
+    public string PlayerName { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {
         InitialState.Serialize(buffer);
+        CoconUtils.SerializeString(buffer, PlayerName);
     }
     
     public override void Deserialize(List<byte> buffer, ref int offset)
@@ -165,6 +168,7 @@ public class PlayerSpawnPacketData : SerializablePacketData
         PlayerStatePacketData statePacket = new PlayerStatePacketData();
         statePacket.Deserialize(buffer, ref offset);
         InitialState = statePacket;
+        PlayerName = CoconUtils.DeserializeString(buffer, ref offset);
     }
 }
 
@@ -352,5 +356,37 @@ public class PlayerNamePacketData : SerializablePacketData
     {
         PlayerID = CoconUtils.DeserializeByte(buffer, ref offset);
         PlayerName = CoconUtils.DeserializeString(buffer, ref offset);
+    }
+}
+
+public class LeaderboardData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.S_LeaderboardPacket;
+
+    public class PlayerScoreData
+    {
+        public string PlayerName { get; set; }
+        public int PlayerScore { get; set; }
+    }
+    
+    public List<PlayerScoreData> PlayerScores { get; set; } = new List<PlayerScoreData>();
+
+    public override void Serialize(List<byte> buffer)
+    {
+        CoconUtils.SerializeByte(buffer, (byte)PlayerScores.Count);
+        for (int i = 0; i < PlayerScores.Count; i++)
+        {
+            CoconUtils.SerializePlayerScoreData(buffer, PlayerScores[i]);
+        }
+    }
+
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        uint count = CoconUtils.DeserializeByte(buffer, ref offset);
+        PlayerScores = new List<PlayerScoreData>();
+        for (int i = 0; i < count; i++)
+        {
+            PlayerScores.Add(CoconUtils.DeserializePlayerScoreData(buffer, ref offset));
+        }
     }
 }

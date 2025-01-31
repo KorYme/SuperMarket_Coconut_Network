@@ -18,6 +18,7 @@ public class ClientTickingManager : TickingManager
         client.OnPlayerSpawnPacketReceived += PlayersManager.Instance.SpawnNewPlayer;
         client.OnPlayerDisconnectPacketReceived += PlayersManager.Instance.RemovePlayer;
         client.OnPlayerAttackPacketReceived += PlayersManager.Instance.AttackPlayer;
+        client.OnServerStateChangePacketReceived += PlayersManager.Instance.OnServerStateChanged;
         
         client.OnItemSpawnPacketReceived += ItemsManager.Instance.AddItemToPlayer;
         client.OnItemDepositPacketReceived += ItemsManager.Instance.DestroyPlayerItemAndAssignScore;
@@ -27,6 +28,9 @@ public class ClientTickingManager : TickingManager
         client.OnServerStateChangePacketReceived += ReadyCanvasManager.Instance.OnUpdateServerStatePacket;
         
         client.OnServerStateChangePacketReceived += TimerCanvasManager.Instance.OnServerStateUpdate;
+        
+        client.OnServerStateChangePacketReceived += LeaderboardCanvasManager.Instance.OnServerStateChanged;
+        client.OnLeaderboardPacketReceived += LeaderboardCanvasManager.Instance.OnLeaderboardReceived;
     }
 
     protected override void PhysicsTick(float deltaTime)

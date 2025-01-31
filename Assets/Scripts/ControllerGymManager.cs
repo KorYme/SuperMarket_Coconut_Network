@@ -20,7 +20,7 @@ public class ControllerGymManager : TickingManager
 
     private void Start()
     {
-        PlayersManager.Instance.AddNewPlayer(0);
+        PlayersManager.Instance.AddNewPlayer(0, "Gym Manager");
     }
 
     protected override void OnEnable()

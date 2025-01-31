@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Random = UnityEngine.Random;
 
 public class PlayersManager : BasicManager
 {
@@ -49,20 +50,21 @@ public class PlayersManager : BasicManager
             }
             else
             {
-                SpawnNewPlayer(playerStateData);
+                SpawnNewPlayer(playerStateData, "");
             }
         }
     }
 
     public void SpawnNewPlayer(PlayerSpawnPacketData initialStatePacket)
     {
-        SpawnNewPlayer(initialStatePacket.InitialState);
+        SpawnNewPlayer(initialStatePacket.InitialState, initialStatePacket.PlayerName);
     }
 
-    public void SpawnNewPlayer(PlayerStatePacketData initialStatePacket)
+    public void SpawnNewPlayer(PlayerStatePacketData initialStatePacket, string playerName)
     {
         Player player = Instantiate(playerPrefab, transform);
         player.PlayerID = initialStatePacket.PlayerId;
+        player.PlayerName = playerName;
         player.UpdateState(initialStatePacket);
         player.SkinMaterialId = initialStatePacket.MaterialId;
         players.Add(initialStatePacket.PlayerId, player);
@@ -86,6 +88,16 @@ public class PlayersManager : BasicManager
             attackedPlayer.CurrentItemType = temp;
         }
     }
+
+    public void OnServerStateChanged(ServerStateChangePacketData data)
+    {
+        switch (data.CurrentServerState)
+        {
+            case ServerStateType.GameEnded:
+                DespawnAllPlayers();
+                break;
+        }
+    }
     #endregion
 
     #region SERVER_METHODS
@@ -97,13 +109,14 @@ public class PlayersManager : BasicManager
         }
     }
     
-    public Player AddNewPlayer(uint playerId)
+    public Player AddNewPlayer(uint playerId, string playerName)
     {
         if (!players.ContainsKey(playerId))
         {
             Transform spawnPoint = playerSpawnPoints[players.Count % playerSpawnPoints.Count];
             Player player = Instantiate(playerPrefab, spawnPoint.position, Quaternion.identity);
             player.PlayerID = playerId;
+            player.PlayerName = playerName;
             player.transform.SetParent(transform);
             uint materialId = GetRandomPlayerMaterialId();
             player.SkinMaterialId = materialId;
@@ -167,5 +180,31 @@ public class PlayersManager : BasicManager
         return (uint)randomIndex;
     }
 
+    public void SendLeaderboardData()
+    {
+        LeaderboardData leaderboardData = new LeaderboardData();
+        foreach (KeyValuePair<uint, Player> kvp in players)
+        {
+            leaderboardData.PlayerScores.Add(new LeaderboardData.PlayerScoreData()
+            {
+                PlayerName = kvp.Value.PlayerName,
+                PlayerScore = kvp.Value.Score,
+            });
+        }
+        leaderboardData.PlayerScores.Sort((x, y) => -x.PlayerScore.CompareTo(y.PlayerScore));
+        SendPacket(leaderboardData);
+    }
+
+    #endregion
+    
+    #region SHARED_METHODS
+    public void DespawnAllPlayers()
+    {
+        foreach (KeyValuePair<uint, Player> player in players)
+        {
+            Destroy(player.Value.gameObject);
+        }
+        players.Clear();
+    }
     #endregion
 }

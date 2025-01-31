@@ -337,4 +337,19 @@ public static class CoconUtils
         }
         return new Color32(DeserializeByte(buffer, ref offset), DeserializeByte(buffer, ref offset), DeserializeByte(buffer, ref offset), DeserializeByte(buffer, ref offset));
     }
+    
+    public static void SerializePlayerScoreData(List<byte> buffer, LeaderboardData.PlayerScoreData value)
+    {
+        SerializeI32(buffer, value.PlayerScore);
+        SerializeString(buffer, value.PlayerName);
+    }
+    
+    public static LeaderboardData.PlayerScoreData DeserializePlayerScoreData(List<byte> buffer, ref int offset)
+    {
+        return new LeaderboardData.PlayerScoreData()
+        {
+            PlayerScore = DeserializeI32(buffer, ref offset),
+            PlayerName = DeserializeString(buffer, ref offset),
+        };
+    }
 }

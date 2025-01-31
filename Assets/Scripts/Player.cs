@@ -19,6 +19,7 @@ public class Player : MonoBehaviour
 
     #region PROPERTIES
     public uint PlayerID { get; set; }
+    public string PlayerName { get; set; }
     public int Score { get; set; }
     public uint SkinMaterialId 
     { 
@@ -70,7 +71,7 @@ public class Player : MonoBehaviour
             foreach (var hitCollider in hitColliders)
             {
                 Player otherPlayer = hitCollider.GetComponent<Player>();
-                if (otherPlayer != null && otherPlayer.PlayerID != PlayerID)
+                if (otherPlayer && otherPlayer.PlayerID != PlayerID)
                 {
                     PlayersManager.Instance.AttackPlayer(PlayerID, otherPlayer.PlayerID);
                     break;

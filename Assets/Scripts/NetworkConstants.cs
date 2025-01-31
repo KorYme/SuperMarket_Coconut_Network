@@ -13,7 +13,7 @@ public static class NetworkConstants
     
     // Server State Machine
     public const uint LAUNCHING_TIME_SECONDS = 5;
-    public const uint GAME_TIME_SECONDS = 150;
+    public const uint GAME_TIME_SECONDS = 15;
     public const uint MINIMUM_PLAYERS_READY = 2;
     public const uint END_GAME_TIME_SECONDS = 5;
 

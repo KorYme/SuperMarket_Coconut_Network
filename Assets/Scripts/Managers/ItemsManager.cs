@@ -14,7 +14,7 @@ public class ItemsManager : BasicManager
 
     // Temporarily public 
     public Dictionary<uint, CashRegister> CashRegisters = new Dictionary<uint, CashRegister>();
-
+    
     private int cashRegistersWithOrders;
     private uint lastUpdatedCashRegisterId;
 
@@ -65,7 +65,6 @@ public class ItemsManager : BasicManager
 
             if (packet.IsItemCorrect)
             {
-                player.Score++;
                 if (CashRegisters.TryGetValue(packet.CashRegisterRemovedFromId, out CashRegister cash))
                 {
                     cash.ItemToValidateSale = ItemSpawner.ItemType.NONE;
@@ -97,8 +96,6 @@ public class ItemsManager : BasicManager
                     }
                 }
 
-
-
                 ItemDepositPacketData packet = new ItemDepositPacketData()
                 {
                     PlayerId = playerId,
@@ -114,6 +111,10 @@ public class ItemsManager : BasicManager
                     cashRegister.ItemToValidateSale = ItemSpawner.ItemType.NONE;
                     cashRegistersWithOrders--;
                     AddCashRegisterItemDependingOnPlayersNumber();
+                }
+                else
+                {
+                    player.Score--;
                 }
 
 

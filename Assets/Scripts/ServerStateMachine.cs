@@ -222,12 +222,13 @@ public class GameRunningState : ServerState
         // Spawn all players
         foreach (KeyValuePair<uint, ENetServer.ClientData> kvp in server.Clients)
         {
-            Player player = PlayersManager.Instance.AddNewPlayer(kvp.Key);
+            Player player = PlayersManager.Instance.AddNewPlayer(kvp.Key, kvp.Value.PlayerName);
             if (player)
             {
                 PlayerSpawnPacketData data = new PlayerSpawnPacketData()
                 {
-                    InitialState = player.GetPlayerState()
+                    InitialState = player.GetPlayerState(),
+                    PlayerName = kvp.Value.PlayerName,
                 };
                 server.SendPacketToAllPeers(data, PacketFlags.Reliable);
             }
@@ -253,9 +254,8 @@ public class GameEndedState : ServerState
 
     public override void StartState(ServerStateType previousState)
     {
-        // Get leaderboard
-        // Despawn players
-        // Show leaderboard
+        PlayersManager.Instance.SendLeaderboardData();
+        PlayersManager.Instance.DespawnAllPlayers();
     }
 
     public override void Update(float deltaTime)
