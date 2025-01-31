@@ -141,7 +141,23 @@ public class ENetServer : MessageHandler
             };
             CoconUtils.SendPacket(clientPeer, data, PacketFlags.Reliable);
         }
-        
+
+        uint readyPlayersCount = 0;
+        foreach (ClientData client in Clients.Values)
+        {
+            if (client.IsReadyToPlay)
+            {
+                readyPlayersCount++;
+            }
+        }
+
+        PlayersReadyPacketData playersReadyPacketData = new PlayersReadyPacketData()
+        {
+            NumberOfPlayers = (uint)clientsData.Count,
+            NumberOfReadyPlayers = readyPlayersCount
+        };
+        SendPacketToAllPeers(playersReadyPacketData, PacketFlags.Reliable);
+
         OnClientConnected?.Invoke();
     }
     
@@ -158,6 +174,23 @@ public class ENetServer : MessageHandler
             };
             SendPacketToAllPeers(data, PacketFlags.Reliable);
         }
+
+        uint readyPlayersCount = 0;
+        foreach (ClientData client in Clients.Values)
+        {
+            if (client.IsReadyToPlay)
+            {
+                readyPlayersCount++;
+            }
+        }
+
+        PlayersReadyPacketData playersReadyPacketData = new PlayersReadyPacketData()
+        {
+            NumberOfPlayers = (uint)clientsData.Count,
+            NumberOfReadyPlayers = readyPlayersCount
+        };
+        SendPacketToAllPeers(playersReadyPacketData, PacketFlags.Reliable);
+
         OnClientDisconnected?.Invoke();
     }
 
