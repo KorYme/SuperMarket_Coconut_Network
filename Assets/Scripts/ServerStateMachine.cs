@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using ENet6;
+using UnityEditor.PackageManager;
 using UnityEngine;
+using static ENetServer;
 
 // This enum must have a maximum of 16 possibilities (for serialization purpose)
 public enum ServerStateType : byte
@@ -144,6 +146,21 @@ public class WaitingForPlayersReadyState : ServerState
     
     private void OnPlayerReadyPacketReceived(PlayerReadyPacketData data)
     {
+        uint readyPlayersCount = 0;
+        foreach (ClientData client in server.Clients.Values)
+        {
+            if (client.IsReadyToPlay)
+            {
+                readyPlayersCount++;
+            }
+        }
+
+        PlayersReadyPacketData playersReadyPacketData = new PlayersReadyPacketData()
+        {
+            NumberOfPlayers = (uint)server.Clients.Count,
+            NumberOfReadyPlayers = readyPlayersCount
+        };
+        server.SendPacketToAllPeers(playersReadyPacketData, PacketFlags.Reliable);
         if (!data.IsReady) return;
         if (server.Clients.Count >= NetworkConstants.MINIMUM_PLAYERS_READY 
             && server.Clients.All(kvp => kvp.Value.IsReadyToPlay || (kvp.Key == data.PlayerId && data.IsReady)))

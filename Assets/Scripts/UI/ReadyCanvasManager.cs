@@ -25,7 +25,8 @@ public class ReadyCanvasManager : BasicManager
 
     private bool isReady;
     private uint PlayerId = NetworkConstants.MAX_PLAYERS_NUMBER;
-    
+    private string playerCountAndReadyPlayersText = "0/0";
+
     protected override void Awake()
     {
         if (Instance == null)
@@ -98,7 +99,7 @@ public class ReadyCanvasManager : BasicManager
     public void SetButton(bool isEnabled)
     {
         isReady = isEnabled;
-        buttonText.text = !isReady ? waitingState.ButtonText : readyState.ButtonText;
+        buttonText.text = (!isReady ? waitingState.ButtonText : readyState.ButtonText) + playerCountAndReadyPlayersText;
         // Colors doesn't seem to work
         button.colors = !isReady ? waitingState.ButtonColorBlock : readyState.ButtonColorBlock;
     }
@@ -111,5 +112,10 @@ public class ReadyCanvasManager : BasicManager
             PlayerId = PlayerId,
             IsReady = isReady,
         }, PacketFlags.Reliable);
+    }
+
+    public void OnPlayerReadyPacketReceived(PlayersReadyPacketData data)
+    {
+        playerCountAndReadyPlayersText = $"({data.NumberOfReadyPlayers + 1}/{data.NumberOfPlayers})";
     }
 }

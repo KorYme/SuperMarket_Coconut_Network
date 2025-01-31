@@ -65,7 +65,7 @@ public class Player : MonoBehaviour
         if (packet.IsAttacking && Time.time >= lastAttackTime + attackCooldown)
         {
             lastAttackTime = Time.time; // Update the last attack time
-            float attackRadius = 1.5f;
+            float attackRadius = 0.7f;
             Collider[] hitColliders = Physics.OverlapSphere(transform.position, attackRadius);
             foreach (var hitCollider in hitColliders)
             {
