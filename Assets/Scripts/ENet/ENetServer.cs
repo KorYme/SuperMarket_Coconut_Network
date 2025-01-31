@@ -151,7 +151,7 @@ public class ENetServer : MessageHandler
             }
         }
 
-        PlayersReadyPacketData playersReadyPacketData = new PlayersReadyPacketData()
+        ReadyPlayersCountPacketData playersReadyPacketData = new ReadyPlayersCountPacketData()
         {
             NumberOfPlayers = (uint)clientsData.Count,
             NumberOfReadyPlayers = readyPlayersCount
@@ -175,21 +175,7 @@ public class ENetServer : MessageHandler
             SendPacketToAllPeers(data, PacketFlags.Reliable);
         }
 
-        uint readyPlayersCount = 0;
-        foreach (ClientData client in Clients.Values)
-        {
-            if (client.IsReadyToPlay)
-            {
-                readyPlayersCount++;
-            }
-        }
-
-        PlayersReadyPacketData playersReadyPacketData = new PlayersReadyPacketData()
-        {
-            NumberOfPlayers = (uint)clientsData.Count,
-            NumberOfReadyPlayers = readyPlayersCount
-        };
-        SendPacketToAllPeers(playersReadyPacketData, PacketFlags.Reliable);
+        UpdateClientsReadyCount();
 
         OnClientDisconnected?.Invoke();
     }
@@ -271,5 +257,24 @@ public class ENetServer : MessageHandler
             }
             OnPlayerInputPacketApplied?.Invoke(data);
         }
+    }
+
+    public void UpdateClientsReadyCount()
+    {
+        uint readyPlayersCount = 0;
+        foreach (ClientData client in clientsData.Values)
+        {
+            if (client.IsReadyToPlay)
+            {
+                readyPlayersCount++;
+            }
+        }
+
+        ReadyPlayersCountPacketData playersReadyPacketData = new ReadyPlayersCountPacketData()
+        {
+            NumberOfPlayers = (uint)clientsData.Count,
+            NumberOfReadyPlayers = readyPlayersCount
+        };
+        SendPacketToAllPeers(playersReadyPacketData, PacketFlags.Reliable);
     }
 }

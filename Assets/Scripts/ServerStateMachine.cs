@@ -145,22 +145,16 @@ public class WaitingForPlayersReadyState : ServerState
     
     private void OnPlayerReadyPacketReceived(PlayerReadyPacketData data)
     {
-        uint readyPlayersCount = 0;
-        foreach (ClientData client in server.Clients.Values)
+        if (!data.IsReady)
         {
-            if (client.IsReadyToPlay)
-            {
-                readyPlayersCount++;
-            }
+            server.Clients[data.PlayerId].IsReadyToPlay = false;
+            server.UpdateClientsReadyCount();
+            return;
         }
 
-        PlayersReadyPacketData playersReadyPacketData = new PlayersReadyPacketData()
-        {
-            NumberOfPlayers = (uint)server.Clients.Count,
-            NumberOfReadyPlayers = readyPlayersCount
-        };
-        server.SendPacketToAllPeers(playersReadyPacketData, PacketFlags.Reliable);
-        if (!data.IsReady) return;
+        server.Clients[data.PlayerId].IsReadyToPlay = true;
+        server.UpdateClientsReadyCount();
+
         if (server.Clients.Count >= NetworkConstants.MINIMUM_PLAYERS_READY 
             && server.Clients.All(kvp => kvp.Value.IsReadyToPlay || (kvp.Key == data.PlayerId && data.IsReady)))
         {
@@ -220,6 +214,8 @@ public class LaunchingGameState : ServerState
     {
         if (!data.IsReady)
         {
+            server.Clients[data.PlayerId].IsReadyToPlay = false;
+            server.UpdateClientsReadyCount();
             stateMachine.ChangeState(ServerStateType.WaitingForPlayersReady);
         }
     }

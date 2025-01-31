@@ -28,7 +28,7 @@ public class ClientTickingManager : TickingManager
         
         client.OnServerStateChangePacketReceived += TimerCanvasManager.Instance.OnServerStateUpdate;
 
-        client.OnPlayersReadyPacketReceived += ReadyCanvasManager.Instance.OnPlayerReadyPacketReceived;
+        client.OnReadyPlayersCountPacketReceived += ReadyCanvasManager.Instance.OnPlayerReadyPacketReceived;
     }
 
     protected override void PhysicsTick(float deltaTime)

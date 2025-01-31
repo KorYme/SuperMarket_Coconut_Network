@@ -23,7 +23,7 @@ public enum OpCode : UInt16
     S_ServerStateChangePacket = 0x000B,
     S_PlayerAttackPacket = 0x000C,
     C_PlayerNamePacket = 0x000D,
-    S_PlayersReadyPacket = 0x000E,
+    S_ReadyPlayersCountPacket = 0x000E,
 }
 
 public abstract class SerializablePacketData
@@ -356,9 +356,9 @@ public class PlayerNamePacketData : SerializablePacketData
     }
 }
 
-public class PlayersReadyPacketData : SerializablePacketData
+public class ReadyPlayersCountPacketData : SerializablePacketData
 {
-    public override OpCode OpCode => OpCode.S_PlayersReadyPacket;
+    public override OpCode OpCode => OpCode.S_ReadyPlayersCountPacket;
     public uint NumberOfPlayers { get; set; }
     public uint NumberOfReadyPlayers { get; set; }
     public override void Serialize(List<byte> buffer)

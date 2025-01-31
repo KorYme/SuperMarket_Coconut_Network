@@ -12,8 +12,8 @@ public class Player : MonoBehaviour
     private uint skinMaterialId;
     private GameObject item;
     private ItemSpawner.ItemType currentItemType;
-    private float attackCooldown = 2.0f; // Cooldown duration in seconds
-    private float lastAttackTime = -2.0f; // Time of the last attack, initialized to allow immediate attack
+    private float attackCooldown = 2.0f; 
+    private float lastAttackTime = -2.0f; 
 
     private Vector3 moveDir;
 
