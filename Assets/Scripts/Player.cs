@@ -9,11 +9,10 @@ public class Player : MonoBehaviour
     [SerializeField, Min(0f)] private float speed = 1;
     [SerializeField] private Animator animator;
     [SerializeField] private SkinnedMeshRenderer meshRenderer;
-    private uint skinMaterialId;
     private GameObject item;
     private ItemSpawner.ItemType currentItemType;
     private float attackCooldown = 2.0f; 
-    private float lastAttackTime = -2.0f; 
+    private float lastAttackTime = -2.0f;
 
     private Vector3 moveDir;
 
@@ -21,7 +20,9 @@ public class Player : MonoBehaviour
     public uint PlayerID { get; set; }
     public string PlayerName { get; set; }
     public int Score { get; set; }
-    public uint SkinMaterialId 
+    
+    private int skinMaterialId;
+    public int SkinMaterialId 
     { 
         get => skinMaterialId; 
         set 
@@ -110,8 +111,18 @@ public class Player : MonoBehaviour
             animator.SetBool(RunningBoolHash, moveDir != Vector3.zero);
         }
     }
+    
+    public PlayerSpawnPacketData GetPlayerSpawnData()
+    {
+        return new PlayerSpawnPacketData()
+        {
+            PlayerName = PlayerName,
+            InitialState = GetPlayerStateData(),
+            MaterialId = SkinMaterialId,
+        };
+    }
 
-    public PlayerStatePacketData GetPlayerState()
+    public PlayerStatePacketData GetPlayerStateData()
     {
         return new PlayerStatePacketData()
         {
@@ -119,7 +130,6 @@ public class Player : MonoBehaviour
             Position = transform.position,
             Rotation = transform.rotation,
             MoveDir = moveDir,
-            MaterialId = SkinMaterialId
         };
     }
 
@@ -139,8 +149,8 @@ public class Player : MonoBehaviour
         }
     }
 
-    private void OnSkinMaterialIdChanged(uint newMaterialId)
+    private void OnSkinMaterialIdChanged(int newMaterialId)
     {
-        meshRenderer.material = PlayersManager.Instance.PlayerSkinsMaterials[(int)newMaterialId];
+        meshRenderer.material = PlayersManager.Instance.PlayerSkinsMaterials[newMaterialId];
     }
 }

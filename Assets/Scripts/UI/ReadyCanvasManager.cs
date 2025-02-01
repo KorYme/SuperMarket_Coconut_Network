@@ -1,5 +1,4 @@
 using System;
-using ENet6;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -24,7 +23,8 @@ public class ReadyCanvasManager : BasicManager
     [SerializeField] private ReadyButtonState readyState;
 
     private bool isReady;
-    private uint PlayerId = NetworkConstants.MAX_PLAYERS_NUMBER;
+    private uint playerId = NetworkConstants.MAX_PLAYERS_NUMBER;
+    private uint numberOfPlayersReady = NetworkConstants.MAX_PLAYERS_NUMBER;
 
     protected override void Awake()
     {
@@ -52,13 +52,19 @@ public class ReadyCanvasManager : BasicManager
 
     public void OnPlayerInitSync(PlayerInitSyncPacketData data)
     {
-        PlayerId = data.PlayerId;
+        playerId = data.PlayerId;
         SetButton(false);
         UpdateReadyUIWithServerState(data.ServerStateType);
+        OnPlayerReadyPacketReceived(data.ReadyPlayersCount);
+        numberOfPlayersReady = data.ReadyPlayersCount.NumberOfReadyPlayers;
     }
 
     public void OnUpdateServerStatePacket(ServerStateChangePacketData data)
     {
+        if (data.PreviousServerState == ServerStateType.GameEnded)
+        {
+            SetButton(false);
+        }
         UpdateReadyUIWithServerState(data.CurrentServerState);
     }
     
@@ -69,7 +75,6 @@ public class ReadyCanvasManager : BasicManager
         switch (currentServerState)
         {
             case ServerStateType.WaitingForPlayersConnection:
-                SetButton(false);
                 SetAsWaitingPlayersReady(false);
                 break;
             case ServerStateType.WaitingForPlayersReady:
@@ -98,7 +103,6 @@ public class ReadyCanvasManager : BasicManager
     public void SetButton(bool isEnabled)
     {
         isReady = isEnabled;
-        // Colors doesn't seem to work
         button.colors = !isReady ? waitingState.ButtonColorBlock : readyState.ButtonColorBlock;
     }
     
@@ -107,7 +111,7 @@ public class ReadyCanvasManager : BasicManager
         SetButton(!isReady);
         SendPacket(new PlayerReadyPacketData()
         {
-            PlayerId = PlayerId,
+            PlayerId = playerId,
             IsReady = isReady,
         });
     }
@@ -115,5 +119,11 @@ public class ReadyCanvasManager : BasicManager
     public void OnPlayerReadyPacketReceived(ReadyPlayersCountPacketData data)
     {
         buttonText.text = (!isReady ? waitingState.ButtonText : readyState.ButtonText) + "  " + $"({data.NumberOfReadyPlayers}/{data.NumberOfPlayers})";
+        if (numberOfPlayersReady < NetworkConstants.MAX_PLAYERS_NUMBER)
+        {
+            SoundManager.Instance.PlaySound(numberOfPlayersReady < data.NumberOfReadyPlayers 
+                ? SoundManager.SoundType.PlayerReadySound : SoundManager.SoundType.PlayerUnreadySound);
+        }
+        numberOfPlayersReady = data.NumberOfReadyPlayers;
     }
 }

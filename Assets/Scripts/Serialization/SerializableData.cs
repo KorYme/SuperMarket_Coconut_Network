@@ -178,20 +178,23 @@ public class PlayerInitSyncPacketData : SerializablePacketData
     
     public uint PlayerId { get; set; }
     public ServerStateType ServerStateType { get; set; }
-    public UpdatePlayersStatesPacketData PlayerStates { get; set; }
-    public ReadyPlayersCountPacketData ReadyPlayersCount { get; set; }
+    public List<PlayerSpawnPacketData> PlayersSpawnData { get; set; } = new List<PlayerSpawnPacketData>();
+    public ReadyPlayersCountPacketData ReadyPlayersCount { get; set; } = new ReadyPlayersCountPacketData();
+    public LeaderboardPacketData Leaderboard { get; set; } = new LeaderboardPacketData();
     
-    // 
-    
-    // In the future, add leaderboard here if client connect to server after a first game
 
     public override void Serialize(List<byte> buffer)
     {
         Byte value = (byte)((byte)PlayerId << 4);
         value |= (byte)ServerStateType;
         CoconUtils.SerializeByte(buffer, value);
-        PlayerStates.Serialize(buffer);
+        CoconUtils.SerializeByte(buffer, (byte)PlayersSpawnData.Count);
+        foreach (PlayerSpawnPacketData player in PlayersSpawnData)
+        {
+            player.Serialize(buffer);
+        }
         ReadyPlayersCount.Serialize(buffer);
+        Leaderboard.Serialize(buffer);
     }
     
     public override void Deserialize(List<byte> buffer, ref int offset)
@@ -199,8 +202,15 @@ public class PlayerInitSyncPacketData : SerializablePacketData
         Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
         PlayerId = (uint)(value >> 4);
         ServerStateType = (ServerStateType)(value & 15);
-        PlayerStates.Deserialize(buffer, ref offset);
+        byte count = CoconUtils.DeserializeByte(buffer, ref offset);
+        for (int i = 0; i < count; i++)
+        {
+            PlayerSpawnPacketData spawnPacket = new PlayerSpawnPacketData();
+            spawnPacket.Deserialize(buffer, ref offset);
+            PlayersSpawnData.Add(spawnPacket);
+        }
         ReadyPlayersCount.Deserialize(buffer, ref offset);
+        Leaderboard.Deserialize(buffer, ref offset);
     }
 }
 
@@ -306,18 +316,20 @@ public class PlayerSpawnPacketData : SerializablePacketData
     public override OpCode OpCode => OpCode.S_PlayerSpawnPacket;
     
     public string PlayerName { get; set; }
-    public PlayerStatePacketData InitialState { get; set; }
+    public int MaterialId { get; set; }
+    public PlayerStatePacketData InitialState { get; set; } = new PlayerStatePacketData();
 
     public override void Serialize(List<byte> buffer)
     {
         CoconUtils.SerializeString(buffer, PlayerName);
+        CoconUtils.SerializeByte(buffer, (byte)MaterialId);
         InitialState.Serialize(buffer);
     }
     
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
         PlayerName = CoconUtils.DeserializeString(buffer, ref offset);
-        InitialState = new PlayerStatePacketData();
+        MaterialId = CoconUtils.DeserializeByte(buffer, ref offset);
         InitialState.Deserialize(buffer, ref offset);
     }
 }
@@ -335,7 +347,6 @@ public class PlayerStatePacketData : SerializablePacketData
     public Vector3 Position { get; set; }
     public Vector3 MoveDir { get; set; }
     public Quaternion Rotation { get; set; }
-    public uint MaterialId { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {
@@ -343,7 +354,6 @@ public class PlayerStatePacketData : SerializablePacketData
         CoconUtils.SerializeVector3(buffer, Position);
         CoconUtils.SerializeVector3(buffer, MoveDir);
         CoconUtils.SerializeQuaternion(buffer, Rotation);
-        CoconUtils.SerializeByte(buffer, (byte)MaterialId);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
@@ -351,7 +361,6 @@ public class PlayerStatePacketData : SerializablePacketData
         Position = CoconUtils.DeserializeVector3(buffer, ref offset);
         MoveDir = CoconUtils.DeserializeVector3(buffer, ref offset);
         Rotation = CoconUtils.DeserializeQuaternion(buffer, ref offset);
-        MaterialId = CoconUtils.DeserializeByte(buffer, ref offset);
     }
 }
 
@@ -491,7 +500,7 @@ public class PlayerAttackPacketData : SerializablePacketData
 /// Packet sent to all clients with all the score of the just finished game
 /// <value>OpCode => S_LeaderboardPacket</value>
 /// </summary>
-public class LeaderboardData : SerializablePacketData
+public class LeaderboardPacketData : SerializablePacketData
 {
     public override OpCode OpCode => OpCode.S_LeaderboardPacket;
 

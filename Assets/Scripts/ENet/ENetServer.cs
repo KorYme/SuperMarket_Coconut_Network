@@ -134,17 +134,18 @@ public class ENetServer : MessageHandler
         {
             Peer = clientPeer
         });
-        
+
         CoconUtils.SendPacket(clientPeer, new PlayerInitSyncPacketData()
         {
             PlayerId = clientPeer.ID,
             ServerStateType = serverStateMachine.StateType,
-            PlayerStates = PlayersManager.Instance.GetCurrentPlayersStatesData(),
+            PlayersSpawnData = PlayersManager.Instance.GetPlayersSpawnPacketData(),
             ReadyPlayersCount = new ReadyPlayersCountPacketData()
             {
                 NumberOfPlayers = (uint)clientsData.Count,
                 NumberOfReadyPlayers = (uint)clientsData.Sum(kvp => kvp.Value.IsReadyToPlay ? 1 : 0)
-            }
+            },
+            Leaderboard = PlayersManager.Instance.GetLeaderboardData(),
         });
         
         SendPacketToAllPeers(new PlayerConnectionPacketData()

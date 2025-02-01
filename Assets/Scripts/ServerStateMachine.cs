@@ -174,13 +174,8 @@ public class WaitingForPlayersReadyState : ServerPlayerReadyState
     
     private void OnPlayerReadyPacketReceived(PlayerReadyPacketData data)
     {
-        if (!data.IsReady)
-        {
-            // PlaySoundOnAllClients(SoundManager.SoundType.PlayerUnreadySound, false);
-            return;
-        }
-        // PlaySoundOnAllClients(SoundManager.SoundType.PlayerReadySound, false);
-
+        if (!data.IsReady) return;
+        
         if (server.Clients.Count >= NetworkConstants.MINIMUM_PLAYERS_READY 
             && server.Clients.All(kvp => kvp.Value.IsReadyToPlay || (kvp.Key == data.PlayerId && data.IsReady)))
         {
@@ -265,12 +260,7 @@ public class GameRunningState : ServerState
             Player player = PlayersManager.Instance.AddNewPlayer(kvp.Key, kvp.Value.PlayerName);
             if (player)
             {
-                PlayerSpawnPacketData data = new PlayerSpawnPacketData()
-                {
-                    InitialState = player.GetPlayerState(),
-                    PlayerName = kvp.Value.PlayerName,
-                };
-                server.SendPacketToAllPeers(data);
+                server.SendPacketToAllPeers(player.GetPlayerSpawnData());
             }
         }
         timeElapsed = NetworkConstants.GAME_TIME_SECONDS;

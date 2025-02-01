@@ -22,7 +22,7 @@ public class MessageHandler : MonoBehaviour
     public event Action<AddItemToPlayerPacketData> OnAddItemToPlayerPacketReceived;
     public event Action<ItemDepositPacketData> OnItemDepositPacketReceived;
     public event Action<PlayerAttackPacketData> OnPlayerAttackPacketReceived;
-    public event Action<LeaderboardData> OnLeaderboardPacketReceived;
+    public event Action<LeaderboardPacketData> OnLeaderboardPacketReceived;
 
     protected virtual void OnDestroy()
     {

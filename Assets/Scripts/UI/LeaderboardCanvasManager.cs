@@ -39,7 +39,7 @@ public class LeaderboardCanvasManager : BasicManager
         base.OnDestroy();
     }
 
-    public void OnLeaderboardReceived(LeaderboardData data)
+    public void OnLeaderboardReceived(LeaderboardPacketData data)
     {
         for (int i = 0; i < data.PlayerScores.Count; i++)
         {
