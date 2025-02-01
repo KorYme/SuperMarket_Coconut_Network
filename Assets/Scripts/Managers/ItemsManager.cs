@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using AYellowpaper.SerializedCollections;
-using ENet6;
 using UnityEngine;
 
 public class ItemsManager : BasicManager
@@ -12,8 +11,8 @@ public class ItemsManager : BasicManager
 
     public IReadOnlyDictionary<ItemSpawner.ItemType, GameObject> ItemsPrefabs => itemsPrefabs;
 
-    // Temporarily public 
-    public Dictionary<uint, CashRegister> CashRegisters = new Dictionary<uint, CashRegister>();
+    [SerializeField] private List<CashRegister> cashRegistersInScene;
+    private Dictionary<uint, CashRegister> cashRegisters = new Dictionary<uint, CashRegister>();
     
     private int cashRegistersWithOrders;
     private uint lastUpdatedCashRegisterId;
@@ -30,6 +29,11 @@ public class ItemsManager : BasicManager
             return;
         }
         base.Awake();
+        for (int i = 0; i < cashRegistersInScene.Count; i++)
+        {
+            cashRegisters.Add((uint)(i + 1), cashRegistersInScene[i]);
+            cashRegistersInScene[i].CashRegisterId = (uint)(i + 1);
+        }
     }
 
     protected override void OnDestroy()
@@ -65,7 +69,7 @@ public class ItemsManager : BasicManager
 
             if (packet.IsItemCorrect)
             {
-                if (CashRegisters.TryGetValue(packet.CashRegisterRemovedFromId, out CashRegister cash))
+                if (cashRegisters.TryGetValue(packet.CashRegisterRemovedFromId, out CashRegister cash))
                 {
                     cash.ItemToValidateSale = ItemSpawner.ItemType.NONE;
                 }
@@ -84,7 +88,7 @@ public class ItemsManager : BasicManager
     #region SERVER_METHODS
     public void TryDepositItem(uint cashRegisterId, uint playerId)
     {
-        if (CashRegisters.TryGetValue(cashRegisterId, out CashRegister cashRegister))
+        if (cashRegisters.TryGetValue(cashRegisterId, out CashRegister cashRegister))
         {
             if (PlayersManager.Instance.Players.TryGetValue(playerId, out Player player))
             {
@@ -151,8 +155,8 @@ public class ItemsManager : BasicManager
 
     public (uint, ItemSpawner.ItemType) GetRandomCashRegisterAndItem()
     {
-        uint cashRegisterId = (uint)Random.Range(1, CashRegisters.Count + 1);
-        if (CashRegisters.TryGetValue(cashRegisterId, out CashRegister cash)) 
+        uint cashRegisterId = (uint)Random.Range(1, cashRegisters.Count + 1);
+        if (cashRegisters.TryGetValue(cashRegisterId, out CashRegister cash)) 
         {
             if (cash.ItemToValidateSale != ItemSpawner.ItemType.NONE || cash.CashRegisterId == lastUpdatedCashRegisterId)
             {
@@ -184,7 +188,7 @@ public class ItemsManager : BasicManager
     #region SERVER_AND_CLIENT_METHODS
     private void UpdateCashRegister(uint cashRegisterId, ItemSpawner.ItemType newItem)
     {
-        if (CashRegisters.TryGetValue(cashRegisterId, out CashRegister cashRegister))
+        if (cashRegisters.TryGetValue(cashRegisterId, out CashRegister cashRegister))
         {
             cashRegister.ItemToValidateSale = newItem;
         }

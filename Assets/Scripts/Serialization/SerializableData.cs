@@ -285,7 +285,7 @@ public class ServerStateChangePacketData : SerializablePacketData
 
 /// <summary>
 /// Packet sent to all clients when a client clicks on the "Ready" button
-/// <value>OpCode => S_ReadyPlayersCountPacket</value>
+/// <value>OpCode => S_PlayersReadyCountPacket</value>
 /// </summary>
 public class ReadyPlayersCountPacketData : SerializablePacketData
 {
@@ -344,9 +344,9 @@ public class PlayerStatePacketData : SerializablePacketData
 
     // Can contain a maximum of 16 players
     public uint PlayerId { get; set; } // Between 0 and 15
-    public Vector3 Position { get; set; }
-    public Vector3 MoveDir { get; set; }
-    public Quaternion Rotation { get; set; }
+    public Vector3 Position { get; set; } // Can be optimized with a Vector2
+    public Vector3 MoveDir { get; set; } // Can be optimized with a Vector2
+    public Quaternion Rotation { get; set; } // Could be removed and recompute client side
 
     public override void Serialize(List<byte> buffer)
     {
@@ -408,13 +408,15 @@ public class AddItemToCashRegisterPacketData : SerializablePacketData
     public ItemSpawner.ItemType ItemId { get; set; }
     public override void Serialize(List<byte> buffer)
     {
-        CoconUtils.SerializeByte(buffer, (byte)CashRegisterId);
-        CoconUtils.SerializeByte(buffer, (byte)ItemId);
+        Byte value = (byte)(CashRegisterId << 5);
+        value |= (byte)ItemId;
+        CoconUtils.SerializeByte(buffer, value);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
-        CashRegisterId = CoconUtils.DeserializeByte(buffer, ref offset);
-        ItemId = (ItemSpawner.ItemType)CoconUtils.DeserializeByte(buffer, ref offset);
+        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
+        CashRegisterId = (uint)(value >> 5);
+        ItemId = (ItemSpawner.ItemType)(value & 31);
     }
 }
 
@@ -454,20 +456,19 @@ public class ItemDepositPacketData : SerializablePacketData
     public uint CashRegisterRemovedFromId { get; set; }
     public override void Serialize(List<byte> buffer)
     {
-        CoconUtils.SerializeByte(buffer, (byte)PlayerId);
-        Byte boolByte = 0;
+        Byte boolByte = (byte)PlayerId;
         if (IsItemCorrect)
         {
-            boolByte |= 1 << 0;
+            boolByte |= 1 << 4;
         }
         CoconUtils.SerializeByte(buffer, boolByte);
         CoconUtils.SerializeByte(buffer, (byte)CashRegisterRemovedFromId);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
-        PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
         Byte boolByte = CoconUtils.DeserializeByte(buffer, ref offset);
-        IsItemCorrect = (boolByte & (1 << 0)) != 0;
+        PlayerId = (uint)(boolByte & 15);
+        IsItemCorrect = (boolByte & (1 << 4)) != 0;
         CashRegisterRemovedFromId = CoconUtils.DeserializeByte(buffer, ref offset);
     }
 }
@@ -485,14 +486,16 @@ public class PlayerAttackPacketData : SerializablePacketData
 
     public override void Serialize(List<byte> buffer)
     {
-        CoconUtils.SerializeByte(buffer, (byte)AttackingPlayerId);
-        CoconUtils.SerializeByte(buffer, (byte)AttackedPlayerId);
+        Byte value = (byte)(AttackingPlayerId << 4);
+        value |= (byte)AttackedPlayerId;
+        CoconUtils.SerializeByte(buffer, value);
     }
 
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
-        AttackingPlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
-        AttackedPlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
+        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
+        AttackingPlayerId = (uint)(value >> 4);
+        AttackedPlayerId = (uint)(value & 15);
     }
 }
 

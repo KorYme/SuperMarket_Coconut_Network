@@ -3,17 +3,11 @@ using UnityEngine;
 public class CashRegister : MonoBehaviour
 {
     [SerializeField] private ItemSpawner.ItemType itemToValidateSale;
-    [SerializeField] private uint cashRegisterId;
     [SerializeField] private Transform itemSpawnPoint;
     private GameObject item;
 
-
     #region PROPERTIES
-    public uint CashRegisterId
-    {
-        get => cashRegisterId;
-        set => cashRegisterId = value;
-    }
+    public uint CashRegisterId { get; set; }
     public ItemSpawner.ItemType ItemToValidateSale
     {
         get => itemToValidateSale;
@@ -25,17 +19,12 @@ public class CashRegister : MonoBehaviour
     }
     #endregion
 
-    private void Start()
-    {
-        ItemsManager.Instance.CashRegisters.Add(this.CashRegisterId, this);
-    }
-
     private void OnTriggerEnter(Collider other)
     {
         if (other.CompareTag("Player"))
         {
             Player player = other.GetComponent<Player>();
-            player.CurrentCashRegisterId = cashRegisterId;
+            player.CurrentCashRegisterId = CashRegisterId;
         }
     }
 
@@ -44,7 +33,7 @@ public class CashRegister : MonoBehaviour
         if (other.CompareTag("Player"))
         {
             Player player = other.GetComponent<Player>();
-            if (player.CurrentCashRegisterId == cashRegisterId)
+            if (player.CurrentCashRegisterId == CashRegisterId)
             {
                 player.CurrentCashRegisterId = 0;
             }
@@ -56,7 +45,6 @@ public class CashRegister : MonoBehaviour
         if (newItem == ItemSpawner.ItemType.NONE)
         {
             //Delete item
-            
             Destroy(item);
         }
         else
