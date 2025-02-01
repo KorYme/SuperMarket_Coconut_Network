@@ -21,6 +21,8 @@ public class ServerStateMachine
     public ServerStateType StateType { get; private set; }
     private ENetServer server;
     
+    public event Action<ServerStateType, ServerStateType> OnStateChanged;
+    
     // States
     private WaitingForPlayersConnectionState waitingForPlayersConnectionState;
     private WaitingForPlayersReadyState waitingForPlayersReadyState;
@@ -59,6 +61,7 @@ public class ServerStateMachine
             PreviousServerState = oldState,
             CurrentServerState = StateType,
         }, PacketFlags.Reliable);
+        OnStateChanged?.Invoke(oldState, StateType);
         GetState(StateType).StartState(oldState);
         Debug.Log($"Server state changed from {oldState} to {StateType}.");
     }
@@ -75,6 +78,11 @@ public class ServerStateMachine
             _ => throw new ArgumentOutOfRangeException(nameof(state), state, null)
         };
     }
+
+    public void Stop()
+    {
+        OnStateChanged = null;
+    }
 }
 
 public abstract class ServerState
@@ -87,6 +95,35 @@ public abstract class ServerState
     public virtual void Update(float deltaTime){}
 
     public abstract void StopState(ServerStateType nextState);
+}
+
+public abstract class ServerPlayerReadyState : ServerState
+{
+    public override void StartState(ServerStateType previousState)
+    {
+        server.OnClientConnected += UpdateClientsReadyCount;
+        server.OnClientDisconnected += UpdateClientsReadyCount;
+        server.OnPlayerReadyPacketReceived += UpdateClientsReadyCount;
+    }
+
+    public override void StopState(ServerStateType nextState)
+    {
+        server.OnClientConnected -= UpdateClientsReadyCount;
+        server.OnClientDisconnected -= UpdateClientsReadyCount;
+        server.OnPlayerReadyPacketReceived -= UpdateClientsReadyCount;
+    }
+
+    protected void UpdateClientsReadyCount(PlayerReadyPacketData _) => UpdateClientsReadyCount();
+    
+    protected void UpdateClientsReadyCount()
+    {
+        ReadyPlayersCountPacketData playersReadyPacketData = new ReadyPlayersCountPacketData()
+        {
+            NumberOfPlayers = (uint)server.Clients.Count,
+            NumberOfReadyPlayers = (uint)server.Clients.Sum(kvp => kvp.Value.IsReadyToPlay ? 1 : 0),
+        };
+        server.SendPacketToAllPeers(playersReadyPacketData, PacketFlags.Reliable);
+    }
 }
 
 public class WaitingForPlayersConnectionState : ServerState
@@ -116,7 +153,7 @@ public class WaitingForPlayersConnectionState : ServerState
     }
 }
 
-public class WaitingForPlayersReadyState : ServerState
+public class WaitingForPlayersReadyState : ServerPlayerReadyState
 {
     public WaitingForPlayersReadyState(ENetServer serverRef, ServerStateMachine stateMachineRef)
     {
@@ -126,16 +163,8 @@ public class WaitingForPlayersReadyState : ServerState
 
     public override void StartState(ServerStateType previousState)
     {
-        if (previousState != ServerStateType.LaunchingGame)
-        {
-            foreach (var kvp in server.Clients)
-            {
-                kvp.Value.IsReadyToPlay = false;
-            }
-        }
         server.OnClientDisconnected += OnClientDisconnected;
         server.OnPlayerReadyPacketReceived += OnPlayerReadyPacketReceived;
-        server.PlaySoundOnAllClients(SoundManager.SoundType.LobbyMusic, false, true);
     }
 
     public override void StopState(ServerStateType nextState)
@@ -148,15 +177,10 @@ public class WaitingForPlayersReadyState : ServerState
     {
         if (!data.IsReady)
         {
-            server.Clients[data.PlayerId].IsReadyToPlay = false;
-            server.UpdateClientsReadyCount();
-            server.PlaySoundOnAllClients(SoundManager.SoundType.PlayerUnreadySound, false);
+            // PlaySoundOnAllClients(SoundManager.SoundType.PlayerUnreadySound, false);
             return;
         }
-
-        server.Clients[data.PlayerId].IsReadyToPlay = true;
-        server.UpdateClientsReadyCount();
-        server.PlaySoundOnAllClients(SoundManager.SoundType.PlayerReadySound, false);
+        // PlaySoundOnAllClients(SoundManager.SoundType.PlayerReadySound, false);
 
         if (server.Clients.Count >= NetworkConstants.MINIMUM_PLAYERS_READY 
             && server.Clients.All(kvp => kvp.Value.IsReadyToPlay || (kvp.Key == data.PlayerId && data.IsReady)))
@@ -174,7 +198,7 @@ public class WaitingForPlayersReadyState : ServerState
     }
 }
 
-public class LaunchingGameState : ServerState
+public class LaunchingGameState : ServerPlayerReadyState
 {
     private float timeElapsed;
     
@@ -188,12 +212,12 @@ public class LaunchingGameState : ServerState
     {
         server.OnClientDisconnected += OnClientDisconnected;
         server.OnPlayerReadyPacketReceived += OnPlayerReadyPacket;
-        server.PlaySoundOnAllClients(SoundManager.SoundType.AllPlayersReadySound, true);
         timeElapsed = NetworkConstants.LAUNCHING_TIME_SECONDS;
     }
 
     public override void Update(float deltaTime)
     {
+        base.Update(deltaTime);
         timeElapsed -= deltaTime;
         if (timeElapsed < 0)
         {
@@ -219,9 +243,6 @@ public class LaunchingGameState : ServerState
     {
         if (!data.IsReady)
         {
-            server.Clients[data.PlayerId].IsReadyToPlay = false;
-            server.UpdateClientsReadyCount();
-            server.PlaySoundOnAllClients(SoundManager.SoundType.PlayerCanceledLaunchSound, false);
             stateMachine.ChangeState(ServerStateType.WaitingForPlayersReady);
         }
     }
@@ -229,6 +250,8 @@ public class LaunchingGameState : ServerState
 
 public class GameRunningState : ServerState
 {
+    private float timeElapsed;
+    
     public GameRunningState(ENetServer serverRef, ServerStateMachine stateMachineRef)
     {
         server = serverRef;
@@ -251,13 +274,22 @@ public class GameRunningState : ServerState
                 server.SendPacketToAllPeers(data, PacketFlags.Reliable);
             }
         }
-        server.PlaySoundOnAllClients(SoundManager.SoundType.GameMusic, true);
+        timeElapsed = NetworkConstants.GAME_TIME_SECONDS;
         ItemsManager.Instance.AddCashRegisterItemDependingOnPlayersNumber();
+    }
+
+    public override void Update(float deltaTime)
+    {
+        base.Update(deltaTime);
+        timeElapsed -= deltaTime;
+        if (timeElapsed < 0)
+        {
+            stateMachine.ChangeState(ServerStateType.GameEnded);
+        }
     }
 
     public override void StopState(ServerStateType nextState)
     {
-        
     }
 }
 
@@ -275,10 +307,12 @@ public class GameEndedState : ServerState
     {
         PlayersManager.Instance.SendLeaderboardData();
         PlayersManager.Instance.DespawnAllPlayers();
+        timeElapsed = NetworkConstants.END_GAME_TIME_SECONDS;
     }
 
     public override void Update(float deltaTime)
     {
+        base.Update(deltaTime);
         timeElapsed -= deltaTime;
         if (timeElapsed <= 0)
         {

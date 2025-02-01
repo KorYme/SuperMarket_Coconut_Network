@@ -43,7 +43,7 @@ public class ItemsManager : BasicManager
 
     #region CLIENT_METHODS
 
-    public void AddItemToPlayer(ItemSpawnPacketData packet)
+    public void AddOnAddItemToPlayer(AddItemToPlayerPacketData packet)
     {
         if (PlayersManager.Instance.Players.TryGetValue(packet.PlayerId, out Player player))
         {
@@ -179,7 +179,7 @@ public class ItemsManager : BasicManager
             player.CurrentItemType = type;
         }
 
-        ItemSpawnPacketData packet = new ItemSpawnPacketData()
+        AddItemToPlayerPacketData packet = new AddItemToPlayerPacketData()
         {
             PlayerId = playerId,
             ItemId = type

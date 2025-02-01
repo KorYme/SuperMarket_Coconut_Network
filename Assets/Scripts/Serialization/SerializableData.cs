@@ -9,23 +9,28 @@ using UnityEngine;
 /// </summary>
 public enum OpCode : UInt16
 {
-    SC_DebugString = 0x0000,
-    S_PlayerStatePacket = 0x0001,
-    S_UpdatePlayersStatesPacket = 0x0002,
-    C_PlayerInputsPacket = 0x0003,
-    S_PlayersSpawnPacket = 0x0004,
-    S_PlayerConnectionPacket = 0x0005,
-    S_PlayerDisconnectionPacket = 0x0006,
-    S_ItemSpawnPacket = 0x0007,
-    S_ItemDepositPacket = 0x0008,
-    S_AddItemToCashRegisterPacket = 0x0009,
-    C_PlayerReadyPacket = 0x000A,
-    S_ServerStateChangePacket = 0x000B,
-    S_PlayerAttackPacket = 0x000C,
-    C_PlayerNamePacket = 0x000D,
-    S_ReadyPlayersCountPacket = 0x000E,
-    S_LeaderboardPacket = 0x000F,
-    S_PlaySoundPacket = 0x0010,
+    // Can be sent by both part
+    SC_DebugStringPacket = 0x0000,
+    
+    // Sent by client part
+    C_PlayerNamePacket = 0x0100,
+    C_PlayerReadyPacket = 0x0101,
+    C_PlayerInputsPacket = 0x0102,
+    
+    // Sent by server part
+    S_PlayerInitSyncPacket = 0x0200,
+    S_PlayerConnectionPacket = 0x0201,
+    S_PlayerDisconnectionPacket = 0x0202,
+    S_ServerStateChangePacket = 0x0203,
+    S_ReadyPlayersCountPacket = 0x0204,
+    S_PlayerSpawnPacket = 0x0205,
+    S_PlayerStatePacket = 0x0206,
+    S_UpdatePlayersStatesPacket = 0x0207,
+    S_AddItemToCashRegisterPacket = 0x0208,
+    S_AddItemToPlayerPacket = 0x0209,
+    S_ItemDepositPacket = 0x020A,
+    S_PlayerAttackPacket = 0x020B,
+    S_LeaderboardPacket = 0x020C,
 }
 
 public abstract class SerializablePacketData
@@ -36,9 +41,15 @@ public abstract class SerializablePacketData
     public abstract void Deserialize(List<byte> buffer, ref int offset);
 }
 
+#region SHARED_PACKETS
+
+/// <summary>
+/// Simple debug packet with a string
+/// <value>OpCode => SC_DebugString</value>
+/// </summary>
 public class DebugStringPacketData : SerializablePacketData
 {
-    public override OpCode OpCode => OpCode.SC_DebugString;
+    public override OpCode OpCode => OpCode.SC_DebugStringPacket;
 
     public string DebugString { get; set; }
     
@@ -53,64 +64,65 @@ public class DebugStringPacketData : SerializablePacketData
     }
 }
 
-public class PlayerStatePacketData : SerializablePacketData
-{
-    public override OpCode OpCode => OpCode.S_PlayerStatePacket;
+#endregion
 
-    // Can contain a maximum of 16 players
-    public uint PlayerId { get; set; } // Between 0 and 15
-    public Vector3 Position { get; set; }
-    public Vector3 MoveDir { get; set; }
-    public Quaternion Rotation { get; set; }
-    public uint MaterialId { get; set; }
+#region FROM_CLIENT_PACKETS
+
+/// <summary>
+/// Packet sent by a client after connection to set up its name
+/// <value>OpCode => C_PlayerNamePacket</value>
+/// </summary>
+public class PlayerNamePacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.C_PlayerNamePacket;
+
+    public uint PlayerID { get; set; }
+    public string PlayerName { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {
-        CoconUtils.SerializeByte(buffer, (byte)PlayerId);
-        CoconUtils.SerializeVector3(buffer, Position);
-        CoconUtils.SerializeVector3(buffer, MoveDir);
-        CoconUtils.SerializeQuaternion(buffer, Rotation);
-        CoconUtils.SerializeByte(buffer, (byte)MaterialId);
+        CoconUtils.SerializeByte(buffer, (byte)PlayerID);
+        CoconUtils.SerializeString(buffer, PlayerName);
     }
+
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
-        PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
-        Position = CoconUtils.DeserializeVector3(buffer, ref offset);
-        MoveDir = CoconUtils.DeserializeVector3(buffer, ref offset);
-        Rotation = CoconUtils.DeserializeQuaternion(buffer, ref offset);
-        MaterialId = CoconUtils.DeserializeByte(buffer, ref offset);
+        PlayerID = CoconUtils.DeserializeByte(buffer, ref offset);
+        PlayerName = CoconUtils.DeserializeString(buffer, ref offset);
     }
 }
 
-public class UpdatePlayersStatesPacketData : SerializablePacketData
+/// <summary>
+/// Packet sent by a client when it clicks on the "Ready" button
+/// <value>OpCode => C_PlayerReadyPacket</value>
+/// </summary>
+public class PlayerReadyPacketData : SerializablePacketData
 {
-    public override OpCode OpCode => OpCode.S_UpdatePlayersStatesPacket;
+    public override OpCode OpCode => OpCode.C_PlayerReadyPacket;
     
-    // Can contain a maximum of 16 players
-    public List<PlayerStatePacketData> InitialStates { get; set; } = new List<PlayerStatePacketData>();
-
+    public uint PlayerId { get; set; }
+    public bool IsReady { get; set; }
+    
     public override void Serialize(List<byte> buffer)
     {
-        byte numberOfStates = (byte)InitialStates.Count;
-        CoconUtils.SerializeByte(buffer, numberOfStates);
-        for (int i = 0; i < numberOfStates; i++)
-        {
-            InitialStates[i].Serialize(buffer);
-        }
+        Byte value = (byte)((byte)PlayerId << 4);
+        if (IsReady)
+            value |= 1 << 3;
+        CoconUtils.SerializeByte(buffer, value);
     }
+    
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
-        byte numberOfStates = CoconUtils.DeserializeByte(buffer, ref offset);
-        InitialStates = new List<PlayerStatePacketData>();
-        for (int i = 0; i < numberOfStates; i++)
-        {
-            PlayerStatePacketData statePacket = new PlayerStatePacketData();
-            statePacket.Deserialize(buffer, ref offset);
-            InitialStates.Add(statePacket);
-        }
+        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
+        PlayerId = (uint)(value >> 4);
+        IsReady = (value & (1 << 3)) != 0;
     }
 }
 
+/// <summary>
+/// Packet sent by a client with all its inputs
+/// <value>OpCode => C_PlayerInputsPacket</value>
+/// </summary>
 public class PlayerInputPacketData : SerializablePacketData
 {
     public override OpCode OpCode => OpCode.C_PlayerInputsPacket;
@@ -152,31 +164,17 @@ public class PlayerInputPacketData : SerializablePacketData
     }
 }
 
-public class PlayerSpawnPacketData : SerializablePacketData
-{
-    public override OpCode OpCode => OpCode.S_PlayersSpawnPacket;
-    
-    public PlayerStatePacketData InitialState { get; set; }
-    public string PlayerName { get; set; }
+#endregion
 
-    public override void Serialize(List<byte> buffer)
-    {
-        InitialState.Serialize(buffer);
-        CoconUtils.SerializeString(buffer, PlayerName);
-    }
-    
-    public override void Deserialize(List<byte> buffer, ref int offset)
-    {
-        PlayerStatePacketData statePacket = new PlayerStatePacketData();
-        statePacket.Deserialize(buffer, ref offset);
-        InitialState = statePacket;
-        PlayerName = CoconUtils.DeserializeString(buffer, ref offset);
-    }
-}
+#region FROM_SERVER_PACKETS
 
-public class PlayerConnectionPacketData : SerializablePacketData
+/// <summary>
+/// Packet sent after a client has been connected to server to give its playerId and other data to sync it with server state
+/// <value>OpCode => S_PlayerInitSyncPacket</value>
+/// </summary>
+public class PlayerInitSyncPacketData : SerializablePacketData
 {
-    public override OpCode OpCode => OpCode.S_PlayerConnectionPacket;
+    public override OpCode OpCode => OpCode.S_PlayerInitSyncPacket;
     
     public uint PlayerId { get; set; }
     public ServerStateType ServerStateType { get; set; }
@@ -196,6 +194,31 @@ public class PlayerConnectionPacketData : SerializablePacketData
     }
 }
 
+/// <summary>
+/// Packet sent to all clients when an other client connected to server
+/// <value>OpCode => S_PlayerConnectionPacket</value>
+/// </summary>
+public class PlayerConnectionPacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.S_PlayerConnectionPacket;
+    
+    public uint PlayerId { get; set; }
+
+    public override void Serialize(List<byte> buffer)
+    {
+        CoconUtils.SerializeByte(buffer, (byte)PlayerId);
+    }
+    
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
+    }
+}
+
+/// <summary>
+/// Packet sent to all clients when an other client disconnected from server
+/// <value>OpCode => S_PlayerDisconnectionPacket</value>
+/// </summary>
 public class PlayerDisconnectionPacketData : SerializablePacketData
 {
     public override OpCode OpCode => OpCode.S_PlayerDisconnectionPacket;
@@ -213,12 +236,180 @@ public class PlayerDisconnectionPacketData : SerializablePacketData
     }
 }
 
-public class ItemSpawnPacketData : SerializablePacketData
+/// <summary>
+/// Packet sent to all clients when the server enters a new state
+/// <value>OpCode => S_ServerStateChangePacket</value>
+/// </summary>
+public class ServerStateChangePacketData : SerializablePacketData
 {
-    public override OpCode OpCode => OpCode.S_ItemSpawnPacket;
+    public override OpCode OpCode => OpCode.S_ServerStateChangePacket;
+    
+    public ServerStateType PreviousServerState { get; set; }
+    
+    public ServerStateType CurrentServerState { get; set; }
+    
+    public override void Serialize(List<byte> buffer)
+    {
+        Byte value = (byte)((byte)PreviousServerState << 4);
+        value |= (byte)CurrentServerState;
+        CoconUtils.SerializeByte(buffer, value);
+    }
+    
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
+        PreviousServerState = (ServerStateType)(value >> 4);
+        CurrentServerState = (ServerStateType)(value & 15);
+    }
+}
+
+/// <summary>
+/// Packet sent to all clients when a client clicks on the "Ready" button
+/// <value>OpCode => S_ReadyPlayersCountPacket</value>
+/// </summary>
+public class ReadyPlayersCountPacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.S_ReadyPlayersCountPacket;
+    public uint NumberOfPlayers { get; set; }
+    public uint NumberOfReadyPlayers { get; set; }
+    public override void Serialize(List<byte> buffer)
+    {
+        // 4 bits for the number of players, 4 bits for the number of ready players
+        Byte value = (byte)((byte)NumberOfPlayers << 4);
+        value |= (byte)NumberOfReadyPlayers;
+        CoconUtils.SerializeByte(buffer, value);
+    }
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
+        NumberOfPlayers = (uint)(value >> 4);
+        NumberOfReadyPlayers = (uint)(value & 15);
+    }
+}
+
+/// <summary>
+/// Packet sent to all clients used to spawn a new player on client side with its initial state
+/// <value>OpCode => S_PlayersSpawnPacket</value>
+/// </summary>
+public class PlayerSpawnPacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.S_PlayerSpawnPacket;
+    
+    public string PlayerName { get; set; }
+    public PlayerStatePacketData InitialState { get; set; }
+
+    public override void Serialize(List<byte> buffer)
+    {
+        CoconUtils.SerializeString(buffer, PlayerName);
+        InitialState.Serialize(buffer);
+    }
+    
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        PlayerName = CoconUtils.DeserializeString(buffer, ref offset);
+        InitialState = new PlayerStatePacketData();
+        InitialState.Deserialize(buffer, ref offset);
+    }
+}
+
+/// <summary>
+/// Packet sent with all state data for a single player
+/// <value>OpCode => S_PlayerStatePacket</value>
+/// </summary>
+public class PlayerStatePacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.S_PlayerStatePacket;
+
+    // Can contain a maximum of 16 players
+    public uint PlayerId { get; set; } // Between 0 and 15
+    public Vector3 Position { get; set; }
+    public Vector3 MoveDir { get; set; }
+    public Quaternion Rotation { get; set; }
+    public uint MaterialId { get; set; }
+
+    public override void Serialize(List<byte> buffer)
+    {
+        CoconUtils.SerializeByte(buffer, (byte)PlayerId);
+        CoconUtils.SerializeVector3(buffer, Position);
+        CoconUtils.SerializeVector3(buffer, MoveDir);
+        CoconUtils.SerializeQuaternion(buffer, Rotation);
+        CoconUtils.SerializeByte(buffer, (byte)MaterialId);
+    }
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        PlayerId = CoconUtils.DeserializeByte(buffer, ref offset);
+        Position = CoconUtils.DeserializeVector3(buffer, ref offset);
+        MoveDir = CoconUtils.DeserializeVector3(buffer, ref offset);
+        Rotation = CoconUtils.DeserializeQuaternion(buffer, ref offset);
+        MaterialId = CoconUtils.DeserializeByte(buffer, ref offset);
+    }
+}
+
+/// <summary>
+/// Packet sent to all clients with state data for all players
+/// <value>OpCode => S_UpdatePlayersStatesPacket</value>
+/// </summary>
+public class UpdatePlayersStatesPacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.S_UpdatePlayersStatesPacket;
+    
+    // Can contain a maximum of 16 players
+    public List<PlayerStatePacketData> States { get; set; } = new List<PlayerStatePacketData>();
+
+    public override void Serialize(List<byte> buffer)
+    {
+        byte numberOfStates = (byte)States.Count;
+        CoconUtils.SerializeByte(buffer, numberOfStates);
+        for (int i = 0; i < numberOfStates; i++)
+        {
+            States[i].Serialize(buffer);
+        }
+    }
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        byte numberOfStates = CoconUtils.DeserializeByte(buffer, ref offset);
+        States = new List<PlayerStatePacketData>();
+        for (int i = 0; i < numberOfStates; i++)
+        {
+            PlayerStatePacketData statePacket = new PlayerStatePacketData();
+            statePacket.Deserialize(buffer, ref offset);
+            States.Add(statePacket);
+        }
+    }
+}
+
+/// <summary>
+/// Packet sent to all clients when an item spawns on a cashregister
+/// <value>OpCode => S_AddItemToCashRegisterPacket</value>
+/// </summary>
+public class AddItemToCashRegisterPacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.S_AddItemToCashRegisterPacket;
+    public uint CashRegisterId { get; set; }
+    public ItemSpawner.ItemType ItemId { get; set; }
+    public override void Serialize(List<byte> buffer)
+    {
+        CoconUtils.SerializeByte(buffer, (byte)CashRegisterId);
+        CoconUtils.SerializeByte(buffer, (byte)ItemId);
+    }
+    public override void Deserialize(List<byte> buffer, ref int offset)
+    {
+        CashRegisterId = CoconUtils.DeserializeByte(buffer, ref offset);
+        ItemId = (ItemSpawner.ItemType)CoconUtils.DeserializeByte(buffer, ref offset);
+    }
+}
+
+/// <summary>
+/// Packet sent to all clients when a player has taken an item on a stand
+/// <value>OpCode => S_AddItemToPlayerPacket</value>
+/// </summary>
+public class AddItemToPlayerPacketData : SerializablePacketData
+{
+    public override OpCode OpCode => OpCode.S_AddItemToPlayerPacket;
 
     public uint PlayerId { get; set; }
     public ItemSpawner.ItemType ItemId { get; set; }
+    
     public override void Serialize(List<byte> buffer)
     {
         CoconUtils.SerializeByte(buffer, (byte)PlayerId);
@@ -232,6 +423,10 @@ public class ItemSpawnPacketData : SerializablePacketData
     }
 }
 
+/// <summary>
+/// Packet sent to all clients when a player deliver an item to a cashregister
+/// <value>OpCode => S_ItemDepositPacket</value>
+/// </summary>
 public class ItemDepositPacketData : SerializablePacketData
 {
     public override OpCode OpCode => OpCode.S_ItemDepositPacket;
@@ -258,69 +453,10 @@ public class ItemDepositPacketData : SerializablePacketData
     }
 }
 
-public class AddItemToCashRegisterPacketData : SerializablePacketData
-{
-    public override OpCode OpCode => OpCode.S_AddItemToCashRegisterPacket;
-    public uint CashRegisterId { get; set; }
-    public ItemSpawner.ItemType ItemId { get; set; }
-    public override void Serialize(List<byte> buffer)
-    {
-        CoconUtils.SerializeByte(buffer, (byte)CashRegisterId);
-        CoconUtils.SerializeByte(buffer, (byte)ItemId);
-    }
-    public override void Deserialize(List<byte> buffer, ref int offset)
-    {
-        CashRegisterId = CoconUtils.DeserializeByte(buffer, ref offset);
-        ItemId = (ItemSpawner.ItemType)CoconUtils.DeserializeByte(buffer, ref offset);
-    }
-}
-
-public class PlayerReadyPacketData : SerializablePacketData
-{
-    public override OpCode OpCode => OpCode.C_PlayerReadyPacket;
-    
-    public uint PlayerId { get; set; }
-    public bool IsReady { get; set; }
-    
-    public override void Serialize(List<byte> buffer)
-    {
-        Byte value = (byte)((byte)PlayerId << 4);
-        if (IsReady)
-            value |= 1 << 3;
-        CoconUtils.SerializeByte(buffer, value);
-    }
-    
-    public override void Deserialize(List<byte> buffer, ref int offset)
-    {
-        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
-        PlayerId = (uint)(value >> 4);
-        IsReady = (value & (1 << 3)) != 0;
-    }
-}
-
-public class ServerStateChangePacketData : SerializablePacketData
-{
-    public override OpCode OpCode => OpCode.S_ServerStateChangePacket;
-    
-    public ServerStateType PreviousServerState { get; set; }
-    
-    public ServerStateType CurrentServerState { get; set; }
-    
-    public override void Serialize(List<byte> buffer)
-    {
-        Byte value = (byte)((byte)PreviousServerState << 4);
-        value |= (byte)CurrentServerState;
-        CoconUtils.SerializeByte(buffer, value);
-    }
-    
-    public override void Deserialize(List<byte> buffer, ref int offset)
-    {
-        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
-        PreviousServerState = (ServerStateType)(value >> 4);
-        CurrentServerState = (ServerStateType)(value & 15);
-    }
-}
-
+/// <summary>
+/// Packet sent to all clients when a players attacks an other player, making them switch items
+/// <value>OpCode => S_PlayerAttackPacket</value>
+/// </summary>
 public class PlayerAttackPacketData : SerializablePacketData
 {
     public override OpCode OpCode => OpCode.S_PlayerAttackPacket;
@@ -341,46 +477,10 @@ public class PlayerAttackPacketData : SerializablePacketData
     }
 }
 
-public class PlayerNamePacketData : SerializablePacketData
-{
-    public override OpCode OpCode => OpCode.C_PlayerNamePacket;
-
-    public uint PlayerID { get; set; }
-    public string PlayerName { get; set; }
-
-    public override void Serialize(List<byte> buffer)
-    {
-        CoconUtils.SerializeByte(buffer, (byte)PlayerID);
-        CoconUtils.SerializeString(buffer, PlayerName);
-    }
-
-    public override void Deserialize(List<byte> buffer, ref int offset)
-    {
-        PlayerID = CoconUtils.DeserializeByte(buffer, ref offset);
-        PlayerName = CoconUtils.DeserializeString(buffer, ref offset);
-    }
-}
-
-public class ReadyPlayersCountPacketData : SerializablePacketData
-{
-    public override OpCode OpCode => OpCode.S_ReadyPlayersCountPacket;
-    public uint NumberOfPlayers { get; set; }
-    public uint NumberOfReadyPlayers { get; set; }
-    public override void Serialize(List<byte> buffer)
-    {
-        // 4 bits for the number of players, 4 bits for the number of ready players
-        Byte value = (byte)((byte)NumberOfPlayers << 4);
-        value |= (byte)NumberOfReadyPlayers;
-        CoconUtils.SerializeByte(buffer, value);
-    }
-    public override void Deserialize(List<byte> buffer, ref int offset)
-    {
-        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
-        NumberOfPlayers = (uint)(value >> 4);
-        NumberOfReadyPlayers = (uint)(value & 15);
-    }
-}
-
+/// <summary>
+/// Packet sent to all clients with all the score of the just finished game
+/// <value>OpCode => S_LeaderboardPacket</value>
+/// </summary>
 public class LeaderboardData : SerializablePacketData
 {
     public override OpCode OpCode => OpCode.S_LeaderboardPacket;
@@ -413,27 +513,4 @@ public class LeaderboardData : SerializablePacketData
     }
 }
 
-public class PlaySoundPacketData : SerializablePacketData
-{
-    public override OpCode OpCode => OpCode.S_PlaySoundPacket;
-    public SoundManager.SoundType SoundType { get; set; }
-    public bool ShouldStopOtherSounds { get; set; }
-    public bool ShouldLoop { get; set; }
-    public override void Serialize(List<byte> buffer)
-    {
-        Byte value = (byte)((byte)SoundType << 4);
-        if (ShouldStopOtherSounds)
-            value |= 1 << 3;
-        if (ShouldLoop)
-            value |= 1 << 2;
-        CoconUtils.SerializeByte(buffer, value);
-
-    }
-    public override void Deserialize(List<byte> buffer, ref int offset)
-    {
-        Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
-        SoundType = (SoundManager.SoundType)(uint)(value >> 4);
-        ShouldStopOtherSounds = (value & (1 << 3)) != 0;
-        ShouldLoop = (value & (1 << 2)) != 0;
-    }
-}
+#endregion

@@ -10,7 +10,6 @@ public class ENetServer : MessageHandler
 {
     public class ClientData
     {
-        // public uint PeerId { get; set; }
         public Peer Peer { get; set; }
         public string PlayerName { get; set; }
         public bool IsReadyToPlay { get; set; }
@@ -51,6 +50,7 @@ public class ENetServer : MessageHandler
         OnClientConnected = null;
         OnClientDisconnected = null;
         OnPlayerInputPacketApplied = null;
+        serverStateMachine?.Stop();
     }
 
     public bool StartServer()
@@ -88,6 +88,7 @@ public class ENetServer : MessageHandler
         
         // Creating state machine
         serverStateMachine = new ServerStateMachine(this);
+        serverStateMachine.OnStateChanged += OnStateChanged;
         return isRunning;
     }
 
@@ -126,24 +127,23 @@ public class ENetServer : MessageHandler
         {
             Debug.LogError($"Failed to add player {clientPeer.ID}, it already exists.");
         }
+        
         Debug.Log($"Client connected: ID {clientPeer.ID}");
         clientsData.Add(clientPeer.ID, new ClientData()
         {
-            // PeerId = clientPeer.ID, 
             Peer = clientPeer
         });
-
+        
+        CoconUtils.SendPacket(clientPeer, new PlayerInitSyncPacketData()
         {
-            PlayerConnectionPacketData data = new PlayerConnectionPacketData()
-            {
-                PlayerId = clientPeer.ID,
-                ServerStateType = serverStateMachine.StateType,
-            };
-            CoconUtils.SendPacket(clientPeer, data, PacketFlags.Reliable);
-        }
-
-        UpdateClientsReadyCount();
-        PlaySoundOnAllClients(SoundManager.SoundType.ConnectSound, false);
+            PlayerId = clientPeer.ID,
+            ServerStateType = serverStateMachine.StateType,
+        }, PacketFlags.Reliable);
+        
+        SendPacketToAllPeers(new PlayerConnectionPacketData()
+        {
+            PlayerId = clientPeer.ID,
+        }, PacketFlags.Reliable);
 
         OnClientConnected?.Invoke();
     }
@@ -154,16 +154,10 @@ public class ENetServer : MessageHandler
         clientsData.Remove(clientPeer.ID);
         PlayersManager.Instance.TryRemovePlayer(clientPeer.ID);
         
+        SendPacketToAllPeers(new PlayerDisconnectionPacketData()
         {
-            PlayerDisconnectionPacketData data = new PlayerDisconnectionPacketData()
-            {
-                PlayerId = clientPeer.ID,
-            };
-            SendPacketToAllPeers(data, PacketFlags.Reliable);
-        }
-
-        UpdateClientsReadyCount();
-        PlaySoundOnAllClients(SoundManager.SoundType.DisconnectSound, false);
+            PlayerId = clientPeer.ID,
+        }, PacketFlags.Reliable);
 
         OnClientDisconnected?.Invoke();
     }
@@ -206,6 +200,31 @@ public class ENetServer : MessageHandler
             clientData.IsReadyToPlay = data.IsReady;
         }
     }
+    
+    
+    private void OnStateChanged(ServerStateType oldState, ServerStateType currentState)
+    {
+        switch (currentState)
+        {
+            case ServerStateType.WaitingForPlayersConnection:
+                break;
+            case ServerStateType.WaitingForPlayersReady:
+                if (oldState == ServerStateType.LaunchingGame) break;
+                foreach (var kvp in clientsData)
+                {
+                    kvp.Value.IsReadyToPlay = false;
+                }
+                break;
+            case ServerStateType.LaunchingGame:
+                break;
+            case ServerStateType.GameRunning:
+                break;
+            case ServerStateType.GameEnded:
+                break;
+            default:
+                throw new ArgumentOutOfRangeException(nameof(currentState), currentState, null);
+        }
+    }
 
     public void ApplyInputFromBuffer()
     {
@@ -245,35 +264,5 @@ public class ENetServer : MessageHandler
             }
             OnPlayerInputPacketApplied?.Invoke(data);
         }
-    }
-
-    public void UpdateClientsReadyCount()
-    {
-        uint readyPlayersCount = 0;
-        foreach (ClientData client in clientsData.Values)
-        {
-            if (client.IsReadyToPlay)
-            {
-                readyPlayersCount++;
-            }
-        }
-
-        ReadyPlayersCountPacketData playersReadyPacketData = new ReadyPlayersCountPacketData()
-        {
-            NumberOfPlayers = (uint)clientsData.Count,
-            NumberOfReadyPlayers = readyPlayersCount
-        };
-        SendPacketToAllPeers(playersReadyPacketData, PacketFlags.Reliable);
-    }
-
-    public void PlaySoundOnAllClients(SoundManager.SoundType soundType, bool shouldStopOtherSounds, bool shouldLoop = false)
-    {
-        PlaySoundPacketData soundData = new PlaySoundPacketData()
-        {
-            SoundType = soundType,
-            ShouldStopOtherSounds = shouldStopOtherSounds,
-            ShouldLoop = shouldLoop
-        };
-        SendPacketToAllPeers(soundData, PacketFlags.Reliable);
     }
 }

@@ -2,7 +2,7 @@ using DefaultNamespace;
 using UnityEngine;
 
 /// <summary>
-/// Class used to bind functions from the game to the ENetClient
+/// Class used to bind functions from the client game to the ENetClient
 /// These calls are not made in EnetClient to split network logic from game logic and keep the ENetClient as clear as possible
 /// </summary>
 public class ClientTickingManager : TickingManager
@@ -14,24 +14,31 @@ public class ClientTickingManager : TickingManager
     {
         base.OnEnable();
         
-        client.OnUpdatePlayersPositionPacketReceived += PlayersManager.Instance.UpdatePlayersStates;
+        // PlayersManager
+        client.OnUpdatePlayersStatesPacketReceived += PlayersManager.Instance.OnUpdatePlayersStates;
         client.OnPlayerSpawnPacketReceived += PlayersManager.Instance.SpawnNewPlayer;
-        client.OnPlayerDisconnectPacketReceived += PlayersManager.Instance.RemovePlayer;
+        client.OnPlayerDisconnectionPacketReceived += PlayersManager.Instance.RemovePlayer;
         client.OnPlayerAttackPacketReceived += PlayersManager.Instance.AttackPlayer;
         client.OnServerStateChangePacketReceived += PlayersManager.Instance.OnServerStateChanged;
         
-        client.OnItemSpawnPacketReceived += ItemsManager.Instance.AddItemToPlayer;
+        // ItemsManager
+        client.OnAddItemToPlayerPacketReceived += ItemsManager.Instance.AddOnAddItemToPlayer;
         client.OnItemDepositPacketReceived += ItemsManager.Instance.DestroyPlayerItemAndAssignScore;
         client.OnAddItemToCashRegisterPacketReceived += ItemsManager.Instance.AddItemToCashRegister;
 
-        client.OnPlayerConnectPacketReceived += ReadyCanvasManager.Instance.Init;
+        // ReadyCanvasManager
+        client.OnPlayerInitSyncPacketReceived += ReadyCanvasManager.Instance.OnPlayerInitSync;
         client.OnServerStateChangePacketReceived += ReadyCanvasManager.Instance.OnUpdateServerStatePacket;
         client.OnReadyPlayersCountPacketReceived += ReadyCanvasManager.Instance.OnPlayerReadyPacketReceived;
         
+        // TimerCanvasManager
         client.OnServerStateChangePacketReceived += TimerCanvasManager.Instance.OnServerStateUpdate;
 
-        client.OnPlaySoundPacketReceived += SoundManager.Instance.PlaySound;
+        // SoundManager
+        client.OnPlayerConnectionPacketReceived += SoundManager.Instance.OnPlayerConnected;
+        client.OnPlayerDisconnectionPacketReceived += SoundManager.Instance.OnPlayerDisconnected;
 
+        // LeaderboardCanvasManager
         client.OnServerStateChangePacketReceived += LeaderboardCanvasManager.Instance.OnServerStateChanged;
         client.OnLeaderboardPacketReceived += LeaderboardCanvasManager.Instance.OnLeaderboardReceived;
     }

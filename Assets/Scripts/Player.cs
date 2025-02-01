@@ -67,8 +67,9 @@ public class Player : MonoBehaviour
         {
             lastAttackTime = Time.time; // Update the last attack time
             float attackRadius = 0.7f;
-            Collider[] hitColliders = Physics.OverlapSphere(transform.position, attackRadius);
-            foreach (var hitCollider in hitColliders)
+            Collider[] hitColliders = new Collider[0];
+            if (Physics.OverlapSphereNonAlloc(transform.position, attackRadius, hitColliders) <= 0) return;
+            foreach (Collider hitCollider in hitColliders)
             {
                 Player otherPlayer = hitCollider.GetComponent<Player>();
                 if (otherPlayer && otherPlayer.PlayerID != PlayerID)

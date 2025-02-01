@@ -56,18 +56,18 @@ public class ENetClient : MessageHandler
         if (enetHost != null)
             enetHost.Dispose();
 
-        void OnConnectionWithServer(PlayerConnectionPacketData data)
+        void OnConnectionWithServer(PlayerInitSyncPacketData data)
         {
-            OnPlayerConnectPacketReceived -= OnConnectionWithServer;
+            OnPlayerInitSyncPacketReceived -= OnConnectionWithServer;
             ClientID = data.PlayerId;
             Debug.Log($"Client connected with {ClientID}");
             SendPacket(new PlayerNamePacketData()
             {
+                PlayerID = ClientID,
                 PlayerName = playerName,
-                PlayerID = ClientID
             }, PacketFlags.Reliable);
         }
-        OnPlayerConnectPacketReceived += OnConnectionWithServer;
+        OnPlayerInitSyncPacketReceived += OnConnectionWithServer;
         
         enetHost = new Host();
         enetHost.Create(AddressType.Any,1, 0);

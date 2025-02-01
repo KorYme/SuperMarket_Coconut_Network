@@ -2,7 +2,7 @@ using ENet6;
 using UnityEngine;
 
 /// <summary>
-/// Class used to bind functions from the game to the ENetServer
+/// Class used to bind functions from the server game to the ENetServer
 /// These calls are not made in EnetServer to split network logic from game logic and keep the ENetServer as clear as possible
 /// </summary>
 public class ServerTickingManager : TickingManager
@@ -13,6 +13,7 @@ public class ServerTickingManager : TickingManager
     {
         base.OnEnable();
         
+        // PlayersManager
         server.OnPlayerInputPacketApplied += PlayersManager.Instance.UpdatePlayerInputs;
     }
 

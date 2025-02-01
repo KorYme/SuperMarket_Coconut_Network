@@ -39,10 +39,10 @@ public class PlayersManager : BasicManager
     }
     
     #region CLIENT_METHODS
-    public void UpdatePlayersStates(UpdatePlayersStatesPacketData playersStatesDataPacket)
+    public void OnUpdatePlayersStates(UpdatePlayersStatesPacketData playersStatesDataPacket)
     {
         // Spawn all players from data sent by server
-        foreach (PlayerStatePacketData playerStateData in playersStatesDataPacket.InitialStates)
+        foreach (PlayerStatePacketData playerStateData in playersStatesDataPacket.States)
         {
             if (players.TryGetValue(playerStateData.PlayerId, out Player player))
             {
@@ -143,7 +143,7 @@ public class PlayersManager : BasicManager
         UpdatePlayersStatesPacketData data = new UpdatePlayersStatesPacketData();
         foreach (var kvp in players)
         {
-            data.InitialStates.Add(kvp.Value.GetPlayerState());
+            data.States.Add(kvp.Value.GetPlayerState());
         }
         SendPacket(data);
     }

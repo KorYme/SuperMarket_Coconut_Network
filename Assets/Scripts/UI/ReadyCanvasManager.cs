@@ -25,7 +25,6 @@ public class ReadyCanvasManager : BasicManager
 
     private bool isReady;
     private uint PlayerId = NetworkConstants.MAX_PLAYERS_NUMBER;
-    private string playerCountAndReadyPlayersText = "(0/0)";
 
     protected override void Awake()
     {
@@ -51,7 +50,7 @@ public class ReadyCanvasManager : BasicManager
         base.OnDestroy();
     }
 
-    public void Init(PlayerConnectionPacketData data)
+    public void OnPlayerInitSync(PlayerInitSyncPacketData data)
     {
         PlayerId = data.PlayerId;
         SetButton(false);
@@ -115,8 +114,6 @@ public class ReadyCanvasManager : BasicManager
 
     public void OnPlayerReadyPacketReceived(ReadyPlayersCountPacketData data)
     {
-        playerCountAndReadyPlayersText = $"({data.NumberOfReadyPlayers}/{data.NumberOfPlayers})";
-        buttonText.text = (!isReady ? waitingState.ButtonText : readyState.ButtonText) + playerCountAndReadyPlayersText;
-        //Debug.LogError(playerCountAndReadyPlayersText);
+        buttonText.text = (!isReady ? waitingState.ButtonText : readyState.ButtonText) + "  " + $"({data.NumberOfReadyPlayers}/{data.NumberOfPlayers})";
     }
 }

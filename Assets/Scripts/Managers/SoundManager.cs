@@ -32,7 +32,7 @@ public class SoundManager : BasicManager
         PlayerUnreadySound = 0x08,
     };
 
-    private void Awake()
+    protected override void Awake()
     {
         if (Instance == null)
         {
@@ -56,19 +56,55 @@ public class SoundManager : BasicManager
             sounds.Add(sound);
         }
 
-        sounds[0].Source.Play();
+        PlaySound(SoundType.LobbyMusic, false, true);
     }
 
-    public void PlaySound(PlaySoundPacketData data)
+    public void OnPlayerConnected(PlayerConnectionPacketData _)
     {
-        if (data.ShouldStopOtherSounds)
+        PlaySound(SoundType.ConnectSound, false);
+    }
+    
+    public void OnPlayerDisconnected(PlayerDisconnectionPacketData _)
+    {
+        PlaySound(SoundType.DisconnectSound, false);
+    }
+
+    public void PlaySound(SoundType soundType, bool shouldStopOtherSounds, bool shouldLoop = false)
+    {
+        Sound sound = sounds.Find(s => s.SoundId == soundType);
+        if (shouldStopOtherSounds && !sound.Source.isPlaying)
             StopAllSounds();
 
-        Sound sound = sounds.Find(s => s.SoundId == data.SoundType);
-        if (sound != null)
+        if (sound != null && !sound.Source.isPlaying)
         {
             sound.Source.Play();
-            sound.Source.loop = data.ShouldLoop;
+            sound.Source.loop = shouldLoop;
+        }
+    }
+    
+    public void OnServerStateChanged(ServerStateChangePacketData data)
+    {
+        switch (data.CurrentServerState)
+        {
+            case ServerStateType.WaitingForPlayersConnection:
+                PlaySound(SoundType.LobbyMusic, true, true);
+                break;
+            case ServerStateType.WaitingForPlayersReady:
+                if (data.PreviousServerState == ServerStateType.LaunchingGame)
+                {
+                    PlaySound(SoundType.PlayerCanceledLaunchSound, false);
+                }
+                break;
+            case ServerStateType.LaunchingGame:
+                PlaySound(SoundType.AllPlayersReadySound, false);
+                break;
+            case ServerStateType.GameRunning:
+                PlaySound(SoundType.LobbyMusic, true, true);
+                break;
+            case ServerStateType.GameEnded:
+                break;
+            default:
+                throw new ArgumentOutOfRangeException();
         }
     }
 
