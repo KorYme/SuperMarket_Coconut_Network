@@ -1,4 +1,3 @@
-using DefaultNamespace;
 using ENet6;
 using UnityEngine;
 
@@ -10,10 +9,15 @@ public class ClientTickingManager : TickingManager
 {
     [SerializeField] private ENetClient client;
     [SerializeField] private PlayerController playerController;
+
+    private bool areInputsSent;
     
     protected override void OnEnable()
     {
         base.OnEnable();
+        
+        // ClientTickingManager
+        client.OnServerStateChangePacketReceived += OnServerStateChanged;
         
         // PlayersManager
         client.OnUpdatePlayersStatesPacketReceived += PlayersManager.Instance.OnUpdatePlayersStates;
@@ -46,9 +50,17 @@ public class ClientTickingManager : TickingManager
         client.OnLeaderboardPacketReceived += LeaderboardCanvasManager.Instance.OnLeaderboardReceived;
     }
 
+    private void OnServerStateChanged(ServerStateChangePacketData data)
+    {
+        areInputsSent = data.CurrentServerState == ServerStateType.GameRunning;
+    }
+
     protected override void PhysicsTick(float deltaTime)
     {
-        playerController.PhysicsTick(deltaTime);
+        if (areInputsSent)
+        {
+            playerController.SendInputs();
+        }
         PlayersManager.Instance.ApplyPhysicsToPlayers(deltaTime);
     }
 
@@ -57,7 +69,7 @@ public class ClientTickingManager : TickingManager
         client.NetworkTick(deltaTime);
     }
 
-    protected override void OnPacketSend(SerializablePacketData data, ENet6.PacketFlags packetFlags = PacketFlags.Reliable)
+    protected override void OnPacketSend(SerializablePacketData data, PacketFlags packetFlags = PacketFlags.Reliable)
     {
         client.SendPacket(data, packetFlags);
     }

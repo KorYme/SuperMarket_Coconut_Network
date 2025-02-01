@@ -48,18 +48,16 @@ public class PlayerController : MonoBehaviour
 #endif 
     }
 
-    public void PhysicsTick(float deltaTime)
+    public void SendInputs()
     {
-        PlayerInputPacketData playerInputPacketData = new PlayerInputPacketData()
+        client.SendPacket(new PlayerInputPacketData()
         {
             PlayerId = client.ClientID,
             Inputs = moveInputAction.ReadValue<Vector2>(),
             IsInteracting = interactInputAction.IsPressed(),
             IsAttacking = attackInputAction.IsPressed(),
             IsDashing = dashInputAction.IsPressed(),
-        };
-
-        client.SendPacket(playerInputPacketData, PacketFlags.None);
+        }, PacketFlags.None);
     }
 
 #if DEBUG_NETWORK_ISSUES
