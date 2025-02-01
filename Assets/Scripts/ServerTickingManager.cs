@@ -26,10 +26,10 @@ public class ServerTickingManager : TickingManager
     protected override void NetworkTick(float deltaTime)
     {
         server.NetworkTick(deltaTime);
-        PlayersManager.Instance.SendCurrentPlayerPositionData();
+        PlayersManager.Instance.SendCurrentPlayersStatesData();
     }
     
-    protected override void OnPacketSend(SerializablePacketData data, PacketFlags packetFlags)
+    protected override void OnPacketSend(SerializablePacketData data, PacketFlags packetFlags = PacketFlags.Reliable)
     {
         server.SendPacketToAllPeers(data, packetFlags);
     }

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using ENet6;
 using UnityEngine;
 using Event = ENet6.Event;
@@ -138,12 +139,18 @@ public class ENetServer : MessageHandler
         {
             PlayerId = clientPeer.ID,
             ServerStateType = serverStateMachine.StateType,
-        }, PacketFlags.Reliable);
+            PlayerStates = PlayersManager.Instance.GetCurrentPlayersStatesData(),
+            ReadyPlayersCount = new ReadyPlayersCountPacketData()
+            {
+                NumberOfPlayers = (uint)clientsData.Count,
+                NumberOfReadyPlayers = (uint)clientsData.Sum(kvp => kvp.Value.IsReadyToPlay ? 1 : 0)
+            }
+        });
         
         SendPacketToAllPeers(new PlayerConnectionPacketData()
         {
             PlayerId = clientPeer.ID,
-        }, PacketFlags.Reliable);
+        });
 
         OnClientConnected?.Invoke();
     }
@@ -157,12 +164,12 @@ public class ENetServer : MessageHandler
         SendPacketToAllPeers(new PlayerDisconnectionPacketData()
         {
             PlayerId = clientPeer.ID,
-        }, PacketFlags.Reliable);
+        });
 
         OnClientDisconnected?.Invoke();
     }
 
-    public void SendPacketToAllPeers(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.None)
+    public void SendPacketToAllPeers(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.Reliable)
     {
         foreach (var kvp in clientsData)
         {

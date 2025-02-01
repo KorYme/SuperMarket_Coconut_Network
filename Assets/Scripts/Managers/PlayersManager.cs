@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using ENet6;
 using UnityEngine;
 using Random = UnityEngine.Random;
 
@@ -138,14 +139,19 @@ public class PlayersManager : BasicManager
         return false;
     }
 
-    public void SendCurrentPlayerPositionData()
+    public UpdatePlayersStatesPacketData GetCurrentPlayersStatesData()
     {
         UpdatePlayersStatesPacketData data = new UpdatePlayersStatesPacketData();
         foreach (var kvp in players)
         {
             data.States.Add(kvp.Value.GetPlayerState());
         }
-        SendPacket(data);
+        return data;
+    }
+    
+    public void SendCurrentPlayersStatesData()
+    {
+        SendPacket(GetCurrentPlayersStatesData(), PacketFlags.None);
     }
     
     public void ApplyPhysicsToPlayers(float deltaTime)

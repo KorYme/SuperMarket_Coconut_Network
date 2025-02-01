@@ -1,4 +1,5 @@
 using DefaultNamespace;
+using ENet6;
 using UnityEngine;
 
 /// <summary>
@@ -35,8 +36,10 @@ public class ClientTickingManager : TickingManager
         client.OnServerStateChangePacketReceived += TimerCanvasManager.Instance.OnServerStateUpdate;
 
         // SoundManager
+        client.OnServerStateChangePacketReceived += SoundManager.Instance.OnServerStateChanged;
         client.OnPlayerConnectionPacketReceived += SoundManager.Instance.OnPlayerConnected;
         client.OnPlayerDisconnectionPacketReceived += SoundManager.Instance.OnPlayerDisconnected;
+        client.OnItemDepositPacketReceived += SoundManager.Instance.OnItemDeposit;
 
         // LeaderboardCanvasManager
         client.OnServerStateChangePacketReceived += LeaderboardCanvasManager.Instance.OnServerStateChanged;
@@ -54,7 +57,7 @@ public class ClientTickingManager : TickingManager
         client.NetworkTick(deltaTime);
     }
 
-    protected override void OnPacketSend(SerializablePacketData data, ENet6.PacketFlags packetFlags)
+    protected override void OnPacketSend(SerializablePacketData data, ENet6.PacketFlags packetFlags = PacketFlags.Reliable)
     {
         client.SendPacket(data, packetFlags);
     }

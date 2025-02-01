@@ -56,20 +56,10 @@ public class SoundManager : BasicManager
             sounds.Add(sound);
         }
 
-        PlaySound(SoundType.LobbyMusic, false, true);
-    }
-
-    public void OnPlayerConnected(PlayerConnectionPacketData _)
-    {
-        PlaySound(SoundType.ConnectSound, false);
+        PlaySound(SoundType.LobbyMusic, true, true);
     }
     
-    public void OnPlayerDisconnected(PlayerDisconnectionPacketData _)
-    {
-        PlaySound(SoundType.DisconnectSound, false);
-    }
-
-    public void PlaySound(SoundType soundType, bool shouldStopOtherSounds, bool shouldLoop = false)
+    public void PlaySound(SoundType soundType, bool shouldStopOtherSounds = false, bool shouldLoop = false)
     {
         Sound sound = sounds.Find(s => s.SoundId == soundType);
         if (shouldStopOtherSounds && !sound.Source.isPlaying)
@@ -82,24 +72,31 @@ public class SoundManager : BasicManager
         }
     }
     
+    private void StopAllSounds()
+    {
+        foreach (Sound s in sounds)
+        {
+            s.Source.Stop();
+        }
+    }
+    
     public void OnServerStateChanged(ServerStateChangePacketData data)
     {
+        if (data.PreviousServerState == ServerStateType.GameEnded)
+            PlaySound(SoundType.LobbyMusic, true, true);
         switch (data.CurrentServerState)
         {
             case ServerStateType.WaitingForPlayersConnection:
-                PlaySound(SoundType.LobbyMusic, true, true);
                 break;
             case ServerStateType.WaitingForPlayersReady:
                 if (data.PreviousServerState == ServerStateType.LaunchingGame)
-                {
-                    PlaySound(SoundType.PlayerCanceledLaunchSound, false);
-                }
+                    PlaySound(SoundType.PlayerCanceledLaunchSound);
                 break;
             case ServerStateType.LaunchingGame:
-                PlaySound(SoundType.AllPlayersReadySound, false);
+                PlaySound(SoundType.AllPlayersReadySound);
                 break;
             case ServerStateType.GameRunning:
-                PlaySound(SoundType.LobbyMusic, true, true);
+                PlaySound(SoundType.GameMusic, true, true);
                 break;
             case ServerStateType.GameEnded:
                 break;
@@ -108,11 +105,21 @@ public class SoundManager : BasicManager
         }
     }
 
-    private void StopAllSounds()
+    public void OnPlayerConnected(PlayerConnectionPacketData _)
     {
-        foreach (Sound s in sounds)
+        PlaySound(SoundType.ConnectSound);
+    }
+    
+    public void OnPlayerDisconnected(PlayerDisconnectionPacketData _)
+    {
+        PlaySound(SoundType.DisconnectSound);
+    }
+
+    public void OnItemDeposit(ItemDepositPacketData data)
+    {
+        if (data.IsItemCorrect)
         {
-            s.Source.Stop();
+            PlaySound(SoundType.CoinSound);
         }
     }
 }

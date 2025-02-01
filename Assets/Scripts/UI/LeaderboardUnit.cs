@@ -9,6 +9,6 @@ public class LeaderboardUnit : MonoBehaviour
     public void SetPlayerData(LeaderboardData.PlayerScoreData data)
     {
         _playerName.text = data.PlayerName;
-        _playerScore.text = data.PlayerScore.ToString();
+        _playerScore.text = $"({data.PlayerScore}pts)";
     }
 }

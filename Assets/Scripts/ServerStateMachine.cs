@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using ENet6;
 using UnityEngine;
 using static ENetServer;
 
@@ -60,7 +59,7 @@ public class ServerStateMachine
         {
             PreviousServerState = oldState,
             CurrentServerState = StateType,
-        }, PacketFlags.Reliable);
+        });
         OnStateChanged?.Invoke(oldState, StateType);
         GetState(StateType).StartState(oldState);
         Debug.Log($"Server state changed from {oldState} to {StateType}.");
@@ -122,7 +121,7 @@ public abstract class ServerPlayerReadyState : ServerState
             NumberOfPlayers = (uint)server.Clients.Count,
             NumberOfReadyPlayers = (uint)server.Clients.Sum(kvp => kvp.Value.IsReadyToPlay ? 1 : 0),
         };
-        server.SendPacketToAllPeers(playersReadyPacketData, PacketFlags.Reliable);
+        server.SendPacketToAllPeers(playersReadyPacketData);
     }
 }
 
@@ -271,7 +270,7 @@ public class GameRunningState : ServerState
                     InitialState = player.GetPlayerState(),
                     PlayerName = kvp.Value.PlayerName,
                 };
-                server.SendPacketToAllPeers(data, PacketFlags.Reliable);
+                server.SendPacketToAllPeers(data);
             }
         }
         timeElapsed = NetworkConstants.GAME_TIME_SECONDS;

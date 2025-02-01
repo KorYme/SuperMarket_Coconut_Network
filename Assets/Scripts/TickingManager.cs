@@ -1,3 +1,4 @@
+using ENet6;
 using UnityEngine;
 
 public abstract class TickingManager : MonoBehaviour
@@ -38,5 +39,5 @@ public abstract class TickingManager : MonoBehaviour
     
     protected abstract void NetworkTick(float deltaTime);
 
-    protected abstract void OnPacketSend(SerializablePacketData data, ENet6.PacketFlags packetFlags);
+    protected abstract void OnPacketSend(SerializablePacketData data, PacketFlags packetFlags = PacketFlags.Reliable);
 }

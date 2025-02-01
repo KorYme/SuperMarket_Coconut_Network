@@ -1,3 +1,4 @@
+using ENet6;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -58,7 +59,7 @@ public class PlayerController : MonoBehaviour
             IsDashing = dashInputAction.IsPressed(),
         };
 
-        client.SendPacket(playerInputPacketData);
+        client.SendPacket(playerInputPacketData, PacketFlags.None);
     }
 
 #if DEBUG_NETWORK_ISSUES

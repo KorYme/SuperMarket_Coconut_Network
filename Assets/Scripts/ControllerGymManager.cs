@@ -57,7 +57,7 @@ public class ControllerGymManager : TickingManager
         PlayersManager.Instance.UpdatePlayerInputs(playerInputPacketData);
     }
 
-    protected override void OnPacketSend(SerializablePacketData data, PacketFlags packetFlags)
+    protected override void OnPacketSend(SerializablePacketData data, PacketFlags packetFlags = PacketFlags.Reliable)
     {
     }
 }

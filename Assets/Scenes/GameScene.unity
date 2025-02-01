@@ -31444,7 +31444,8 @@ PrefabInstance:
       value: -50
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 926573997154740422, guid: 97a66ac35ec3ed540a8933e00e838c50, type: 3}
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 97a66ac35ec3ed540a8933e00e838c50, type: 3}

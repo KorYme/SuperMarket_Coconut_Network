@@ -102,7 +102,7 @@ public class ItemsManager : BasicManager
                     IsItemCorrect = player.CurrentItemType == cashRegister.ItemToValidateSale,
                     CashRegisterRemovedFromId = cashRegisterId,
                 };
-                SendPacket(packet, PacketFlags.Reliable);
+                SendPacket(packet);
 
                 if (player.CurrentItemType == cashRegister.ItemToValidateSale)
                 {
@@ -110,14 +110,6 @@ public class ItemsManager : BasicManager
 
                     cashRegister.ItemToValidateSale = ItemSpawner.ItemType.NONE;
                     cashRegistersWithOrders--;
-
-                    PlaySoundPacketData soundPacket = new PlaySoundPacketData()
-                    {
-                        SoundType = SoundManager.SoundType.CoinSound,
-                        ShouldStopOtherSounds = false,
-                        ShouldLoop = false,
-                    };
-                    SendPacket(soundPacket, PacketFlags.Reliable);
 
                     AddCashRegisterItemDependingOnPlayersNumber();
                 }
@@ -184,7 +176,7 @@ public class ItemsManager : BasicManager
             PlayerId = playerId,
             ItemId = type
         };
-        SendPacket(packet, PacketFlags.Reliable);
+        SendPacket(packet);
     }
 
     #endregion

@@ -178,12 +178,20 @@ public class PlayerInitSyncPacketData : SerializablePacketData
     
     public uint PlayerId { get; set; }
     public ServerStateType ServerStateType { get; set; }
+    public UpdatePlayersStatesPacketData PlayerStates { get; set; }
+    public ReadyPlayersCountPacketData ReadyPlayersCount { get; set; }
+    
+    // 
+    
+    // In the future, add leaderboard here if client connect to server after a first game
 
     public override void Serialize(List<byte> buffer)
     {
         Byte value = (byte)((byte)PlayerId << 4);
         value |= (byte)ServerStateType;
         CoconUtils.SerializeByte(buffer, value);
+        PlayerStates.Serialize(buffer);
+        ReadyPlayersCount.Serialize(buffer);
     }
     
     public override void Deserialize(List<byte> buffer, ref int offset)
@@ -191,6 +199,8 @@ public class PlayerInitSyncPacketData : SerializablePacketData
         Byte value = CoconUtils.DeserializeByte(buffer, ref offset);
         PlayerId = (uint)(value >> 4);
         ServerStateType = (ServerStateType)(value & 15);
+        PlayerStates.Deserialize(buffer, ref offset);
+        ReadyPlayersCount.Deserialize(buffer, ref offset);
     }
 }
 

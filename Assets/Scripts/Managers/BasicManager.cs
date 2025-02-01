@@ -20,7 +20,7 @@ public abstract class BasicManager : MonoBehaviour
         OnPacketSend = null;
     }
 
-    protected void SendPacket(SerializablePacketData data, PacketFlags flags = PacketFlags.None)
+    protected void SendPacket(SerializablePacketData data, PacketFlags flags = PacketFlags.Reliable)
     {
         OnPacketSend?.Invoke(data, flags);
     }

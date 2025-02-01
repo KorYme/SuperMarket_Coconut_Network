@@ -65,7 +65,7 @@ public class ENetClient : MessageHandler
             {
                 PlayerID = ClientID,
                 PlayerName = playerName,
-            }, PacketFlags.Reliable);
+            });
         }
         OnPlayerInitSyncPacketReceived += OnConnectionWithServer;
         
@@ -143,7 +143,7 @@ public class ENetClient : MessageHandler
         }
     }
 
-    public void SendPacket(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.None)
+    public void SendPacket(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.Reliable)
     {
 #if DEBUG_NETWORK_ISSUES
         float addedTime = Time.time + Math.Max(0, debugPacketLag + (UnityEngine.Random.value * 2 * debugPacketJitter) - debugPacketJitter) / 1000f;

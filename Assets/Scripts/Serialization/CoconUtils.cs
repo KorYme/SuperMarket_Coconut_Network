@@ -12,12 +12,12 @@ public static class CoconUtils
         }
     }
     
-    public static void SendPacket(ENet6.Peer? peer, SerializablePacketData serializablePacketData, ENet6.PacketFlags packetFlags = ENet6.PacketFlags.None)
+    public static void SendPacket(ENet6.Peer? peer, SerializablePacketData serializablePacketData, ENet6.PacketFlags packetFlags = ENet6.PacketFlags.Reliable)
     {
         SendPacket(peer, BuildPacket(serializablePacketData, packetFlags));
     }
     
-    public static ENet6.Packet BuildPacket(SerializablePacketData serializablePacketData, ENet6.PacketFlags packetFlags = ENet6.PacketFlags.None)
+    public static ENet6.Packet BuildPacket(SerializablePacketData serializablePacketData, ENet6.PacketFlags packetFlags = ENet6.PacketFlags.Reliable)
     {
         ENet6.Packet packet = new ENet6.Packet();
         List<byte> buffer = new List<byte>();

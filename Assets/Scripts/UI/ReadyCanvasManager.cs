@@ -109,7 +109,7 @@ public class ReadyCanvasManager : BasicManager
         {
             PlayerId = PlayerId,
             IsReady = isReady,
-        }, PacketFlags.Reliable);
+        });
     }
 
     public void OnPlayerReadyPacketReceived(ReadyPlayersCountPacketData data)
