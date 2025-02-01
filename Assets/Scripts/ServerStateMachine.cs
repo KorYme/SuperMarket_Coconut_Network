@@ -125,7 +125,7 @@ public abstract class ServerPlayerReadyState : ServerState
     }
 }
 
-public class WaitingForPlayersConnectionState : ServerState
+public class WaitingForPlayersConnectionState : ServerPlayerReadyState
 {
     public WaitingForPlayersConnectionState(ENetServer serverRef, ServerStateMachine stateMachineRef)
     {
@@ -135,11 +135,13 @@ public class WaitingForPlayersConnectionState : ServerState
 
     public override void StartState(ServerStateType previousState)
     {
+        base.StartState(previousState);
         server.OnClientConnected += OnClientConnected;
     }
 
     public override void StopState(ServerStateType nextState)
     {
+        base.StopState(nextState);
         server.OnClientConnected -= OnClientConnected;
     }
     
@@ -162,12 +164,14 @@ public class WaitingForPlayersReadyState : ServerPlayerReadyState
 
     public override void StartState(ServerStateType previousState)
     {
+        base.StartState(previousState);
         server.OnClientDisconnected += OnClientDisconnected;
         server.OnPlayerReadyPacketReceived += OnPlayerReadyPacketReceived;
     }
 
     public override void StopState(ServerStateType nextState)
     {
+        base.StopState(nextState);
         server.OnClientDisconnected -= OnClientDisconnected;
         server.OnPlayerReadyPacketReceived -= OnPlayerReadyPacketReceived;
     }
@@ -204,6 +208,7 @@ public class LaunchingGameState : ServerPlayerReadyState
 
     public override void StartState(ServerStateType previousState)
     {
+        base.StartState(previousState);
         server.OnClientDisconnected += OnClientDisconnected;
         server.OnPlayerReadyPacketReceived += OnPlayerReadyPacket;
         timeElapsed = NetworkConstants.LAUNCHING_TIME_SECONDS;
@@ -221,6 +226,7 @@ public class LaunchingGameState : ServerPlayerReadyState
 
     public override void StopState(ServerStateType nextState)
     {
+        base.StopState(nextState);
         server.OnClientDisconnected -= OnClientDisconnected;
         server.OnPlayerReadyPacketReceived -= OnPlayerReadyPacket;
     }

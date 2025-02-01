@@ -78,8 +78,6 @@ public class ReadyCanvasManager : BasicManager
                 SetAsWaitingPlayersReady(false);
                 break;
             case ServerStateType.WaitingForPlayersReady:
-                SetAsWaitingPlayersReady(true);
-                break;
             case ServerStateType.LaunchingGame:
                 SetAsWaitingPlayersReady(true);
                 break;

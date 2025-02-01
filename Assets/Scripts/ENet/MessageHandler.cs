@@ -98,7 +98,7 @@ public class MessageHandler : MonoBehaviour
                 OnPackageReceived(content, ref offset, OnServerStateChangePacketReceived);
                 break;
             }
-            case OpCode.S_ReadyPlayersCountPacket:
+            case OpCode.S_PlayersReadyCountPacket:
             {
                 OnPackageReceived(content, ref offset, OnReadyPlayersCountPacketReceived);
                 break;

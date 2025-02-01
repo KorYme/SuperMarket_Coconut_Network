@@ -22,7 +22,7 @@ public enum OpCode : UInt16
     S_PlayerConnectionPacket = 0x0201,
     S_PlayerDisconnectionPacket = 0x0202,
     S_ServerStateChangePacket = 0x0203,
-    S_ReadyPlayersCountPacket = 0x0204,
+    S_PlayersReadyCountPacket = 0x0204,
     S_PlayerSpawnPacket = 0x0205,
     S_PlayerStatePacket = 0x0206,
     S_UpdatePlayersStatesPacket = 0x0207,
@@ -289,7 +289,7 @@ public class ServerStateChangePacketData : SerializablePacketData
 /// </summary>
 public class ReadyPlayersCountPacketData : SerializablePacketData
 {
-    public override OpCode OpCode => OpCode.S_ReadyPlayersCountPacket;
+    public override OpCode OpCode => OpCode.S_PlayersReadyCountPacket;
     public uint NumberOfPlayers { get; set; }
     public uint NumberOfReadyPlayers { get; set; }
     public override void Serialize(List<byte> buffer)
