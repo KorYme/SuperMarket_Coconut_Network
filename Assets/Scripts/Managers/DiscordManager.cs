@@ -1,4 +1,6 @@
 using System;
+using System.Linq;
+using System.Text;
 using UnityEngine;
 using Discord; // Ensure you have the Discord Game SDK package imported
 
@@ -13,7 +15,7 @@ public class DiscordManager : MonoBehaviour
 
     // Replace with your Discord application's client ID.
     [SerializeField]
-    private long clientID = 123456789012345678; // <-- Replace with your actual Client ID
+    private long clientID = 1335279762280681597; // <-- Updated with your actual Client ID
 
     // This variable stores the current join secret for your game session.
     private string currentJoinSecret = string.Empty;
@@ -120,7 +122,7 @@ public class DiscordManager : MonoBehaviour
             // Party details allow Discord to show group size info.
             Party = {
                 Id = "party_" + Guid.NewGuid().ToString("N"),
-                Size = { CurrentSize = 1, MaxSize = (int)NetworkConstants.MAX_PLAYERS_NUMBER } 
+                Size = { CurrentSize = 1, MaxSize = (int)NetworkConstants.MAX_PLAYERS_NUMBER }
             },
             // Secrets allow others to join your game via Discord.
             Secrets = {
@@ -241,5 +243,87 @@ public class DiscordManager : MonoBehaviour
         // Dispose the Discord instance when the application quits.
         discord?.Dispose();
         discord = null;
+    }
+
+    /// <summary>
+    /// Fetches the avatar of a user.
+    /// </summary>
+    /// <param name="imageManager">The image manager instance.</param>
+    /// <param name="userID">The user ID.</param>
+    private void FetchAvatar(Discord.ImageManager imageManager, long userID)
+    {
+        imageManager.Fetch(Discord.ImageHandle.User(userID), (result, handle) =>
+        {
+            if (result == Discord.Result.Ok)
+            {
+                // You can also use GetTexture2D within Unity.
+                // These return raw RGBA.
+                var data = imageManager.GetData(handle);
+                Debug.Log("Image updated " + handle.Id + " " + data.Length);
+            }
+            else
+            {
+                Debug.LogError("Image error " + handle.Id);
+            }
+        });
+    }
+
+    /// <summary>
+    /// Updates the user's activity for the game.
+    /// </summary>
+    /// <param name="discord">The Discord instance.</param>
+    /// <param name="lobby">The lobby instance.</param>
+    private void UpdateActivity(Discord.Discord discord, Discord.Lobby lobby)
+    {
+        var activityManager = discord.GetActivityManager();
+        var lobbyManager = discord.GetLobbyManager();
+
+        var activity = new Discord.Activity
+        {
+            State = "olleh",
+            Details = "foo details",
+            Timestamps =
+            {
+                Start = 5,
+                End = 6,
+            },
+            Assets =
+            {
+                LargeImage = "foo largeImageKey",
+                LargeText = "foo largeImageText",
+                SmallImage = "foo smallImageKey",
+                SmallText = "foo smallImageText",
+            },
+            Party = {
+               Id = lobby.Id.ToString(),
+               Size = {
+                    CurrentSize = lobbyManager.MemberCount(lobby.Id),
+                    MaxSize = (int)lobby.Capacity,
+                },
+            },
+            Secrets = {
+                Join = lobbyManager.GetLobbyActivitySecret(lobby.Id),
+            },
+            Instance = true,
+        };
+
+        activityManager.UpdateActivity(activity, result =>
+        {
+            Debug.Log("Update Activity " + result);
+
+            // Send an invite to another user for this activity.
+            // Receiver should see an invite in their DM.
+            // Use a relationship user's ID for this.
+            // activityManager
+            //   .SendInvite(
+            //       364843917537050624,
+            //       Discord.ActivityActionType.Join,
+            //       "",
+            //       inviteResult =>
+            //       {
+            //           Debug.Log("Invite " + inviteResult);
+            //       }
+            //   );
+        });
     }
 }
