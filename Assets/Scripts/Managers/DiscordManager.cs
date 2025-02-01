@@ -174,9 +174,24 @@ public class DiscordManager : MonoBehaviour
     {
         Debug.Log("Received join request with secret: " + secret);
         // Check if the secret matches your current game session.
-        if (!string.IsNullOrEmpty(currentJoinSecret) && secret == currentJoinSecret)
+        if (!string.IsNullOrEmpty(secret))
         {
+            User user = discord.GetUserManager().GetCurrentUser();
+            Debug.Log("User " + user.Username + " is trying to join the game session.");
             // TODO: Implement logic to connect the friend to your running game session.
+            var activityManager = discord.GetActivityManager();
+            activityManager.SendRequestReply(user.Id, ActivityJoinRequestReply.Yes, (result) => {
+                if (result == Result.Ok)
+                {
+                    Debug.Log("Accepted join request from " + user.Username);
+                    // Optionally send additional connection data back to the joining client via your network.
+                }
+                else
+                {
+                    Debug.LogError("Failed to accept join request: " + result);
+                }
+            });
+
             Debug.Log("Join secret valid. Connecting user to the game session...");
             // For example: NetworkManager.Instance.ConnectToSession(serverInfo);
         }
