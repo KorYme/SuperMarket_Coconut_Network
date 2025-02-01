@@ -112,7 +112,7 @@ public class DiscordManager : MonoBehaviour
         var activityManager = discord.GetActivityManager();
         var activity = new Activity
         {
-            State = "In Game",
+            State = "In Lobby",
             Details = "Hosting a game session",
             Timestamps = { Start = DateTimeOffset.Now.ToUnixTimeSeconds() },
             //Assets = {
@@ -174,33 +174,49 @@ public class DiscordManager : MonoBehaviour
     /// <param name="secret">The join secret passed from Discord.</param>
     private void OnActivityJoin(string secret)
     {
-        Debug.Log("Received join request with secret: " + secret);
-        // Check if the secret matches your current game session.
-        if (!string.IsNullOrEmpty(secret))
-        {
-            User user = discord.GetUserManager().GetCurrentUser();
-            Debug.Log("User " + user.Username + " is trying to join the game session.");
-            // TODO: Implement logic to connect the friend to your running game session.
-            var activityManager = discord.GetActivityManager();
-            activityManager.SendRequestReply(user.Id, ActivityJoinRequestReply.Yes, (result) => {
-                if (result == Result.Ok)
-                {
-                    Debug.Log("Accepted join request from " + user.Username);
-                    // Optionally send additional connection data back to the joining client via your network.
-                }
-                else
-                {
-                    Debug.LogError("Failed to accept join request: " + result);
-                }
-            });
+        #region OLDCODE
+        //Debug.Log("Received join request with secret: " + secret);
+        //// Check if the secret matches your current game session.
+        //if (!string.IsNullOrEmpty(secret))
+        //{
+        //    User user = discord.GetUserManager().GetCurrentUser();
+        //    Debug.Log("User " + user.Username + " is trying to join the game session.");
+        //    // TODO: Implement logic to connect the friend to your running game session.
+        //    var activityManager = discord.GetActivityManager();
+        //    activityManager.SendRequestReply(user.Id, ActivityJoinRequestReply.Yes, (result) => {
+        //        if (result == Result.Ok)
+        //        {
+        //            Debug.Log("Accepted join request from " + user.Username);
+        //            // Optionally send additional connection data back to the joining client via your network.
+        //        }
+        //        else
+        //        {
+        //            Debug.LogError("Failed to accept join request: " + result);
+        //        }
+        //    });
 
-            Debug.Log("Join secret valid. Connecting user to the game session...");
-            // For example: NetworkManager.Instance.ConnectToSession(serverInfo);
-        }
-        else
+        //    Debug.Log("Join secret valid. Connecting user to the game session...");
+        //    // For example: NetworkManager.Instance.ConnectToSession(serverInfo);
+        //}
+        //else
+        //{
+        //    Debug.LogWarning("Received join secret does not match any active game session.");
+        //}
+        #endregion
+
+        var lobbyManager = discord.GetLobbyManager();
+        lobbyManager.ConnectLobbyWithActivitySecret(secret, (Result result, ref Lobby lobby) =>
         {
-            Debug.LogWarning("Received join secret does not match any active game session.");
-        }
+            if (result == Result.Ok)
+            {
+                Debug.Log("Connected to lobby " + lobby.Id);
+                UpdateActivity(discord, lobby);
+            }
+            else
+            {
+                Debug.LogError("Failed to connect to lobby: " + result);
+            }
+        });
     }
 
     /// <summary>
@@ -280,19 +296,12 @@ public class DiscordManager : MonoBehaviour
 
         var activity = new Discord.Activity
         {
-            State = "olleh",
-            Details = "foo details",
+            State = "In Lobby",
+            Details = "In a lobby : " + lobby.OwnerId,
             Timestamps =
             {
                 Start = 5,
                 End = 6,
-            },
-            Assets =
-            {
-                LargeImage = "foo largeImageKey",
-                LargeText = "foo largeImageText",
-                SmallImage = "foo smallImageKey",
-                SmallText = "foo smallImageText",
             },
             Party = {
                Id = lobby.Id.ToString(),
