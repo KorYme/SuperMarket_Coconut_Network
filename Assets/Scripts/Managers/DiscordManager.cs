@@ -63,7 +63,7 @@ public class DiscordManager : MonoBehaviour
     {
         // Run Discord callbacks every frame.
         discord?.RunCallbacks();
-        Debug.Log("Secret : " + currentJoinSecret);
+        // Debug.Log("Secret : " + currentJoinSecret);
     }
 
     public void UpdateActivityOnPlayerCountChange(ReadyPlayersCountPacketData packet = null)
