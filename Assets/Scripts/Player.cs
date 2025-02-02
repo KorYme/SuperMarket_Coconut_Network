@@ -11,7 +11,7 @@ public class Player : MonoBehaviour
     [SerializeField] private SkinnedMeshRenderer meshRenderer;
     private GameObject item;
     private ItemSpawner.ItemType currentItemType;
-    private float attackCooldown = 2.0f; 
+    private float attackCooldown = 2.0f;
     private float lastAttackTime = -2.0f;
 
     private Vector3 moveDir;
@@ -47,6 +47,28 @@ public class Player : MonoBehaviour
     public bool IsInCashResgisterRange => CurrentCashRegisterId != 0;
     #endregion
 
+    #region CLIENT_METHODS
+    public void UpdateState(PlayerStatePacketData playerStatePacketData)
+    {
+        transform.position = playerStatePacketData.Position;
+        transform.rotation = playerStatePacketData.Rotation;
+        moveDir = playerStatePacketData.MoveDir;
+        rb.angularVelocity = Vector3.zero;
+        rb.linearVelocity = Vector3.zero;
+
+        if (animator.GetBool(RunningBoolHash) != (moveDir != Vector3.zero))
+        {
+            animator.SetBool(RunningBoolHash, moveDir != Vector3.zero);
+        }
+    }
+
+    public void ApplyPredictionOnPlayer(PlayerInputPacketData data)
+    {
+        moveDir = new Vector3(data.Inputs.x, 0, data.Inputs.y).normalized;
+    }
+    #endregion
+    
+    #region SERVER_METHODS
     public void ApplyAllPlayerInputs(PlayerInputPacketData packet)
     {
         moveDir = new Vector3(packet.Inputs.x, 0, packet.Inputs.y).normalized;
@@ -81,37 +103,7 @@ public class Player : MonoBehaviour
             }
         }
     }
-
-    public void MovePlayer(float deltaTime)
-    {
-        transform.position += speed * deltaTime * moveDir;
-        rb.angularVelocity = Vector3.zero;
-        rb.linearVelocity = Vector3.zero;
-        if (moveDir != Vector3.zero)
-        {
-            transform.rotation = Quaternion.LookRotation(moveDir);
-        }
-
-        if (animator.GetBool(RunningBoolHash) != (moveDir != Vector3.zero))
-        {
-            animator.SetBool(RunningBoolHash, moveDir != Vector3.zero);
-        }
-    }
-
-    public void UpdateState(PlayerStatePacketData playerStatePacketData)
-    {
-        transform.position = playerStatePacketData.Position;
-        transform.rotation = playerStatePacketData.Rotation;
-        moveDir = playerStatePacketData.MoveDir;
-        rb.angularVelocity = Vector3.zero;
-        rb.linearVelocity = Vector3.zero;
-
-        if (animator.GetBool(RunningBoolHash) != (moveDir != Vector3.zero))
-        {
-            animator.SetBool(RunningBoolHash, moveDir != Vector3.zero);
-        }
-    }
-    
+        
     public PlayerSpawnPacketData GetPlayerSpawnData()
     {
         return new PlayerSpawnPacketData()
@@ -132,7 +124,30 @@ public class Player : MonoBehaviour
             MoveDir = moveDir,
         };
     }
+    #endregion
+    
+    #region SHARED_METHODS
+    public void MovePlayer(float deltaTime)
+    {
+        transform.position += speed * deltaTime * moveDir;
+        rb.angularVelocity = Vector3.zero;
+        rb.linearVelocity = Vector3.zero;
+        if (moveDir != Vector3.zero)
+        {
+            transform.rotation = Quaternion.LookRotation(moveDir);
+        }
 
+        if (animator.GetBool(RunningBoolHash) != (moveDir != Vector3.zero))
+        {
+            animator.SetBool(RunningBoolHash, moveDir != Vector3.zero);
+        }
+    }
+    
+    private void OnSkinMaterialIdChanged(int newMaterialId)
+    {
+        meshRenderer.material = PlayersManager.Instance.PlayerSkinsMaterials[newMaterialId];
+    }
+    
     private void OnCurrentItemTypeChanged(ItemSpawner.ItemType newItem)
     {
         if (item != null)
@@ -148,9 +163,6 @@ public class Player : MonoBehaviour
             item.transform.SetParent(transform);
         }
     }
+    #endregion
 
-    private void OnSkinMaterialIdChanged(int newMaterialId)
-    {
-        meshRenderer.material = PlayersManager.Instance.PlayerSkinsMaterials[newMaterialId];
-    }
 }

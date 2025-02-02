@@ -131,6 +131,7 @@ public class PlayerInputPacketData : SerializablePacketData
     public bool IsInteracting { get; set; }
     public bool IsAttacking { get; set; }
     public bool IsDashing { get; set; }
+    public uint InputIndex { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {

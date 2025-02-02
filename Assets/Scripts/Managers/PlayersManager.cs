@@ -58,6 +58,14 @@ public class PlayersManager : BasicManager
         }
     }
 
+    public void ApplyPredictionOnOwnPlayer(PlayerInputPacketData data)
+    {
+        if (players.TryGetValue(data.PlayerId, out Player player))
+        {
+            player.ApplyPredictionOnPlayer(data);
+        }
+    }
+
     public void SpawnNewPlayer(PlayerSpawnPacketData data)
     {
         Player player = Instantiate(playerPrefab, transform);

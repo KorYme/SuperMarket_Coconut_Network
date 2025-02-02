@@ -59,14 +59,16 @@ public class PlayerController : MonoBehaviour
 
     public void SendInputs()
     {
-        client.SendPacket(new PlayerInputPacketData()
+        PlayerInputPacketData playerInputPacket = new PlayerInputPacketData()
         {
             PlayerId = client.ClientID,
             Inputs = moveInputAction.ReadValue<Vector2>(),
             IsInteracting = interactInputAction.IsPressed(),
             IsAttacking = attackInputAction.IsPressed(),
             IsDashing = dashInputAction.IsPressed(),
-        }, PacketFlags.None);
+        };
+        client.SendPacket(playerInputPacket, PacketFlags.None);
+        PlayersManager.Instance.ApplyPredictionOnOwnPlayer(playerInputPacket);
     }
 
 #if DEBUG_NETWORK_ISSUES
