@@ -45,6 +45,9 @@ public class ClientTickingManager : TickingManager
         client.OnPlayerDisconnectionPacketReceived += SoundManager.Instance.OnPlayerDisconnected;
         client.OnItemDepositPacketReceived += SoundManager.Instance.OnItemDeposit;
 
+        // DiscordManager
+        client.OnReadyPlayersCountPacketReceived += DiscordManager.Instance.UpdateActivityOnPlayerConnected;
+
         // LeaderboardCanvasManager
         client.OnServerStateChangePacketReceived += LeaderboardCanvasManager.Instance.OnServerStateChanged;
         client.OnLeaderboardPacketReceived += LeaderboardCanvasManager.Instance.OnLeaderboardReceived;
