@@ -17,6 +17,8 @@ public class DiscordManager : MonoBehaviour
     [SerializeField]
     private long clientID = 1335279762280681597; // <-- Updated with your actual Client ID
 
+    private int playerCount;
+
     // This variable stores the current join secret for your game session.
     private string currentJoinSecret = string.Empty;
 
@@ -64,8 +66,12 @@ public class DiscordManager : MonoBehaviour
         Debug.Log("Secret : " + currentJoinSecret);
     }
 
-    public void UpdateActivityOnPlayerConnected(ReadyPlayersCountPacketData packet)
+    public void UpdateActivityOnPlayerCountChange(ReadyPlayersCountPacketData packet = null)
     {
+        if (packet != null)
+        {
+            playerCount = (int)packet.NumberOfPlayers;
+        }
         var activityManager = discord.GetActivityManager();
 
         var activity = new Activity
@@ -75,8 +81,36 @@ public class DiscordManager : MonoBehaviour
             Timestamps = { Start = DateTimeOffset.Now.ToUnixTimeSeconds() },
             Party = {
                 Id = "apagnan",
-                Size = { CurrentSize = (int)packet.NumberOfPlayers,
+                Size = { CurrentSize = playerCount,
                  MaxSize = (int)NetworkConstants.MAX_PLAYERS_NUMBER }
+            },
+        };
+
+        activityManager.UpdateActivity(activity, (result) =>
+        {
+            if (result == Result.Ok)
+            {
+                Debug.Log("play activity updated successfully!");
+            }
+            else
+            {
+                Debug.LogError("Failed to update play activity: " + result);
+            }
+        });
+    }
+
+    public void UpdateActivityOnGameStarted()
+    {
+        var activityManager = discord.GetActivityManager();
+        var activity = new Activity
+        {
+            State = "In Game",
+            Details = "Playing the game",
+            Timestamps = { Start = DateTimeOffset.Now.ToUnixTimeSeconds() },
+            Party = {
+                Id = "apagnan",
+                Size = { CurrentSize = playerCount,
+                    MaxSize = (int)NetworkConstants.MAX_PLAYERS_NUMBER }
             },
         };
 
