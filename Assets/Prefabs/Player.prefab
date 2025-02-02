@@ -102,6 +102,9 @@ MonoBehaviour:
   speed: 3
   animator: {fileID: 1312679164548441002}
   meshRenderer: {fileID: 8819595286300803329}
+  attackLayerMask:
+    serializedVersion: 2
+    m_Bits: 64
 --- !u!1001 &2735790326038450806
 PrefabInstance:
   m_ObjectHideFlags: 0

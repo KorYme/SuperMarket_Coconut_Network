@@ -16,6 +16,7 @@ public class Player : MonoBehaviour
     [SerializeField, Min(0f)] private float speed = 1;
     [SerializeField] private Animator animator;
     [SerializeField] private SkinnedMeshRenderer meshRenderer;
+    [SerializeField] private LayerMask attackLayerMask;
     private GameObject item;
     private ItemSpawner.ItemType currentItemType;
     private float attackCooldown = 2.0f;
@@ -123,8 +124,8 @@ public class Player : MonoBehaviour
         {
             lastAttackTime = Time.time; // Update the last attack time
             float attackRadius = 0.7f;
-            Collider[] hitColliders = new Collider[0];
-            if (Physics.OverlapSphereNonAlloc(transform.position, attackRadius, hitColliders) <= 0) return;
+            Collider[] hitColliders = new Collider[2];
+            if (Physics.OverlapSphereNonAlloc(transform.position, attackRadius, hitColliders, attackLayerMask) <= 0) return;
             foreach (Collider hitCollider in hitColliders)
             {
                 Player otherPlayer = hitCollider.GetComponent<Player>();
