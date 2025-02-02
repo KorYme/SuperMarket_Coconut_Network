@@ -1,7 +1,14 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 public class Player : MonoBehaviour
 {
+    private struct PredictedInputs
+    {
+        public uint InputIndex { get; set; }
+        public PlayerStatePacketData State { get; set; }
+    }
+    
     public readonly int RunningBoolHash = Animator.StringToHash("isRunning");
     
     [Header("Rigidbody parameters")]
@@ -15,6 +22,10 @@ public class Player : MonoBehaviour
     private float lastAttackTime = -2.0f;
 
     private Vector3 moveDir;
+
+    private uint inputIndex;
+    private bool isBeingPredicted;
+    private List<PredictedInputs> predictedInputs = new List<PredictedInputs>();
 
     #region PROPERTIES
     public uint PlayerID { get; set; }
@@ -50,21 +61,42 @@ public class Player : MonoBehaviour
     #region CLIENT_METHODS
     public void UpdateState(PlayerStatePacketData playerStatePacketData)
     {
-        transform.position = playerStatePacketData.Position;
-        transform.rotation = playerStatePacketData.Rotation;
-        moveDir = playerStatePacketData.MoveDir;
-        rb.angularVelocity = Vector3.zero;
-        rb.linearVelocity = Vector3.zero;
-
-        if (animator.GetBool(RunningBoolHash) != (moveDir != Vector3.zero))
+        if (isBeingPredicted)
         {
-            animator.SetBool(RunningBoolHash, moveDir != Vector3.zero);
+            // We remove all inputs already treated by server
+            while (predictedInputs.Count > 0 && predictedInputs[0].InputIndex < playerStatePacketData.InputIndex)
+            {
+                predictedInputs.RemoveAt(0);
+            }
+            PredictedInputs predictedInput = predictedInputs.Find(
+                x => x.InputIndex == playerStatePacketData.InputIndex);
+            // Check if it should be reconciliate
+            if (predictedInput.InputIndex == default(uint) 
+                || predictedInput.State.Compare(playerStatePacketData))
+            {
+                ApplyState(playerStatePacketData);
+                foreach (PredictedInputs predictedState in predictedInputs)
+                {
+                    moveDir = predictedState.State.MoveDir;
+                    ApplyMovement(NetworkConstants.PHYSICS_UPDATE_RATE);
+                }
+            }
+        }
+        else
+        {
+            ApplyState(playerStatePacketData);
         }
     }
 
+    public void SetPlayerAsPredicted()
+    {
+        isBeingPredicted = true;
+    }
+    
     public void ApplyPredictionOnPlayer(PlayerInputPacketData data)
     {
         moveDir = new Vector3(data.Inputs.x, 0, data.Inputs.y).normalized;
+        inputIndex = data.InputIndex;
     }
     #endregion
     
@@ -72,6 +104,7 @@ public class Player : MonoBehaviour
     public void ApplyAllPlayerInputs(PlayerInputPacketData packet)
     {
         moveDir = new Vector3(packet.Inputs.x, 0, packet.Inputs.y).normalized;
+        inputIndex = packet.InputIndex;
 
         if (packet.IsInteracting) // <--- Did not merge if statements to allow more interactions to be added
         {
@@ -122,6 +155,7 @@ public class Player : MonoBehaviour
             Position = transform.position,
             Rotation = transform.rotation,
             MoveDir = moveDir,
+            InputIndex = inputIndex,
         };
     }
     #endregion
@@ -129,13 +163,37 @@ public class Player : MonoBehaviour
     #region SHARED_METHODS
     public void MovePlayer(float deltaTime)
     {
-        transform.position += speed * deltaTime * moveDir;
+        ApplyMovement(deltaTime);
+        if (isBeingPredicted)
+        {
+            predictedInputs.Add(new PredictedInputs()
+            {
+                InputIndex = inputIndex,
+                State = GetPlayerStateData(),
+            });
+        }
+    }
+
+    private void ApplyMovement(float deltaTime)
+    {
+        rb.Move(transform.position + speed * deltaTime * moveDir, 
+            (moveDir != Vector3.zero) ? Quaternion.LookRotation(moveDir) : transform.rotation);
         rb.angularVelocity = Vector3.zero;
         rb.linearVelocity = Vector3.zero;
-        if (moveDir != Vector3.zero)
+
+        if (animator.GetBool(RunningBoolHash) != (moveDir != Vector3.zero))
         {
-            transform.rotation = Quaternion.LookRotation(moveDir);
+            animator.SetBool(RunningBoolHash, moveDir != Vector3.zero);
         }
+    }
+
+    private void ApplyState(PlayerStatePacketData data)
+    {
+        transform.position = data.Position;
+        transform.rotation = data.Rotation;
+        moveDir = data.MoveDir;
+        rb.angularVelocity = Vector3.zero;
+        rb.linearVelocity = Vector3.zero;
 
         if (animator.GetBool(RunningBoolHash) != (moveDir != Vector3.zero))
         {

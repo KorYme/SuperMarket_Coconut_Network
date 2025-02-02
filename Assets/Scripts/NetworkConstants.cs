@@ -5,11 +5,14 @@ public static class NetworkConstants
     
     public const int NETWORK_PORT = 9947;
     
-    public const float NETWORK_UPDATE_RATE = 1.0f / 30.0f;
-    public const float PHYSICS_UPDATE_RATE = 1.0f / 30.0f;
+    public const float PHYSICS_UPDATE_RATE = 1.0f / 60.0f;
+    public const float NETWORK_UPDATE_RATE = 1.0f / 45.0f;
     
     public const uint TARGET_JITTER_BUFFER_SIZE = 4;
     public const float JITTER_BUFFER_ADVANCEMENT_STEP = 0.05f;
+    
+    // Reconcialiation
+    public const float MAX_PREDICTION_ERROR = 0.05f;
     
     // Server State Machine
     public const uint LAUNCHING_TIME_SECONDS = 5;

@@ -82,7 +82,7 @@ public class PlayerController : MonoBehaviour
             InputIndex = ++inputIndex,
         };
         client.SendPacket(playerInputPacket, PacketFlags.None);
-        PlayersManager.Instance.ApplyPredictionOnOwnPlayer(playerInputPacket);
+        // PlayersManager.Instance.ApplyPredictionOnOwnPlayer(playerInputPacket);
     }
 
 #if DEBUG_NETWORK_ISSUES

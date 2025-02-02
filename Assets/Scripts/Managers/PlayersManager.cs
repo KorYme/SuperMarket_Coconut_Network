@@ -17,6 +17,8 @@ public class PlayersManager : BasicManager
 
     private Dictionary<uint, Player> players = new Dictionary<uint, Player>();
     public IReadOnlyDictionary<uint, Player> Players => players;
+    
+    private uint clientId = NetworkConstants.MAX_PLAYERS_NUMBER;
 
     protected override void Awake()
     {
@@ -44,7 +46,6 @@ public class PlayersManager : BasicManager
     #region CLIENT_METHODS
     public void OnUpdatePlayersStates(UpdatePlayersStatesPacketData playersStatesDataPacket)
     {
-        // Spawn all players from data sent by server
         foreach (PlayerStatePacketData playerStateData in playersStatesDataPacket.States)
         {
             if (players.TryGetValue(playerStateData.PlayerId, out Player player))
@@ -58,6 +59,11 @@ public class PlayersManager : BasicManager
         }
     }
 
+    public void OnClientInit(PlayerInitSyncPacketData data)
+    {
+        clientId = data.PlayerId;
+    }
+    
     public void ApplyPredictionOnOwnPlayer(PlayerInputPacketData data)
     {
         if (players.TryGetValue(data.PlayerId, out Player player))
@@ -74,6 +80,10 @@ public class PlayersManager : BasicManager
         player.UpdateState(data.InitialState);
         player.SkinMaterialId = data.MaterialId;
         players.Add(data.InitialState.PlayerId, player);
+        if (data.InitialState.PlayerId == clientId)
+        {
+            player.SetPlayerAsPredicted();
+        }
     }
 
     public void RemovePlayer(PlayerDisconnectionPacketData playerDisconnectionPacket)

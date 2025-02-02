@@ -349,8 +349,9 @@ public class PlayerStatePacketData : SerializablePacketData
     // Can contain a maximum of 16 players
     public uint PlayerId { get; set; } // Between 0 and 15
     public Vector3 Position { get; set; } // Can be optimized with a Vector2
-    public Vector3 MoveDir { get; set; } // Can be optimized with a Vector2
+    public Vector3 MoveDir { get; set; } // Can be optimized with a Vector2 or even 4 bits
     public Quaternion Rotation { get; set; } // Could be removed and recompute client side
+    public uint InputIndex { get; set; }
 
     public override void Serialize(List<byte> buffer)
     {
@@ -358,6 +359,7 @@ public class PlayerStatePacketData : SerializablePacketData
         CoconUtils.SerializeVector3(buffer, Position);
         CoconUtils.SerializeVector3(buffer, MoveDir);
         CoconUtils.SerializeQuaternion(buffer, Rotation);
+        CoconUtils.SerializeU32(buffer, InputIndex);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
@@ -365,6 +367,17 @@ public class PlayerStatePacketData : SerializablePacketData
         Position = CoconUtils.DeserializeVector3(buffer, ref offset);
         MoveDir = CoconUtils.DeserializeVector3(buffer, ref offset);
         Rotation = CoconUtils.DeserializeQuaternion(buffer, ref offset);
+        InputIndex = CoconUtils.DeserializeU32(buffer, ref offset);
+    }
+
+    public bool Compare(PlayerStatePacketData other, float errorMargin = NetworkConstants.MAX_PREDICTION_ERROR)
+    {
+        return Position.x - other.Position.x <= errorMargin
+            && Position.y - other.Position.y <= errorMargin
+            && Position.z - other.Position.z <= errorMargin
+            && Rotation.x - other.Rotation.x <= errorMargin
+            && Rotation.y - other.Rotation.y <= errorMargin
+            && Rotation.z - other.Rotation.z <= errorMargin;
     }
 }
 

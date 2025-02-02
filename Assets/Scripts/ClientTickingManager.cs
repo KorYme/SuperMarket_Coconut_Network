@@ -23,6 +23,7 @@ public class ClientTickingManager : TickingManager
         client.OnPlayerDisconnectionPacketReceived += PlayersManager.Instance.RemovePlayer;
         client.OnPlayerAttackPacketReceived += PlayersManager.Instance.AttackPlayer;
         client.OnServerStateChangePacketReceived += PlayersManager.Instance.OnServerStateChanged;
+        // client.OnPlayerInitSyncPacketReceived += PlayersManager.Instance.OnClientInit;
         
         // ItemsManager
         client.OnAddItemToPlayerPacketReceived += ItemsManager.Instance.AddOnAddItemToPlayer;
