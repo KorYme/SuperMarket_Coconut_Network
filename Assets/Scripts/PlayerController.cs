@@ -12,6 +12,15 @@ public class PlayerController : MonoBehaviour
     [SerializeField] InputAction attackInputAction;
     [SerializeField] InputAction dashInputAction;
 
+    [Space, Header("Debug Inputs")]
+    [SerializeField] InputAction unsyncAction;
+    [SerializeField] InputAction addLagAction;
+    [SerializeField] InputAction removeLagAction;
+    [SerializeField] InputAction addJitterAction;
+    [SerializeField] InputAction removeJitterAction;
+    [SerializeField] InputAction addDropAction;
+    [SerializeField] InputAction removeDropAction;
+
     private void OnEnable()
     {
         moveInputAction.Enable();
@@ -61,14 +70,6 @@ public class PlayerController : MonoBehaviour
     }
 
 #if DEBUG_NETWORK_ISSUES
-    [Space, Header("Debug Inputs")]
-    [SerializeField] InputAction unsyncAction;
-    [SerializeField] InputAction addLagAction;
-    [SerializeField] InputAction removeLagAction;
-    [SerializeField] InputAction addJitterAction;
-    [SerializeField] InputAction removeJitterAction;
-    [SerializeField] InputAction addDropAction;
-    [SerializeField] InputAction removeDropAction;
 
     public void Update()
     {

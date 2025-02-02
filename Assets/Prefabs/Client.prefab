@@ -118,7 +118,7 @@ MonoBehaviour:
     m_SingletonActionBindings:
     - m_Name: 
       m_Id: b3631c1e-3325-4551-bd6a-fd025bb0fc22
-      m_Path: <Keyboard>/e
+      m_Path: <Mouse>/leftButton
       m_Interactions: 
       m_Processors: 
       m_Groups: 
@@ -135,7 +135,7 @@ MonoBehaviour:
     m_SingletonActionBindings:
     - m_Name: 
       m_Id: bcc61b28-12cb-4f46-b767-ef5f5b67d75a
-      m_Path: <Keyboard>/space
+      m_Path: <Mouse>/rightButton
       m_Interactions: 
       m_Processors: 
       m_Groups: 
@@ -157,6 +157,125 @@ MonoBehaviour:
       m_Processors: 
       m_Groups: 
       m_Action: Dash Input
+      m_Flags: 0
+    m_Flags: 0
+  unsyncAction:
+    m_Name: Unsync
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 9571ae5c-c97e-464e-b65f-f40171b11bbe
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 8019135c-3f4d-4afe-bb09-fd8518379cd1
+      m_Path: <Keyboard>/f1
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Unsync
+      m_Flags: 0
+    m_Flags: 0
+  addLagAction:
+    m_Name: Add Lag
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 81e2a679-2526-461a-aa8f-0cfccf222035
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 0ebbc7da-1f79-4eee-8c58-6fd454626054
+      m_Path: <Keyboard>/f2
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Add Lag
+      m_Flags: 0
+    m_Flags: 0
+  removeLagAction:
+    m_Name: Remove Lag
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 83fabad2-710a-4a78-be80-a99ab3d70b59
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: bf472a6a-b94e-4af4-ae59-3999d4b1d308
+      m_Path: <Keyboard>/f3
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Remove Lag
+      m_Flags: 0
+    m_Flags: 0
+  addJitterAction:
+    m_Name: Add Jitter
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: d73e4990-ed7d-4bd5-988d-081a0766d757
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: f37f3f89-fa7d-4959-8a91-e4b20aca0e05
+      m_Path: <Keyboard>/f4
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Add Jitter
+      m_Flags: 0
+    m_Flags: 0
+  removeJitterAction:
+    m_Name: Remove Jitter
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: e671150a-c9e9-4ecc-a084-cd78da1eb1fb
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: bec63aef-9a55-4044-a731-6f4f0b99e96f
+      m_Path: <Keyboard>/f5
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Remove Jitter
+      m_Flags: 0
+    m_Flags: 0
+  addDropAction:
+    m_Name: Add Drop
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: ea7a2244-ff95-4eca-b58f-3e4727b6ce66
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 68ce726e-62e2-4e49-bd96-0eca9fd5e908
+      m_Path: <Keyboard>/f6
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Add Drop
+      m_Flags: 0
+    m_Flags: 0
+  removeDropAction:
+    m_Name: Remove Drop
+    m_Type: 0
+    m_ExpectedControlType: 
+    m_Id: 89344a67-8717-4e60-b10b-ab9643820ab1
+    m_Processors: 
+    m_Interactions: 
+    m_SingletonActionBindings:
+    - m_Name: 
+      m_Id: 23569457-05f6-4e1a-9929-d75ea3102669
+      m_Path: <Keyboard>/f7
+      m_Interactions: 
+      m_Processors: 
+      m_Groups: 
+      m_Action: Remove Drop
       m_Flags: 0
     m_Flags: 0
 --- !u!114 &-866078299952096454
