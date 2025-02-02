@@ -1,0 +1,67 @@
+name: Build pour le rendu (DE RIEN JÉRÔME)
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: Build unity project for Windows
+    runs-on: ubuntu-latest
+    outputs:
+      build-url: ${{ steps.build-upload.outputs.artifact-url }}
+      build-exit-code: ${{ steps.project-build.outputs.engineExitCode }}
+      build-execution-time: ${{ steps.build-execution-time.outputs.duration }}
+    steps:
+      - name: Set Start Time
+        run: echo "START_TIME=$(TZ=":Europe/Paris" date +'%Y_%m_%d_%H_%M_%S')" >> $GITHUB_ENV
+
+      - name: Checkout repository
+        uses: actions/checkout@v4.2.2
+        with:
+          ref: Rendu # The branch you want the build to be done with
+          lfs: false # Whether or not lfs needs to be used to build
+
+      - name: Caching Library Data to speed up process
+        uses: actions/cache@v4.2.0
+        with:
+          path: 'Library' # The path to the Library folder 
+          key: Library-${{ hashFiles('Assets/**', 'Packages/**', 'ProjectSettings/**') }}
+          restore-keys: |
+            Library-
+
+      - name: Set start timestamp
+        id: start-timestamp
+        run: |
+          printf 'timestamp=%(%s)T\n' >> "$GITHUB_OUTPUT"
+      
+      - name: Build project
+        id: project-build
+        uses: game-ci/unity-builder@v4.2.3
+        env:
+          # Don't forget to setup these secrets in repo settings 
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          buildName: Build_StandaloneWindows64_${{ env.START_TIME }}
+          buildsPath: Builds
+          targetPlatform: StandaloneWindows64
+          allowDirtyBuild: true
+
+      - name: Calculate duration
+        id: build-execution-time
+        run: |
+          printf -v now '%(%s)T'
+          printf duration=$((now - ${{ steps.start-timestamp.outputs.timestamp }})) >> "$GITHUB_OUTPUT"
+      
+      - name: Return License
+        if: always()
+        uses: game-ci/unity-return-license@v2.0.0
+            
+      - name: Upload build as artifact
+        id: build-upload
+        uses: actions/upload-artifact@v4.3.3
+        with:
+          name: Build_StandaloneWindows64_${{ env.START_TIME }}
+          path: Builds/StandaloneWindows64
+          retention-days: 7 #Day before artifact being destroyed
