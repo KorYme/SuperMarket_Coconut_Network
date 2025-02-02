@@ -239,10 +239,10 @@ public class ENetServer : MessageHandler
         foreach (KeyValuePair<uint, ClientData> kvp in clientsData)
         {
             float advancement = 1.0f;
-            if (kvp.Value.InputBuffer.Count < NetworkConstants.TARGET_INPUT_BUFFER_SIZE)
-                advancement -= (NetworkConstants.TARGET_INPUT_BUFFER_SIZE - kvp.Value.InputBuffer.Count) * NetworkConstants.INPUT_BUFFER_ADVANCEMENT_STEP;
-            else if (kvp.Value.InputBuffer.Count > NetworkConstants.TARGET_INPUT_BUFFER_SIZE)
-                advancement += (kvp.Value.InputBuffer.Count - NetworkConstants.TARGET_INPUT_BUFFER_SIZE) * NetworkConstants.INPUT_BUFFER_ADVANCEMENT_STEP;
+            if (kvp.Value.InputBuffer.Count < NetworkConstants.TARGET_JITTER_BUFFER_SIZE)
+                advancement -= (NetworkConstants.TARGET_JITTER_BUFFER_SIZE - kvp.Value.InputBuffer.Count) * NetworkConstants.JITTER_BUFFER_ADVANCEMENT_STEP;
+            else if (kvp.Value.InputBuffer.Count > NetworkConstants.TARGET_JITTER_BUFFER_SIZE)
+                advancement += (kvp.Value.InputBuffer.Count - NetworkConstants.TARGET_JITTER_BUFFER_SIZE) * NetworkConstants.JITTER_BUFFER_ADVANCEMENT_STEP;
 
             // Debug.Log($"Player {kvp.Key} Inout buffer size : {kvp.Value.InputBuffer.Count} ({advancement})");
 

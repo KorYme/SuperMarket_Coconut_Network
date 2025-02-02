@@ -8,8 +8,8 @@ public static class NetworkConstants
     public const float NETWORK_UPDATE_RATE = 1.0f / 30.0f;
     public const float PHYSICS_UPDATE_RATE = 1.0f / 30.0f;
     
-    public const uint TARGET_INPUT_BUFFER_SIZE = 4;
-    public const float INPUT_BUFFER_ADVANCEMENT_STEP = 0.05f;
+    public const uint TARGET_JITTER_BUFFER_SIZE = 4;
+    public const float JITTER_BUFFER_ADVANCEMENT_STEP = 0.05f;
     
     // Server State Machine
     public const uint LAUNCHING_TIME_SECONDS = 5;

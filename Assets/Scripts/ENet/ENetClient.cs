@@ -11,6 +11,10 @@ public class ENetClient : MessageHandler
 {
     private Host enetHost;
     public Peer? serverPeer;
+    
+    private List<UpdatePlayersStatesPacketData> statesBuffer = new List<UpdatePlayersStatesPacketData>();
+    private float statesBufferAdvancement;
+    public event Action<UpdatePlayersStatesPacketData> OnPlayersStatesPacketApplied;
 
     /// <summary>
     /// ClientID received after connection, should be between 0 and 8, if it equals MAX_PLAYERS_NUMBER no connection yet 
@@ -68,6 +72,8 @@ public class ENetClient : MessageHandler
             });
         }
         OnPlayerInitSyncPacketReceived += OnConnectionWithServer;
+        
+        OnUpdatePlayersStatesPacketReceived += UpdatePlayersStatesPacketReceived;
         
         enetHost = new Host();
         enetHost.Create(AddressType.Any,1, 0);
@@ -141,6 +147,44 @@ public class ENetClient : MessageHandler
                 }
             }
         }
+    }
+    
+    private void UpdatePlayersStatesPacketReceived(UpdatePlayersStatesPacketData data)
+    {
+        statesBuffer.Add(data);
+    }
+    
+    public void ApplyStatesFromBuffer()
+    {
+        float advancement = 1.0f;
+        if (statesBuffer.Count < NetworkConstants.TARGET_JITTER_BUFFER_SIZE)
+            advancement -= (NetworkConstants.TARGET_JITTER_BUFFER_SIZE - statesBuffer.Count) * NetworkConstants.JITTER_BUFFER_ADVANCEMENT_STEP;
+        else if (statesBuffer.Count > NetworkConstants.TARGET_JITTER_BUFFER_SIZE)
+            advancement += (statesBuffer.Count - NetworkConstants.TARGET_JITTER_BUFFER_SIZE) * NetworkConstants.JITTER_BUFFER_ADVANCEMENT_STEP;
+
+        // Debug.Log($"Player {ClientID} States buffer size : {statesBuffer.Count} ({advancement})");
+
+        statesBufferAdvancement += advancement;
+        if (statesBufferAdvancement < 1)
+        {
+            return;
+        }
+        if (statesBuffer.Count == 0)
+        {
+            statesBufferAdvancement -= 1.0f;
+            return;
+        }
+        UpdatePlayersStatesPacketData data = statesBuffer[0];
+        while (statesBufferAdvancement >= 1.0f)
+        {
+            if (statesBuffer.Count > 0)
+            {
+                data = statesBuffer[0];
+                statesBuffer.RemoveAt(0);
+            }
+            statesBufferAdvancement -= 1.0f;
+        }
+        OnPlayersStatesPacketApplied?.Invoke(data);
     }
 
     public void SendPacket(SerializablePacketData serializablePacketData, PacketFlags packetFlags = PacketFlags.Reliable)

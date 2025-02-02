@@ -20,7 +20,7 @@ public class ClientTickingManager : TickingManager
         client.OnServerStateChangePacketReceived += OnServerStateChanged;
         
         // PlayersManager
-        client.OnUpdatePlayersStatesPacketReceived += PlayersManager.Instance.OnUpdatePlayersStates;
+        client.OnPlayersStatesPacketApplied += PlayersManager.Instance.OnUpdatePlayersStates;
         client.OnPlayerSpawnPacketReceived += PlayersManager.Instance.SpawnNewPlayer;
         client.OnPlayerDisconnectionPacketReceived += PlayersManager.Instance.RemovePlayer;
         client.OnPlayerAttackPacketReceived += PlayersManager.Instance.AttackPlayer;
@@ -66,6 +66,7 @@ public class ClientTickingManager : TickingManager
 
     protected override void NetworkTick(float deltaTime)
     {
+        client.ApplyStatesFromBuffer();
         client.NetworkTick(deltaTime);
     }
 
