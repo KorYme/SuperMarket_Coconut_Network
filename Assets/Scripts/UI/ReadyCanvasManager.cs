@@ -78,7 +78,11 @@ public class ReadyCanvasManager : BasicManager
                 SetAsWaitingPlayersReady(false);
                 break;
             case ServerStateType.WaitingForPlayersReady:
+                DiscordManager.Instance.UpdateActivityOnPlayerCountChange();
+                SetAsWaitingPlayersReady(true);
+                break;
             case ServerStateType.LaunchingGame:
+                DiscordManager.Instance.UpdateActivityOnGameStarted();    
                 SetAsWaitingPlayersReady(true);
                 break;
         }
