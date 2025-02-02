@@ -19,5 +19,7 @@ public class UIDisconnection : MonoBehaviour
             Destroy(m_ENetClient.gameObject);
             SceneManager.LoadScene("MenuScene");
         }
+
+        DiscordManager.Instance.UpdateIdleActivity();
     }
 }
