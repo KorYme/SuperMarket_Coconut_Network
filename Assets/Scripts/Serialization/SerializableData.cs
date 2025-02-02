@@ -152,6 +152,7 @@ public class PlayerInputPacketData : SerializablePacketData
         }
         inputByte |= (byte)(PlayerId & 15);
         CoconUtils.SerializeByte(buffer, inputByte);
+        CoconUtils.SerializeU32(buffer, InputIndex);
     }
     public override void Deserialize(List<byte> buffer, ref int offset)
     {
@@ -162,6 +163,7 @@ public class PlayerInputPacketData : SerializablePacketData
         IsAttacking = (inputByte & (1 << 5)) != 0;
         IsDashing = (inputByte & (1 << 6)) != 0;
         PlayerId = (uint)(inputByte & 15);
+        InputIndex = CoconUtils.DeserializeU32(buffer, ref offset);
     }
 }
 

@@ -20,6 +20,9 @@ public class PlayerController : MonoBehaviour
     [SerializeField] InputAction removeJitterAction;
     [SerializeField] InputAction addDropAction;
     [SerializeField] InputAction removeDropAction;
+    
+    private bool areInputsSent;
+    private uint inputIndex;
 
     private void OnEnable()
     {
@@ -57,8 +60,18 @@ public class PlayerController : MonoBehaviour
 #endif 
     }
 
+    public void SetPlayerController(bool isEnabled)
+    {
+        if (isEnabled && !areInputsSent)
+        {
+            inputIndex = 0;
+        }
+        areInputsSent = isEnabled;
+    }
+    
     public void SendInputs()
     {
+        if (!areInputsSent) return;
         PlayerInputPacketData playerInputPacket = new PlayerInputPacketData()
         {
             PlayerId = client.ClientID,
@@ -66,6 +79,7 @@ public class PlayerController : MonoBehaviour
             IsInteracting = interactInputAction.IsPressed(),
             IsAttacking = attackInputAction.IsPressed(),
             IsDashing = dashInputAction.IsPressed(),
+            InputIndex = ++inputIndex,
         };
         client.SendPacket(playerInputPacket, PacketFlags.None);
         PlayersManager.Instance.ApplyPredictionOnOwnPlayer(playerInputPacket);

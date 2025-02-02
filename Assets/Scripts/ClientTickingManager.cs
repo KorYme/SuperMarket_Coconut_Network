@@ -9,8 +9,6 @@ public class ClientTickingManager : TickingManager
 {
     [SerializeField] private ENetClient client;
     [SerializeField] private PlayerController playerController;
-
-    private bool areInputsSent;
     
     protected override void OnEnable()
     {
@@ -52,15 +50,12 @@ public class ClientTickingManager : TickingManager
 
     private void OnServerStateChanged(ServerStateChangePacketData data)
     {
-        areInputsSent = data.CurrentServerState == ServerStateType.GameRunning;
+        playerController.SetPlayerController(data.CurrentServerState == ServerStateType.GameRunning);
     }
 
     protected override void PhysicsTick(float deltaTime)
     {
-        if (areInputsSent)
-        {
-            playerController.SendInputs();
-        }
+        playerController.SendInputs();
         PlayersManager.Instance.ApplyPhysicsToPlayers(deltaTime);
     }
 
