@@ -293,6 +293,7 @@ public class ReadyPlayersCountPacketData : SerializablePacketData
     public override OpCode OpCode => OpCode.S_PlayersReadyCountPacket;
     public uint NumberOfPlayers { get; set; }
     public uint NumberOfReadyPlayers { get; set; }
+    
     public override void Serialize(List<byte> buffer)
     {
         // 4 bits for the number of players, 4 bits for the number of ready players
@@ -521,7 +522,8 @@ public class LeaderboardPacketData : SerializablePacketData
         CoconUtils.SerializeByte(buffer, (byte)PlayerScores.Count);
         for (int i = 0; i < PlayerScores.Count; i++)
         {
-            CoconUtils.SerializePlayerScoreData(buffer, PlayerScores[i]);
+            CoconUtils.SerializeI32(buffer, PlayerScores[i].PlayerScore);
+            CoconUtils.SerializeString(buffer, PlayerScores[i].PlayerName);
         }
     }
 
@@ -531,7 +533,11 @@ public class LeaderboardPacketData : SerializablePacketData
         PlayerScores = new List<PlayerScoreData>();
         for (int i = 0; i < count; i++)
         {
-            PlayerScores.Add(CoconUtils.DeserializePlayerScoreData(buffer, ref offset));
+            PlayerScores.Add(new PlayerScoreData()
+            {
+                PlayerScore = CoconUtils.DeserializeI32(buffer, ref offset),
+                PlayerName = CoconUtils.DeserializeString(buffer, ref offset),
+            });
         }
     }
 }

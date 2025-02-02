@@ -222,6 +222,11 @@ public class ENetServer : MessageHandler
                 {
                     kvp.Value.IsReadyToPlay = false;
                 }
+                SendPacketToAllPeers(new ReadyPlayersCountPacketData()
+                {
+                    NumberOfReadyPlayers = 0,
+                    NumberOfPlayers = (uint)clientsData.Count,
+                });
                 break;
             case ServerStateType.LaunchingGame:
                 break;
