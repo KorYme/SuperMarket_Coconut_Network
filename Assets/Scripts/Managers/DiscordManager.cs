@@ -74,9 +74,23 @@ public class DiscordManager : MonoBehaviour
             Details = "Waiting For Other Players",
             Timestamps = { Start = DateTimeOffset.Now.ToUnixTimeSeconds() },
             Party = {
-                Size = { CurrentSize = (int)packet.NumberOfReadyPlayers, MaxSize = (int)NetworkConstants.MAX_PLAYERS_NUMBER }
+                Id = "apagnan",
+                Size = { CurrentSize = (int)packet.NumberOfPlayers,
+                 MaxSize = (int)NetworkConstants.MAX_PLAYERS_NUMBER }
             },
         };
+
+        activityManager.UpdateActivity(activity, (result) =>
+        {
+            if (result == Result.Ok)
+            {
+                Debug.Log("play activity updated successfully!");
+            }
+            else
+            {
+                Debug.LogError("Failed to update play activity: " + result);
+            }
+        });
     }
 
     /// <summary>
